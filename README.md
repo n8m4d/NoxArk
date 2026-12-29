@@ -3,7 +3,7 @@ Capa de personalización para arch linux, enfocada para ciberseguridad
 
 # NoxArk
 
-**Arch Linux · Hyprland · Desktop Preview 0.2.0**
+**Arch Linux · Hyprland · Desktop Preview 0.2.1**
 
 NoxArk convierte una instalación mínima de Arch Linux en un escritorio para trabajar en ciberseguridad. Integra un entorno gráfico en tonos cian y violeta, terminal, editor y explorador de archivos. La instalación conserva el arranque de Arch y guarda el perfil por separado.
 
@@ -41,26 +41,46 @@ El inicio es manual. NoxArk no cambia tu gestor de inicio de sesión, el shell p
 
 | Atajo | Acción |
 | --- | --- |
-| Super + Enter | Abrir Kitty con Zsh |
-| Super + F | Mostrar Fastfetch con el logo de NoxArk |
-| Super + N / Super + E | Abrir Neovim o Thunar |
-| Super + B / Super + R | Abrir Firefox o el lanzador Wofi |
+| **Super + Q** | Abrir Kitty con Zsh y ejecutar Fastfetch en cada nueva terminal |
+| **Super + E** | Abrir Yazi, el explorador de archivos de NoxArk |
+| **Super + F** | Abrir Firefox |
+| **Super + C** | Cerrar la ventana activa |
+| **Super + A** | Buscar aplicaciones con Wofi |
+| Super + N | Abrir Neovim |
 | Super + 1…5 | Cambiar de espacio de trabajo |
 | Super + Mayús + 1…5 | Mover la ventana a otro espacio |
-| Super + V / Super + Q | Alternar modo flotante o cerrar la ventana |
+| Super + V | Alternar modo flotante |
 | Super + X | Abrir el menú de sesión |
 
 Super corresponde a la tecla de Windows. El dock se oculta cuando hay ventanas y reaparece al acercar el puntero al centro del borde inferior.
 
 <details>
-<summary>Ver las maquetas de ventanas y Fastfetch</summary>
+<summary>Ver la maqueta de Fastfetch</summary>
 
-![Neovim, Thunar y Kitty](referencias/NoxArk_Ventanas.png)
 ![Fastfetch en Kitty](referencias/NoxArk_Fastfetch.png)
 
 </details>
 
 Las imágenes son referencias de diseño. El primer arranque gráfico en Arch y la compatibilidad con VirtualBox siguen pendientes de validación.
+
+## Yazi y la terminal
+
+El dock y los accesos del perfil en Wofi usan los mismos lanzadores que el teclado. Fastfetch aparece al iniciar una terminal interactiva de NoxArk. En ventanas pequeñas conserva el informe sin logo. Yazi y Neovim abren directamente en Kitty.
+
+El instalador añade todas las dependencias opcionales de [Yazi en Arch](https://archlinux.org/packages/extra/x86_64/yazi/), con previsualizaciones de PDF, JSON, SVG, imágenes, videos y comprimidos. Incluye búsqueda con fd y ripgrep, navegación con fzf y zoxide, portapapeles y fuentes Nerd Font.
+
+Durante la instalación se descarga [la colección oficial de plugins](https://github.com/yazi-rs/plugins) con Git. El perfil enlaza los plugins para Linux y omite mactag, exclusivo de macOS. La revisión descargada queda registrada en `$NOXARK_HOME/plugins.rev`. Los plugins externos no forman parte de SHA256SUMS. El perfil se activa después de comprobar los complementos asignados.
+
+En Yazi pulsa la coma y después la letra indicada.
+
+| Teclas | Acción | Teclas | Acción |
+| --- | --- | --- | --- |
+| `, c` | Comprimir | `, m` | Gestionar unidades |
+| `, g` | Ver cambios de Git | `, f` | Filtrar |
+| `, x` | Cambiar permisos | `, p` | Pegado inteligente |
+| `, d` | Comparar archivos | `q` | Salir de Yazi |
+
+Los demás plugins quedan disponibles para configurar. Rclone requiere cuentas configuradas por el usuario. Para revisar el entorno ejecuta `yazi --debug` en Kitty. Las preferencias de aplicaciones del usuario pueden prevalecer sobre la asociación de carpetas de la sesión.
 
 ## Ajustes y recuperación
 
@@ -77,7 +97,7 @@ Si el escritorio abre, revisa `hyprctl configerrors` y `hyprctl monitors` desde 
 
 ## Desarrollo
 
-Los paquetes se enumeran en [desktop.candidates](packages/desktop.candidates). Las pruebas locales se ejecutan con `bash tests/check.sh` y `bash tests/desktop.sh`. Después de revisar cambios en los archivos del perfil, regenera el manifiesto con los archivos ya agregados a Git.
+Los paquetes se enumeran en [desktop.candidates](packages/desktop.candidates). Las pruebas locales se ejecutan con `bash tests/check.sh`, `bash tests/desktop.sh` y `bash tests/shortcuts.sh`. Después de revisar cambios en los archivos del perfil, regenera el manifiesto con los archivos ya agregados a Git.
 
 ```bash
 git ls-files -z assets bin config lib packages profiles tests noxark.sh VERSION | xargs -0 sha256sum > SHA256SUMS
