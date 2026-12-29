@@ -9,11 +9,10 @@ hl.config({
 hl.on("hyprland.start", function()
  for _,cmd in ipairs({"wall","bar","dock","notify"}) do hl.exec_cmd("nx-ui "..cmd) end
 end)
-hl.window_rule({match={class="noxark-fetch"}, float=true, center=true, size={"(monitor_w*0.75)","(monitor_h*0.72)"}})
-for key,cmd in pairs({Return="term",E="files",R="menu",N="edit",F="fetch",B="web",X="session"}) do
+for key,cmd in pairs({Q="term",E="files",A="menu",N="edit",F="web",X="session"}) do
  hl.bind("SUPER + "..key,hl.dsp.exec_cmd("nx-ui "..cmd))
 end
-hl.bind("SUPER + Q",hl.dsp.window.close())
+hl.bind("SUPER + C",hl.dsp.window.close())
 hl.bind("SUPER + V",hl.dsp.window.float({action="toggle"}))
 hl.bind("SUPER + mouse:272",hl.dsp.window.drag(),{mouse=true})
 hl.bind("SUPER + mouse:273",hl.dsp.window.resize(),{mouse=true})

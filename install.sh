@@ -19,6 +19,7 @@ bash noxark.sh desktop-plan
 bash noxark.sh desktop-deps
 echo '3/4 · Prueba y activación del perfil'
 bash tests/desktop.sh
+bash tests/shortcuts.sh
 bash noxark.sh desktop-install
 echo '4/4 · Iniciando Hyprland. Para volver a iniciar usa bash noxark.sh desktop-start desde esta carpeta.'
 exec bash noxark.sh desktop-start

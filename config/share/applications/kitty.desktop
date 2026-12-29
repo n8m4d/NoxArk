@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Kitty · NoxArk
+Exec=nx-ui term
+Icon=kitty
+Terminal=false
+Categories=System;TerminalEmulator;

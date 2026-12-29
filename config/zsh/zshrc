@@ -1,0 +1,19 @@
+PROMPT='%F{green}%n%f@%F{cyan}%m%f %F{blue}%~%f %F{cyan}❯%f '
+alias nvim='command nvim -u "$NOXARK_HOME/config/nvim/init.lua"'
+fastfetch() {
+  local width=$(( COLUMNS * 38 / 100 ))
+  (( width > 42 )) && width=42
+  (( width > (LINES - 5) * 2 )) && width=$(( (LINES - 5) * 2 ))
+  local -a logo
+  logo=(--logo "$NOXARK_HOME/assets/NoxArk.png" --logo-type kitty-direct --logo-width "$width" --logo-height "$((width / 2))")
+  if (( COLUMNS < 78 || LINES < 21 )); then logo=(--logo none); fi
+  command fastfetch --config "$NOXARK_HOME/config/fastfetch/config.jsonc" "${logo[@]}" "$@"
+}
+if [[ ${NX_FETCH:-} == 1 ]]; then
+  unset NX_FETCH
+  print -P "${PROMPT}fastfetch"
+  print
+  fastfetch
+  print
+fi
+eval "$(zoxide init zsh)"

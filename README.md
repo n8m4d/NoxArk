@@ -1,7 +1,4 @@
 # NoxArk
-Capa de personalización para arch linux, enfocada para ciberseguridad
-
-# NoxArk
 
 **Arch Linux · Hyprland · Desktop Preview 0.2.1**
 

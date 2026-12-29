@@ -9,11 +9,10 @@ case "$1" in
  bar) exec waybar -c "$c/waybar/config.jsonc" -s "$c/waybar/style.css" ;;
  dock) exec python "$c/dock/dock.py" ;;
  notify) exec mako -c "$c/mako/config" ;;
- term) terminal env ZDOTDIR="$c/zsh" zsh -i ;;
- fetch) terminal --class noxark-fetch env ZDOTDIR="$c/zsh" NX_FETCH=1 zsh -i ;;
+ term) terminal env NX_FETCH=1 ZDOTDIR="$c/zsh" zsh -i ;;
  edit) terminal nvim -u "$c/nvim/init.lua" ;;
  notes) mkdir -p "$HOME/NoxArk"; terminal nvim -u "$c/nvim/init.lua" "$HOME/NoxArk/Notas.md" ;;
- files) XDG_CONFIG_HOME="$c" exec thunar "$HOME" ;;
+ files) terminal --class noxark-yazi env EDITOR=nvim VISUAL=nvim YAZI_CONFIG_HOME="$c/yazi" yazi "${2:-$HOME}" ;;
  web) exec firefox ;;
  audio) exec pavucontrol ;;
  menu) menu --show drun --prompt NoxArk ;;

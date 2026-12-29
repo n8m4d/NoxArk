@@ -1,0 +1,10 @@
+[mgr]
+cwd = { fg = "#00e5ff", bold = true }
+border_style = { fg = "#8559cc" }
+find_keyword = { fg = "#ffc66b", bold = true }
+marker_selected = { fg = "#a855f7", bg = "#a855f7" }
+
+[indicator]
+parent = { fg = "#090c14", bg = "#b78aff" }
+current = { fg = "#090c14", bg = "#00e5ff", bold = true }
+preview = { fg = "#090c14", bg = "#b78aff" }
