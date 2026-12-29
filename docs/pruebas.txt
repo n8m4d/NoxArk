@@ -1,0 +1,2 @@
+OK · Sintaxis, compatibilidad simulada, versión, comandos bloqueados, perfiles, logo y lista de escritorio
+Debian x86_64 · baseline rechazó el entorno con código 3, según lo previsto. Arch real pendiente.

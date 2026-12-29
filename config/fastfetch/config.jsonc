@@ -1,0 +1,69 @@
+{
+  "display": {
+    "separator": "  ",
+    "key": {
+      "width": 12
+    }
+  },
+  "modules": [
+    "title",
+    "separator",
+    {
+      "type": "os",
+      "key": "OS",
+      "keyColor": "cyan"
+    },
+    {
+      "type": "host",
+      "key": "Host",
+      "keyColor": "cyan"
+    },
+    {
+      "type": "kernel",
+      "key": "Kernel",
+      "keyColor": "cyan"
+    },
+    {
+      "type": "uptime",
+      "key": "Uptime",
+      "keyColor": "cyan"
+    },
+    {
+      "type": "packages",
+      "key": "Packages",
+      "keyColor": "cyan"
+    },
+    {
+      "type": "shell",
+      "key": "Shell",
+      "keyColor": "cyan"
+    },
+    {
+      "type": "wm",
+      "key": "WM",
+      "keyColor": "magenta"
+    },
+    {
+      "type": "terminal",
+      "key": "Terminal",
+      "keyColor": "magenta"
+    },
+    {
+      "type": "cpu",
+      "key": "CPU",
+      "keyColor": "magenta"
+    },
+    {
+      "type": "gpu",
+      "key": "GPU",
+      "keyColor": "magenta"
+    },
+    {
+      "type": "memory",
+      "key": "Memory",
+      "keyColor": "magenta"
+    },
+    "break",
+    "colors"
+  ]
+}

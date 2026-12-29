@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -eu
+c=$NOXARK_HOME/config
+a=$NOXARK_HOME/assets
+terminal() { exec kitty --config "$c/kitty/noxark.conf" "$@"; }
+menu() { wofi --style "$c/wofi/style.css" --width 460 --height 330 "$@"; }
+case "$1" in
+ wall) exec swaybg -i "$a/wallpaper.png" -m fill ;;
+ bar) exec waybar -c "$c/waybar/config.jsonc" -s "$c/waybar/style.css" ;;
+ dock) exec python "$c/dock/dock.py" ;;
+ notify) exec mako -c "$c/mako/config" ;;
+ term) terminal env ZDOTDIR="$c/zsh" zsh -i ;;
+ fetch) terminal --class noxark-fetch env ZDOTDIR="$c/zsh" NX_FETCH=1 zsh -i ;;
+ edit) terminal nvim -u "$c/nvim/init.lua" ;;
+ notes) mkdir -p "$HOME/NoxArk"; terminal nvim -u "$c/nvim/init.lua" "$HOME/NoxArk/Notas.md" ;;
+ files) XDG_CONFIG_HOME="$c" exec thunar "$HOME" ;;
+ web) exec firefox ;;
+ audio) exec pavucontrol ;;
+ menu) menu --show drun --prompt NoxArk ;;
+ session)
+  choice=$(printf 'Cancelar\nCerrar sesión\nApagar\nReiniciar\n' | menu --dmenu --prompt Sesión)
+  case "$choice" in
+   'Cerrar sesión') hyprctl dispatch 'hl.dsp.exit()' ;;
+   Apagar) systemctl poweroff ;;
+   Reiniciar) systemctl reboot ;;
+  esac ;;
+ *) exit 2 ;;
+esac
