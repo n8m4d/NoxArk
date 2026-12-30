@@ -1,6 +1,6 @@
 # NoxArk
 
-**Arch Linux · Hyprland · Desktop Preview 0.9.6-preview.1**
+**Arch Linux · Hyprland · Desktop Preview 0.9.6-preview.2**
 
 NoxArk convierte una instalación mínima de Arch Linux en un escritorio para trabajar en ciberseguridad. Integra un entorno gráfico en tonos cian y violeta, terminal, editor y explorador de archivos. La instalación conserva el arranque de Arch y guarda el perfil por separado.
 
@@ -190,3 +190,13 @@ Greeter SDDM Qt 6 opcional y Hyprlock con el diseño Raven Eclipse de Nox-chan. 
 ### 0.9.6: NoxArk Keyboard
 
 Abre Wofi con **Super + A** y busca **NoxArk Keyboard**. El selector GTK3 permite elegir US International, US estándar, Latam o España y aplicar/guardar el cambio sin reiniciar Hyprland. Se guarda por perfil, sin editar archivos gestionados ni teclado global. El campo de prueba no registra texto y no debe usarse para contraseñas. Consulta [teclado](docs/keyboard.md). La selección live y el formulario se prueban con compositor simulado; la comprobación real en metal queda pendiente.
+
+### 0.9.6-preview.2 · Neon Skyline
+
+Se corrigió el brazo duplicado de Nox-chan en Neon Skyline (1920 × 1080). Conserva su lugar como cuarto fondo con Super + W. Para actualizar el perfil activo, desde esta carpeta y con conexión a GitHub, ejecuta como usuario normal:
+
+```bash
+sha256sum -c --quiet --strict SHA256SUMS && bash noxark.sh desktop-update
+```
+
+Guarda tu trabajo, cierra sesión y vuelve a entrar en NoxArk. El perfil anterior queda disponible con `bash noxark.sh rollback` hasta la siguiente actualización. El comando de actualización descarga los complementos de Yazi y conserva tu elección de teclado.
