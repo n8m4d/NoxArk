@@ -9,7 +9,7 @@ for input in 'debian x86_64 systemd 1000 yes' 'arch aarch64 systemd 1000 yes' 'a
   if compatible "${args[@]}"; then exit 1; fi
 done
 [[ $(bash bin/noxarkctl --version) == "NoxArk $(cat VERSION)" ]]
-for cmd in install uninstall rollback update plan; do
+for cmd in uninstall update inválido; do
   rc=0
   bash noxark.sh "$cmd" 2>/dev/null || rc=$?
   [[ $rc == 2 ]]

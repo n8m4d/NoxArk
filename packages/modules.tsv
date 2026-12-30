@@ -1,0 +1,19 @@
+# module	repo	package	purpose
+defense	extra	wireshark-cli	Análisis de PCAP sin captura en vivo
+defense	extra	wireshark-qt	Inspección visual de PCAP
+defense	extra	tcpdump	Lectura de capturas locales
+defense	extra	yara	Clasificación de archivos con reglas locales
+defense	extra	lynis	Revisión de configuración del propio sistema
+productivity	extra	libreoffice-fresh	Informes y hojas de cálculo
+training	extra	obs-studio	Grabación local y demostraciones
+privacy	extra	keepassxc	Gestión local de credenciales
+privacy	extra	age	Cifrado de archivos
+privacy	core	gnupg	Firmas y cifrado OpenPGP
+productivity	extra	cherrytree	Cuaderno de notas e informes de auditoría
+connectivity	extra	networkmanager	Gestor de redes opcional (no se habilita automáticamente)
+connectivity	extra	networkmanager-openvpn	Integración opcional OpenVPN
+connectivity	extra	nm-connection-editor	Editor de perfiles de red y VPN
+recovery-btrfs	core	btrfs-progs	Gestión Btrfs en sistemas existentes
+recovery-btrfs	extra	snapper	Snapshots de subvolúmenes Btrfs
+recovery-btrfs	extra	btrfs-assistant	Interfaz gráfica de Snapper y Btrfs
+greeter	extra	sddm	Gestor de inicio gráfico opcional (no se activa automáticamente)

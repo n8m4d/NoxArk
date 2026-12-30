@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=NoxArk Keyboard
+Comment=Cambiar la distribución del teclado sin reiniciar la sesión
+Exec=nx-ui keyboard
+Icon=input-keyboard
+Terminal=false
+Type=Application
+Categories=Settings;DesktopSettings;
+Keywords=teclado;layout;keyboard;XKB;US International;

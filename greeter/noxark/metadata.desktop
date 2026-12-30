@@ -1,0 +1,10 @@
+[SddmGreeterTheme]
+Name=NoxArk Obsidian
+Description=Acceso NoxArk con Nox-chan Raven Eclipse
+Author=NoxArk
+License=AGPL-3.0-or-later
+Type=sddm-theme
+Version=0.9.4
+MainScript=Main.qml
+Theme-Id=noxark
+QtVersion=6

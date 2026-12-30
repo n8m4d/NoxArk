@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=NoxArk Guard
+Comment=Recuperación del sistema y espacios aislados
+Exec=nx-ui guard
+Icon=security-high
+Terminal=false
+Type=Application
+Categories=System;Security;

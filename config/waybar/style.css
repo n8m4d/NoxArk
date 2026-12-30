@@ -6,3 +6,10 @@ window#waybar,tooltip {background:rgba(9,12,20,.95);color:#e6edf7;border:1px sol
 #custom-profile,#custom-power,#network {border-left:1px solid #31364b;padding-left:16px;margin:8px 0;}
 #cpu,#memory,#battery,#pulseaudio,#network {padding-right:12px;}
 #custom-power {padding-right:18px;color:#00e5ff;}
+
+#custom-vpn,#custom-bluetooth {padding:0 9px;margin:8px 0;border-left:1px solid #31364b;color:#93a1b9;}
+#custom-vpn.verified,#custom-bluetooth.connected {color:#67e9b4;}
+#custom-vpn.unverified {color:#ffc66b;}
+#custom-vpn.not-mullvad {color:#ff819b;}
+#custom-vpn.local,#custom-bluetooth.local {color:#00e5ff;}
+#custom-vpn.private,#custom-bluetooth.private {color:#b78aff;}

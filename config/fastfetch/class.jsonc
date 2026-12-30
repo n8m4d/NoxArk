@@ -1,0 +1,43 @@
+{
+  "display": {
+    "separator": "  ",
+    "key": {
+      "width": 12
+    }
+  },
+  "modules": [
+    "separator",
+    {
+      "type": "os",
+      "key": "OS",
+      "keyColor": "cyan"
+    },
+    {
+      "type": "kernel",
+      "key": "Kernel",
+      "keyColor": "cyan"
+    },
+    {
+      "type": "uptime",
+      "key": "Uptime",
+      "keyColor": "cyan"
+    },
+    {
+      "type": "shell",
+      "key": "Shell",
+      "keyColor": "cyan"
+    },
+    {
+      "type": "wm",
+      "key": "WM",
+      "keyColor": "magenta"
+    },
+    {
+      "type": "terminal",
+      "key": "Terminal",
+      "keyColor": "magenta"
+    },
+    "break",
+    "colors"
+  ]
+}

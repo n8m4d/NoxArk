@@ -2,19 +2,54 @@
 set -eu
 c=$NOXARK_HOME/config
 a=$NOXARK_HOME/assets
-terminal() { exec kitty --config "$c/kitty/noxark.conf" "$@"; }
+mode=$(bash "$c/nx-profile" get)
+terminal() {
+  local -a opts=()
+  case $mode in
+    teaching) opts=(-o font_size=16 -o background_opacity=1) ;;
+    audit) opts=(-o cursor=#ffc66b) ;;
+    defense) opts=(-o cursor=#67e9b4) ;;
+  esac
+  export ZDOTDIR="$c/zsh" NX_PROFILE="$mode"
+  exec kitty --config "$c/kitty/noxark.conf" "${opts[@]}" "$@"
+}
 menu() { wofi --style "$c/wofi/style.css" --width 460 --height 330 "$@"; }
 case "$1" in
- wall) exec swaybg -i "$a/wallpaper.png" -m fill ;;
+ wall|wallpaper-toggle) exec python3 "$c/wallpaper.py" "$1" ;;
  bar) exec waybar -c "$c/waybar/config.jsonc" -s "$c/waybar/style.css" ;;
  dock) exec python "$c/dock/dock.py" ;;
- notify) exec mako -c "$c/mako/config" ;;
+ notify)
+  if [[ $mode == teaching ]]; then
+    (for i in {1..30}; do sleep .2; makoctl mode -a noxark-class && exit 0; done
+     echo 'Revisa Mako antes de compartir pantalla' >&2) &
+  fi
+  exec mako -c "$c/mako/config" ;;
+ profile) exec nx-profile menu ;;
+ action)
+  case $mode in
+    work) exec nx-ui notes ;;
+    audit) umask 077; mkdir -p "$HOME/NoxArk/Evidencias"; exec nx-ui files "$HOME/NoxArk/Evidencias" ;;
+    defense) terminal btop ;;
+    teaching) exec nx-ui term ;;
+  esac ;;
+ lock) pgrep -xu "$UID" hyprlock >/dev/null || exec hyprlock --config "$c/hypr/hyprlock.conf" ;;
+ services)
+  systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE || true
+  systemctl --user start hyprpolkitagent.service || true
+  if [[ -f "$NOXARK_HOME/../idle.enabled" ]] && ! pgrep -xu "$UID" hypridle >/dev/null; then
+    XDG_CONFIG_HOME="$c" exec hypridle
+  fi ;;
  term) terminal env NX_FETCH=1 ZDOTDIR="$c/zsh" zsh -i ;;
  edit) terminal nvim -u "$c/nvim/init.lua" ;;
  notes) mkdir -p "$HOME/NoxArk"; terminal nvim -u "$c/nvim/init.lua" "$HOME/NoxArk/Notas.md" ;;
  files) terminal --class noxark-yazi env EDITOR=nvim VISUAL=nvim YAZI_CONFIG_HOME="$c/yazi" yazi "${2:-$HOME}" ;;
  web) exec firefox ;;
  audio) exec pavucontrol ;;
+ bluetooth) exec blueman-manager ;;
+ vpn) exec mullvad-vpn ;;
+ guard) exec python "$c/nx-guard" ;;
+ keyboard) exec python -B "$c/nx-keyboard" ;;
+ emergency) exec foot --config="$c/foot/foot.ini" ;;
  menu) menu --show drun --prompt NoxArk ;;
  session)
   choice=$(printf 'Cancelar\nCerrar sesión\nApagar\nReiniciar\n' | menu --dmenu --prompt Sesión)

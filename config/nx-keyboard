@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""GTK3 keyboard preferences available in Wofi's application menu."""
+import sys
+sys.dont_write_bytecode=True
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk
+from keyboard_manager import Manager, KeyboardError, LAYOUTS
+
+class Keyboard(Gtk.Window):
+    def __init__(self, manager):
+        super().__init__(title="NoxArk Keyboard")
+        self.manager = manager
+        self.set_default_size(480, 370)
+        self.set_border_width(24)
+        self.connect("destroy", Gtk.main_quit)
+        box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=12); self.add(box)
+        title=Gtk.Label(); title.set_markup("<span size='xx-large' weight='bold' foreground='#00e5ff'>NOXARK KEYBOARD</span>"); title.set_xalign(0); box.pack_start(title,False,False,0)
+        intro=Gtk.Label(label="Distribución del teclado · sesión Hyprland");intro.set_xalign(0);box.pack_start(intro,False,False,0)
+        self.current=Gtk.Label(); self.current.set_xalign(0);box.pack_start(self.current,False,False,0)
+        self.combo=Gtk.ComboBoxText();box.pack_start(self.combo,False,False,0)
+        for key,(label,_,__) in LAYOUTS.items(): self.combo.append(key,label)
+        box.pack_start(Gtk.Separator(),False,False,0)
+        sample=Gtk.Label(label="Prueba símbolos y acentos con texto ficticio:");sample.set_xalign(0);box.pack_start(sample,False,False,0)
+        self.entry=Gtk.Entry();self.entry.set_placeholder_text("é ñ @ ' ~ / ");box.pack_start(self.entry,False,False,0)
+        warning=Gtk.Label(label="No escribas tu contraseña. El greeter y la consola conservan sus propios teclados. Verifica el mapa antes de bloquear."); warning.set_xalign(0);warning.set_line_wrap(True);box.pack_start(warning,False,False,0)
+        self.status=Gtk.Label(); self.status.set_xalign(0);self.status.set_line_wrap(True);box.pack_start(self.status,False,False,0)
+        buttons=Gtk.Box(spacing=8);box.pack_end(buttons,False,False,0)
+        self.apply=Gtk.Button(label="Aplicar y guardar");self.apply.connect("clicked",self.apply_map);buttons.pack_start(self.apply,True,True,0)
+        close=Gtk.Button(label="Cerrar");close.connect("clicked",lambda _:self.destroy());buttons.pack_start(close,True,True,0)
+        self.refresh()
+
+    def refresh(self):
+        try:
+            current=self.manager.current();saved=self.manager.saved()
+            self.current.set_text("Activo: " + LAYOUTS[current][0])
+            self.combo.set_active_id(current)
+            self.status.set_text("Guardado: " + LAYOUTS[saved][0])
+            self.apply.set_sensitive(True)
+        except (OSError,KeyboardError) as error:
+            self.status.set_text(str(error));self.apply.set_sensitive(False)
+
+    def apply_map(self,_):
+        chosen=self.combo.get_active_id()
+        if chosen not in LAYOUTS:return
+        self.apply.set_sensitive(False)
+        try:
+            self.manager.apply(chosen)
+        except (OSError,KeyboardError) as error:
+            self.refresh();self.status.set_text(str(error));return
+        self.refresh();self.status.set_text("Cambio confirmado y guardado para este perfil. Prueba el texto antes de bloquear.");self.entry.grab_focus()
+
+def configure_style():
+    css=Gtk.CssProvider();css.load_from_data(b"window {background:#090c14;color:#e6edf7;} label {color:#e6edf7;} button,combobox,entry {background:#20192e;color:#e6edf7;border:1px solid #43365f;border-radius:8px;padding:7px;} button:hover {border-color:#00e5ff;color:#00e5ff;} entry {background:#121626;border-color:#8755d8;} entry:focus {border-color:#00e5ff;}")
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(),css,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+if __name__=="__main__":
+    # Gtk can fail without a compositor. No fallback or changes in that case.
+    ok, _ = Gtk.init_check(None)
+    if not ok: sys.exit("NoxArk Keyboard requiere una sesión gráfica.")
+    try: manager=Manager()
+    except (OSError,KeyboardError) as error:
+        dialog=Gtk.MessageDialog(message_type=Gtk.MessageType.ERROR,buttons=Gtk.ButtonsType.CLOSE,text=str(error));dialog.run();dialog.destroy();sys.exit(1)
+    configure_style()
+    Keyboard(manager).show_all(); Gtk.main()

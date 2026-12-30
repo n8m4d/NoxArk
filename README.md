@@ -1,6 +1,6 @@
 # NoxArk
 
-**Arch Linux · Hyprland · Desktop Preview 0.2.2**
+**Arch Linux · Hyprland · Desktop Preview 0.9.6-preview.1**
 
 NoxArk convierte una instalación mínima de Arch Linux en un escritorio para trabajar en ciberseguridad. Integra un entorno gráfico en tonos cian y violeta, terminal, editor y explorador de archivos. La instalación conserva el arranque de Arch y guarda el perfil por separado.
 
@@ -8,20 +8,29 @@ NoxArk convierte una instalación mínima de Arch Linux en un escritorio para tr
 
 ## Instalación rápida
 
-Desde una **TTY local de Arch Linux x86_64 actualizado**, entra con un usuario normal con acceso a sudo. Necesitas systemd, conexión a internet y gráficos compatibles con Wayland. Si usas VirtualBox, activa VMSVGA y aceleración 3D y guarda una instantánea de Arch antes de comenzar.
+Desde una **TTY local de Arch Linux x86_64 actualizado** con systemd, cuenta normal con sudo, conexión a internet y gráficos Wayland. Usa la aceleración predeterminada. Consulta [Pruebas en hardware físico](docs/metal.md).
+
+Si descargaste el ZIP, extráelo en una carpeta nueva. Desde ella ejecuta
+
+```bash
+bash noxark.sh plan --kb us-intl
+bash noxark.sh install --kb us-intl
+```
+
+US International (`us-intl`) es el predeterminado de instalaciones nuevas. También puedes elegir `latam`, `es` o `us` (US sin teclas muertas). Una actualización sin `--kb` conserva la selección anterior. El archivo personal local.lua tiene prioridad. Para instalar desde GitHub, comprueba primero que la rama principal contiene esta versión.
 
 Copia y pega esta línea completa. Descarga la rama principal de [n8m4d/NoxArk](https://github.com/n8m4d/NoxArk) en una carpeta nueva.
 
 ```bash
-sudo pacman -S --needed git && git clone --depth 1 https://github.com/n8m4d/NoxArk.git ~/NoxArk-src && cd ~/NoxArk-src && bash install.sh
+sudo pacman -S --needed git && git clone --depth 1 https://github.com/n8m4d/NoxArk.git ~/NoxArk-src && cd ~/NoxArk-src && grep -Fxq "0.9.6-preview.1" VERSION && bash install.sh
 ```
 
-Pacman puede pedirte la contraseña y confirmación. Revisa la lista de paquetes antes de aceptar. El instalador verifica los archivos contra `SHA256SUMS`, comprueba el sistema, instala las dependencias oficiales, prueba el perfil en una carpeta temporal, lo activa y arranca Hyprland. Las sumas detectan cambios respecto del manifiesto incluido en el repositorio. No autentican al autor.
+Pacman puede pedirte la contraseña y confirmación. Revisa la lista de paquetes antes de aceptar. El instalador verifica los archivos contra `SHA256SUMS`, comprueba el sistema, actualiza Arch completamente e instala las dependencias oficiales, prueba el perfil en una carpeta temporal, lo activa y arranca Hyprland. Las sumas detectan cambios respecto del manifiesto incluido en el repositorio. No autentican al autor.
 
 Si ya tienes esta versión en `~/NoxArk-src` y se interrumpió la instalación, reanúdala sin volver a clonar.
 
 ```bash
-cd ~/NoxArk-src && bash install.sh
+cd ~/NoxArk-src && grep -Fxq "0.9.6-preview.1" VERSION && bash install.sh
 ```
 
 ## Volver a iniciar el escritorio
@@ -32,7 +41,7 @@ En cada reinicio entra en una TTY con tu cuenta normal y ejecuta lo siguiente.
 cd ~/NoxArk-src && bash noxark.sh desktop-start
 ```
 
-El inicio es manual. NoxArk no cambia tu gestor de inicio de sesión, el shell predeterminado ni las particiones. Para revisar el plan sin instalar paquetes, ejecuta `bash noxark.sh desktop-plan` desde el proyecto.
+El inicio por defecto sigue siendo manual. NoxArk no cambia tu gestor de inicio de sesión, el shell predeterminado ni las particiones. Opcionalmente puedes preparar SDDM con el tema NoxArk Obsidian y su sesión personalizada siguiendo [Greeter y locker](docs/greeter.md), sin activación automática. Para revisar el plan sin instalar paquetes, ejecuta `bash noxark.sh desktop-plan` desde el proyecto.
 
 ## Recorrido por el escritorio
 
@@ -43,6 +52,10 @@ El inicio es manual. NoxArk no cambia tu gestor de inicio de sesión, el shell p
 | **Super + F** | Abrir Firefox |
 | **Super + C** | Cerrar la ventana activa |
 | **Super + A** | Buscar aplicaciones con Wofi |
+| **Super + W** | Recorrer los cinco fondos de escritorio |
+| Super + M | Elegir perfil, también con clic en Waybar |
+| Super + P | Acción del perfil actual |
+| Super + L | Bloquear con Hyprlock |
 | Super + N | Abrir Neovim |
 | Super + 1…5 | Cambiar de espacio de trabajo |
 | Super + Mayús + 1…5 | Mover la ventana a otro espacio |
@@ -58,7 +71,26 @@ Super corresponde a la tecla de Windows. El dock se oculta cuando hay ventanas y
 
 </details>
 
-Las imágenes son referencias de diseño. El primer arranque gráfico en Arch y la compatibilidad con VirtualBox siguen pendientes de validación.
+Las imágenes son referencias de diseño. Queda pendiente la validación gráfica de esta entrega en hardware físico.
+
+## Fondos de escritorio
+
+**Super + W** cambia el fondo de todos los monitores. Cada pulsación avanza una posición. Después de Raven Eclipse se vuelve a Obsidiana. El último elegido se guarda en `~/.local/state/noxark/wallpaper` o bajo `$XDG_STATE_HOME`. El cambio también se puede ejecutar con `nx-ui wallpaper-toggle` desde Kitty. El selector utiliza el swaybg incluido y conserva el fondo activo si el nuevo proceso falla al arrancar.
+
+| 1 · Obsidiana | 2 · Nox-chan | 3 · Midnight Code | 4 · Neon Skyline | 5 · Raven Eclipse |
+|---|---|---|---|---|
+| ![Obsidiana](assets/wallpaper.png) | ![Nox-chan](assets/wallpaper-noxchan.png) | ![Midnight Code](assets/wallpaper-midnight.png) | ![Neon Skyline](assets/wallpaper-skyline.png) | ![Raven Eclipse](assets/wallpaper-eclipse.png) |
+
+## Perfiles
+
+| Perfil | Super + P | Cambios en las nuevas terminales |
+| --- | --- | --- |
+| Trabajo | Abrir notas | Tema habitual |
+| Auditoría | Abrir ~/NoxArk/Evidencias con Yazi | Cursor ámbar |
+| Defensa | Abrir btop | Cursor verde |
+| Clase | Abrir una terminal | 16 pt, fondo opaco y avisos de Mako ocultos |
+
+El perfil queda guardado en `$XDG_STATE_HOME/noxark/profile` o `~/.local/state/noxark/profile`. Puedes usar `nx-profile set work`, `audit`, `defense` o `teaching` desde la sesión. Los perfiles no cambian permisos ni cierran ventanas. Usa `bash noxark.sh doctor` desde la carpeta del proyecto para revisar la sesión. El bloqueo por inactividad es opcional.
 
 ## Yazi y la terminal
 
@@ -66,7 +98,7 @@ El dock y los accesos del perfil en Wofi usan los mismos lanzadores que el tecla
 
 El instalador añade todas las dependencias opcionales de [Yazi en Arch](https://archlinux.org/packages/extra/x86_64/yazi/), con previsualizaciones de PDF, JSON, SVG, imágenes, videos y comprimidos. Incluye búsqueda con fd y ripgrep, navegación con fzf y zoxide, portapapeles y fuentes Nerd Font.
 
-Durante la instalación se descarga [la colección oficial de plugins](https://github.com/yazi-rs/plugins) con Git. El perfil enlaza los plugins para Linux y omite mactag, exclusivo de macOS. La revisión descargada queda registrada en `$NOXARK_HOME/plugins.rev`. Los plugins externos no forman parte de SHA256SUMS. El perfil se activa después de comprobar los complementos asignados.
+Durante la instalación se descarga [la colección oficial de plugins](https://github.com/yazi-rs/plugins) con Git desde la revisión exacta de packages/yazi-plugins.rev, incluida en SHA256SUMS, y se verifica que HEAD coincida. La revisión fue elegida para evaluar la versión Yazi 26.9.1 de Arch; no es una prueba de compatibilidad en ejecución. El perfil enlaza los plugins para Linux y omite mactag, exclusivo de macOS. La revisión queda registrada en $NOXARK_HOME/plugins.rev. Si falla la descarga, no se activa el perfil nuevo.
 
 En Yazi pulsa la coma y después la letra indicada.
 
@@ -82,8 +114,8 @@ Los demás plugins quedan disponibles para configurar. Rclone requiere cuentas c
 ## Ajustes y recuperación
 
 - El perfil se guarda en `~/.local/share/noxark/` o en `$XDG_DATA_HOME/noxark/` si se definió esa variable.
-- Para usar teclado latinoamericano añade `hl.config({input={kb_layout="latam"}})` al archivo `local.lua` en la raíz del perfil, junto al enlace `current`.
-- Tras dos instalaciones puedes volver al perfil anterior con `bash noxark.sh desktop-restore`. Los paquetes permanecen instalados.
+- Para usar teclado latinoamericano añade `hl.config({input={kb_layout="latam",kb_variant=""}})` al archivo `local.lua` en la raíz del perfil, junto al enlace `current`.
+- Tras dos instalaciones puedes volver al perfil anterior con `bash noxark.sh desktop-restore`. Se conserva el directorio sustituido. Los paquetes permanecen instalados.
 - Si la pantalla queda negra, cambia a otra consola con Ctrl + Alt + F3. Comprueba la aceleración gráfica y revisa el registro del siguiente arranque.
 
 ```bash
@@ -97,7 +129,64 @@ Si el escritorio abre, revisa `hyprctl configerrors` y `hyprctl monitors` desde 
 Los paquetes se enumeran en [desktop.candidates](packages/desktop.candidates). Las pruebas locales se ejecutan con `bash tests/check.sh`, `bash tests/desktop.sh` y `bash tests/shortcuts.sh`. Después de revisar cambios en los archivos del perfil, regenera el manifiesto con los archivos ya agregados a Git.
 
 ```bash
-git ls-files -z assets bin config lib packages profiles tests noxark.sh VERSION | xargs -0 sha256sum > SHA256SUMS
+find . -type f ! -path "./.git/*" ! -name SHA256SUMS -printf "%P\0" | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS
 ```
 
 Iconos de [Lucide](assets/icons/LICENSE). El proyecto se distribuye bajo [AGPL-3.0](https://github.com/n8m4d/NoxArk/blob/main/LICENSE).
+
+## Módulos opcionales (0.5 preview)
+
+```bash
+bash noxark.sh modules
+bash noxark.sh module-plan defense
+bash noxark.sh module-install defense
+```
+
+Los módulos `defense`, `productivity`, `training` y `privacy` son independientes de la sesión gráfica. Cada instalación requiere confirmación; realiza una actualización completa de Arch con pacman y registra el inventario anterior y posterior en un directorio privado de estado. No activa servicios, VPN, capturas, grupos privilegiados ni auditorías. Para análisis defensivo comienza con archivos PCAP y muestras benignas propios; no es necesario conceder privilegios de captura. No se desinstalan paquetes automáticamente. Las pruebas realizadas aquí simulan pacman; la integración real de cada paquete y el arranque físico permanecen pendientes.
+
+Consulta [Módulos y pruebas](docs/modules.md).
+
+
+## Actualización y retirada reversible
+Desde la TTY, usando un paquete NoxArk verificado y Arch actualizado:
+
+```bash
+bash noxark.sh desktop-update --kb us-intl
+bash noxark.sh rollback
+bash noxark.sh desktop-deactivate
+bash noxark.sh desktop-reactivate
+```
+
+Son opciones independientes, no una secuencia obligatoria. Para una versión con nuevas dependencias consulta el plan y ejecuta el instalador completo. El actualizador comprueba los SHA256 gestionados antes de cambiar el perfil; si modificaste un archivo gestionado, se detiene sin reemplazarlo. Guarda personalizaciones en local.lua. El bloqueo evita operaciones simultáneas sobre el almacén. La desactivación retira solamente el enlace del perfil activo y conserva los despliegues, local.lua, preferencias y paquetes. Reactivar verifica los archivos antes de restaurar el enlace. No es una desinstalación del sistema ni un rollback de pacman, y no borra trozos de instalaciones fallidas para que puedas inspeccionarlos. Las operaciones no modifican particiones, bootloader, cuentas ni dotfiles originales.
+
+Consulta [recuperación](docs/recovery.md).
+
+### Integración en Arch
+La fase 0.7 comprobó con pacman real en un bootstrap oficial firmado que el escritorio y los módulos resuelven dependencias. Consulta [el informe](docs/arch-validation.md). La instalación completa sigue pendiente: el entorno de prueba no permite inicializar el llavero de pacman. Se incluye un workflow de integración de GitHub para un contenedor desechable; todavía no está publicado ni ejecutado. No confundir resolución real de dependencias con instalación o validación gráfica.
+
+## Herencia DarkArc y terminal Obsidian
+
+Los inventarios Audit30 y Audit70 vuelven como módulos opcionales, con 100 herramientas originales de repositorios oficiales. Consulta o selecciona por suite/categoría con el gestor modular. Las herramientas sólo se instalan al confirmar; no se activa ningún servicio o herramienta de forma automática. [Inventario y validación](docs/darkarc.md).
+
+Kitty conserva renderizado nativo con el tema Obsidian: negro azulado, cian de énfasis, pestañas violetas, tipografía Nerd Font a 12 pt, indicadores por perfil y prompt Zsh de dos líneas. Clase usa letra de 16 pt y fondo opaco, Fastfetch reducido sin título de host. La configuración gráfica real queda pendiente.
+
+## Bluetooth, Mullvad, IP y terminal de emergencia
+La versión 0.9 integra BlueZ, Blueman y Mullvad VPN desde Extra. Son servicios que se activan con una confirmación independiente durante la instalación o mediante connectivity-setup. Waybar muestra la IP local y el estado de la VPN, y un clic derecho comprueba la IP pública en el servicio de Mullvad. Se distingue la conexión local de la salida verificada; Clase oculta las direcciones. La comprobación periódica externa es opcional. Super+Shift+Q abre Foot como recuperación gráfica. [Guía de conectividad](docs/connectivity.md).
+
+## NoxArk Guard
+Super+G abre un centro gráfico GTK con Timeshift, acceso a Btrfs Assistant opcional y espacios aislados por Bubblewrap. El usuario selecciona restauración o snapshots en la GUI correspondiente; no se cambian particiones ni se habilitan copias automáticas. Crea espacios privados, copia archivos elegidos y abre terminal sin red y sin HOME real, en modo lectura o escritura explícita. El aislamiento es limitado y no sustituye una VM para malware. [Guía y limitaciones](docs/guard.md).
+
+## Hoja de ruta posterior a 1.0
+Tras verificar la capa instalable de NoxArk, se plantea una ISO autónoma con Archiso y Calamares. Se mantendrá como fase separada; requiere nuevas pruebas de disco, cifrado, arranque y recuperación. [Plan ISO](docs/roadmap-iso.md).
+
+## NoxArk 0.9.4: entrada y bloqueo coordinados
+
+Greeter SDDM Qt 6 opcional y Hyprlock con el diseño Raven Eclipse de Nox-chan. Ambos usan autenticación nativa; no se habilita inicio automático, no se cambia PAM ni se reemplaza un gestor de sesión existente. Consulta la [guía de instalación por etapas](docs/greeter.md). Los cinco fondos y el selector Super + W se conservan.
+
+### 0.9.5: teclado US International y verificación previa
+
+`--kb us-intl` usa XKB `us` + `intl` con teclas muertas para acentos. La selección se guarda en el perfil y funciona tanto desde TTY como al elegir NoxArk en SDDM. Tras instalar el perfil, `bash noxark.sh desktop-verify` verifica sus archivos y pide al Hyprland instalado analizar la configuración sin iniciar un escritorio. No valida GPU, autenticación ni bloqueo real. El teclado de SDDM y la consola se administran por separado; consulta [Teclado](docs/keyboard.md).
+
+### 0.9.6: NoxArk Keyboard
+
+Abre Wofi con **Super + A** y busca **NoxArk Keyboard**. El selector GTK3 permite elegir US International, US estándar, Latam o España y aplicar/guardar el cambio sin reiniciar Hyprland. Se guarda por perfil, sin editar archivos gestionados ni teclado global. El campo de prueba no registra texto y no debe usarse para contraseñas. Consulta [teclado](docs/keyboard.md). La selección live y el formulario se prueban con compositor simulado; la comprobación real en metal queda pendiente.

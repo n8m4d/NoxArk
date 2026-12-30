@@ -13,14 +13,25 @@ command -v sudo >/dev/null || { echo 'Falta sudo.' >&2; exit 3; }
 echo '1/4 · Verificación del proyecto y del sistema'
 sha256sum --check --quiet SHA256SUMS
 bash noxark.sh baseline >/dev/null
+bash noxark.sh desktop-preflight
 bash tests/check.sh
 bash tests/dispatch.sh
 echo '2/4 · Dependencias de los repositorios oficiales'
-bash noxark.sh desktop-plan
+bash noxark.sh plan "$@"
+read -r -p "¿Actualizar Arch por completo, instalar estos paquetes y activar el perfil? [s/N] " answer
+[[ $answer == s || $answer == S ]] || exit 0
 bash noxark.sh desktop-deps
 echo '3/4 · Prueba y activación del perfil'
 bash tests/desktop.sh
 bash tests/shortcuts.sh
-bash noxark.sh desktop-install
+bash tests/profiles.sh
+bash tests/connectivity.sh
+bash tests/keyboard.sh
+PYTHONDONTWRITEBYTECODE=1 python tests/keyboard-manager.py
+PYTHONDONTWRITEBYTECODE=1 python tests/network-status.py
+PYTHONDONTWRITEBYTECODE=1 python tests/sandbox.py
+bash noxark.sh desktop-install "$@"
+echo "Servicios opcionales de conectividad; no se inicia sesión ni se conecta una VPN automáticamente."
+bash noxark.sh connectivity-setup || echo "Revisa los servicios opcionales con connectivity-setup."
 echo '4/4 · Iniciando Hyprland. Para volver a iniciar usa bash noxark.sh desktop-start desde esta carpeta.'
 exec bash noxark.sh desktop-start
