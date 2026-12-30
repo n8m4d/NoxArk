@@ -19,14 +19,18 @@ mock=Mock(); win=ui.Keyboard(mock);win.show_all()
 result=[]
 def exercise():
     try:
-        assert win.combo.get_active_id()=='us-intl' and not mock.calls
-        win.combo.set_active_id('latam');assert not mock.calls
+        assert win.choice=='us-intl' and not mock.calls
+        assert not win.apply.get_sensitive() and win.caps[48].get_style_context().has_class("dead")
+        win.shift.clicked();assert win.caps[11].get_text()=="@" and not mock.calls
+        win.shift.clicked();win.cards["us-intl"][0].clicked();assert win.cards["us-intl"][0].get_active()
+        win.cards["latam"][0].clicked();assert not mock.calls
+        assert win.caps[47].get_text()=="ñ" and win.apply.get_sensitive()
         win.apply.clicked();assert mock.calls==['latam'] and mock.value=='latam'
-        win.combo.set_active_id('us-intl');win.apply.clicked();assert mock.calls==['latam','us-intl']
+        win.cards["us-intl"][0].clicked();win.apply.clicked();assert mock.calls==['latam','us-intl']
         win.entry.set_text('é ñ @ \' ~ /');assert mock.value=='us-intl'
         # A second selection without Apply must not change the saved map.
-        win.combo.set_active_id('es');assert mock.value=='us-intl'
-        win.combo.set_active_id('us-intl')
+        win.cards["es"][0].clicked();assert mock.value=='us-intl'
+        win.cards["us-intl"][0].clicked()
         if len(sys.argv)>1:
             while Gtk.events_pending(): Gtk.main_iteration()
             w,h=win.get_size();shot=Gdk.pixbuf_get_from_window(win.get_window(),0,0,w,h);assert shot is not None

@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
 """Actual libxkbcommon keymap and compose checks; no device access or OS changes."""
 import ctypes as C
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"config"))
+from keyboard_view import keys, ROWS, WIDTH, SPECIAL, CARDS
+from keyboard_manager import LAYOUTS
+assert set(CARDS)==set(LAYOUTS)
+assert all(sum(WIDTH.get(c,1) for c in row)==15 for row in ROWS)
+
 from ctypes.util import find_library
 L=C.CDLL(find_library('xkbcommon') or 'libxkbcommon.so.0')
 class Names(C.Structure):
@@ -30,6 +38,23 @@ try:
         keymap=new(ctx,C.byref(Names(b'evdev',b'pc105',layout.encode(),variant.encode(),b'')),0);assert keymap,(layout,variant)
         state=state_new(keymap);assert state
         try:
+            ident = "us-intl" if variant else layout
+            to_unicode = fn("xkb_keysym_to_utf32", C.c_uint32, [C.c_uint32])
+            for shifted in (False, True):
+                update(state,50,int(shifted))
+                labels,dead=keys(ident,shifted)
+                for row in ROWS:
+                    for code in row:
+                        if code in SPECIAL: continue
+                        sym=key_sym(state,code)
+                        assert (code in dead)==name(sym).startswith("dead_"),(ident,shifted,code)
+                        if code not in dead:
+                            assert chr(to_unicode(sym)).upper()==labels[code].upper(),(ident,shifted,code)
+            update(state,50,0)
+            if layout in ("latam","es"):
+                update(state,108,1)
+                assert name(key_sym(state,24 if layout=="latam" else 11))=="at"
+                update(state,108,0)
             apostrophe=key_sym(state,48) # evdev KEY_APOSTROPHE + 8
             if (layout,variant)==('us','intl'):
                 assert name(apostrophe)=='dead_acute',name(apostrophe)

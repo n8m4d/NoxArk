@@ -1,6 +1,6 @@
 # NoxArk
 
-**Arch Linux · Hyprland · Desktop Preview 0.9.6-preview.2**
+**Arch Linux · Hyprland · Desktop Preview 0.9.7-preview.1**
 
 NoxArk convierte una instalación mínima de Arch Linux en un escritorio para trabajar en ciberseguridad. Integra un entorno gráfico en tonos cian y violeta, terminal, editor y explorador de archivos. La instalación conserva el arranque de Arch y guarda el perfil por separado.
 
@@ -200,3 +200,13 @@ sha256sum -c --quiet --strict SHA256SUMS && bash noxark.sh desktop-update
 ```
 
 Guarda tu trabajo, cierra sesión y vuelve a entrar en NoxArk. El perfil anterior queda disponible con `bash noxark.sh rollback` hasta la siguiente actualización. El comando de actualización descarga los complementos de Yazi y conserva tu elección de teclado.
+
+### 0.9.7-preview.1 · NoxArk Keyboard
+
+Desde Super + A, busca **NoxArk Keyboard**. Las tarjetas permiten comparar cuatro distribuciones. **Mayús** cambia la leyenda del mapa. Las teclas violetas combinan acentos. El campo de prueba usa la distribución activa, indicada arriba. Pulsa **Aplicar y guardar** para cambiar el perfil. Esc cierra la ventana.
+
+Actualiza desde la carpeta de esta versión con conexión a GitHub, sin sudo. Conserva tu elección actual y vuelve a entrar en NoxArk para usar la nueva interfaz.
+
+```bash
+sha256sum -c --quiet --strict SHA256SUMS && bash noxark.sh desktop-update
+```

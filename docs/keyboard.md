@@ -39,4 +39,10 @@ Se rechazan mapas globales múltiples o personalizados y archivos de preferencia
 
 Implementación: GTK3 ya incluido; `hyprctl eval` con valores permitidos y `getoption input.kb_layout/input.kb_variant` en JSON para verificar el cambio, según [Hyprland 0.57 CLI](https://wiki.hypr.land/0.57.0/configuring/core/advanced-configuration/using-hyprctl/) y [código oficial v0.57.2](https://github.com/hyprwm/Hyprland/blob/v0.57.2/src/ipc/s1/Commands.cpp). Tests simulan el compositor, usan archivos y bloqueo reales, verifican selección, rechazo, restauración tras fallo, privacidad y persistencia. El dispositivo físico y Hyprland runtime aún requieren aceptación.
 
-La dependencia GTK3 se importó realmente y el lanzador `.desktop` superó `desktop-file-validate`. La prueba de ventana GTK3 está incluida (`tests/keyboard-gtk.py`), pero en el entorno cloud Xvfb verificado de Debian no pudo abrir sus sockets locales; no se evadió esa restricción y no existe render gráfico verificado en esta versión. La prueba queda preparada para el contenedor CI Arch con Xvfb (dependencia de pruebas, no del escritorio) y para tu sesión física. El código transaccional pasó las pruebas sin GUI.
+## Interfaz de 0.9.7
+
+La tarjeta seleccionada controla la vista previa. La insignia superior muestra el mapa en uso. Las cuatro filas representan las principales teclas alfanuméricas, con formas simplificadas y sin la tecla ISO adicional. **Mayús** alterna la leyenda de símbolos. Las teclas violetas son teclas muertas. El mapa es una referencia visual y no inyecta pulsaciones.
+
+Al escribir en el campo de prueba, se iluminan las teclas de la distribución activa cuando coincide con la vista previa. El botón de borrado vacía el campo. No introduzcas datos confidenciales. Al cerrar con Esc se descarta cualquier selección pendiente. Las preferencias ya aplicadas se conservan.
+
+Para probar la ventana desde una sesión gráfica con el gestor simulado, ejecuta `python -B tests/keyboard-gtk.py` desde el proyecto. La prueba no cambia la distribución real. La carga del CSS y las leyendas XKB se validaron por separado. Quedan pendientes la validación gráfica y la prueba del teclado físico en Hyprland.

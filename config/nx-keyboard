@@ -1,65 +1,208 @@
 #!/usr/bin/env python3
-"""GTK3 keyboard preferences available in Wofi's application menu."""
+"""NoxArk Keyboard — profile-scoped GTK3 picker."""
 import sys
-sys.dont_write_bytecode=True
+from pathlib import Path
+sys.dont_write_bytecode = True
 import gi
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk, Gdk
-from keyboard_manager import Manager, KeyboardError, LAYOUTS
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gtk, Gdk, Atk
+from keyboard_manager import Manager, KeyboardError
+from keyboard_view import CARDS, HINTS, ROWS, SPECIAL, WIDTH, keys
+
+def style(widget, name, enable=True):
+    ctx = widget.get_style_context()
+    (ctx.add_class if enable else ctx.remove_class)(name)
+    return widget
+
+def label(text, name):
+    return style(Gtk.Label(label=text, xalign=0), name)
+
+def box(vertical=False, gap=8):
+    return Gtk.Box(orientation=Gtk.Orientation.VERTICAL if vertical else Gtk.Orientation.HORIZONTAL,
+                   spacing=gap)
+
+def add(parent, child, expand=False):
+    parent.pack_start(child, expand, True, 0)
+    return child
 
 class Keyboard(Gtk.Window):
     def __init__(self, manager):
         super().__init__(title="NoxArk Keyboard")
         self.manager = manager
-        self.set_default_size(480, 370)
-        self.set_border_width(24)
+        self.active = self.saved = self.choice = None
+        self.set_default_size(904, 540)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_type_hint(Gdk.WindowTypeHint.DIALOG)
         self.connect("destroy", Gtk.main_quit)
-        box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=12); self.add(box)
-        title=Gtk.Label(); title.set_markup("<span size='xx-large' weight='bold' foreground='#00e5ff'>NOXARK KEYBOARD</span>"); title.set_xalign(0); box.pack_start(title,False,False,0)
-        intro=Gtk.Label(label="Distribución del teclado · sesión Hyprland");intro.set_xalign(0);box.pack_start(intro,False,False,0)
-        self.current=Gtk.Label(); self.current.set_xalign(0);box.pack_start(self.current,False,False,0)
-        self.combo=Gtk.ComboBoxText();box.pack_start(self.combo,False,False,0)
-        for key,(label,_,__) in LAYOUTS.items(): self.combo.append(key,label)
-        box.pack_start(Gtk.Separator(),False,False,0)
-        sample=Gtk.Label(label="Prueba símbolos y acentos con texto ficticio:");sample.set_xalign(0);box.pack_start(sample,False,False,0)
-        self.entry=Gtk.Entry();self.entry.set_placeholder_text("é ñ @ ' ~ / ");box.pack_start(self.entry,False,False,0)
-        warning=Gtk.Label(label="No escribas tu contraseña. El greeter y la consola conservan sus propios teclados. Verifica el mapa antes de bloquear."); warning.set_xalign(0);warning.set_line_wrap(True);box.pack_start(warning,False,False,0)
-        self.status=Gtk.Label(); self.status.set_xalign(0);self.status.set_line_wrap(True);box.pack_start(self.status,False,False,0)
-        buttons=Gtk.Box(spacing=8);box.pack_end(buttons,False,False,0)
-        self.apply=Gtk.Button(label="Aplicar y guardar");self.apply.connect("clicked",self.apply_map);buttons.pack_start(self.apply,True,True,0)
-        close=Gtk.Button(label="Cerrar");close.connect("clicked",lambda _:self.destroy());buttons.pack_start(close,True,True,0)
+        self.connect("key-press-event", self.escape)
+        scroll = Gtk.ScrolledWindow()
+        self.add(scroll)
+        outer = box(True, 0)
+        scroll.add(outer)
+        page = box(True, 16)
+        page.set_size_request(832, -1)
+        page.set_halign(Gtk.Align.CENTER)
+        page.set_valign(Gtk.Align.CENTER)
+        page.set_border_width(20)
+        add(outer,page,True)
+        head = add(page,box(False,12))
+        logo = Path(__file__).resolve().parents[1]/"assets"/"NoxArk.png"
+        from gi.repository import GdkPixbuf
+        add(head,Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(str(logo),56,56,True)))
+        title = add(head,box(True,2),True)
+        add(title,label("NoxArk Keyboard","title"))
+        add(title,label("Distribución del teclado en Hyprland","muted"))
+        self.current = add(head,label("","badge"))
+        self.current.set_valign(Gtk.Align.CENTER)
+        add(page,Gtk.Separator())
+        body = add(page,box(False,20))
+        left = add(body,box(True,8))
+        add(left,label("DISTRIBUCIÓN","caption"))
+        self.cards = {}
+        for key,(name,desc) in CARDS.items():
+            button = style(Gtk.ToggleButton(),"card")
+            button.get_accessible().set_name(name)
+            line = box(False,8)
+            button.add(line)
+            lines = add(line,box(True,2),True)
+            add(lines,label(name,"name"))
+            add(lines,label(desc,"small"))
+            mark = add(line,label("○","mark"))
+            self.cards[key]=(button,mark)
+            add(left,button,True)
+            button.connect("clicked",self.select,key)
+        right = add(body,box(True,9),True)
+        header = add(right,box())
+        self.preview = add(header,label("VISTA PREVIA","caption"),True)
+        self.shift = add(header,style(Gtk.ToggleButton(label="Mayús"),"shift"))
+        self.shift.connect("toggled",self.render)
+        grid = style(Gtk.Grid(column_homogeneous=True,column_spacing=4,row_spacing=5),"board")
+        add(right,grid)
+        self.caps = {}
+        for y,row in enumerate(ROWS):
+            x=0
+            for code in row:
+                cap = label("","key")
+                cap.set_xalign(.5)
+                style(cap,"special",code in SPECIAL)
+                self.caps[code]=cap
+                grid.attach(cap,x,y,WIDTH.get(code,1),1)
+                x+=WIDTH.get(code,1)
+        self.hint = add(right,label("","hint"))
+        add(right,label("PRUEBA DE ESCRITURA","caption"))
+        self.entry = add(right,Gtk.Entry())
+        self.entry.set_placeholder_text("Escribe aquí   ·   á  é  ñ  @  ~  /")
+        self.entry.get_accessible().set_name("Prueba con el teclado activo")
+        self.entry.set_icon_from_icon_name(Gtk.EntryIconPosition.SECONDARY,"edit-clear-symbolic")
+        self.entry.connect("icon-release",lambda entry,*_:entry.set_text(""))
+        self.entry.connect("key-press-event",self.highlight,True)
+        self.entry.connect("key-release-event",self.highlight,False)
+        self.entry.connect("focus-out-event",self.clear_keys)
+        add(right,label("Usa el mapa activo. No escribas contraseñas.","muted"))
+        add(page,Gtk.Separator())
+        foot=add(page,box(False,10))
+        self.status=add(foot,label("","muted"),True)
+        self.status.set_line_wrap(True)
+        self.status.set_max_width_chars(52)
+        self.status.get_accessible().set_role(Atk.Role.STATUSBAR)
+        close=add(foot,Gtk.Button(label="Cerrar"))
+        close.connect("clicked",lambda *_:self.destroy())
+        self.apply=add(foot,style(Gtk.Button(label="Aplicar y guardar"),"primary"))
+        self.apply.connect("clicked",self.apply_map)
+        self.syncing=False
         self.refresh()
+
+    def escape(self,_,event):
+        if event.keyval==Gdk.KEY_Escape:
+            self.destroy()
+            return True
+        return False
+
+    def clear_keys(self,*_):
+        for cap in self.caps.values(): style(cap,"pressed",False)
+        return False
+
+    def highlight(self,_,event,pressed):
+        if self.active==self.choice and event.hardware_keycode in self.caps:
+            style(self.caps[event.hardware_keycode],"pressed",pressed)
+        return False
+
+    def message(self,text,error=False):
+        self.status.set_text(text)
+        style(self.status,"error",error)
 
     def refresh(self):
         try:
-            current=self.manager.current();saved=self.manager.saved()
-            self.current.set_text("Activo: " + LAYOUTS[current][0])
-            self.combo.set_active_id(current)
-            self.status.set_text("Guardado: " + LAYOUTS[saved][0])
-            self.apply.set_sensitive(True)
+            self.active=self.manager.current()
+            self.saved=self.manager.saved()
         except (OSError,KeyboardError) as error:
-            self.status.set_text(str(error));self.apply.set_sensitive(False)
+            self.active=None
+            self.current.set_text("Sin verificar")
+            self.apply.set_sensitive(False)
+            for button,_ in self.cards.values(): button.set_sensitive(False)
+            self.message(str(error),True)
+            return
+        self.current.set_text("●  Activo  ·  "+CARDS[self.active][0])
+        self.select(None,self.active)
+
+    def select(self,_,key):
+        if self.syncing or not self.active: return
+        self.syncing=True
+        self.choice=key
+        for name,(button,mark) in self.cards.items():
+            button.set_active(name==key)
+            mark.set_text("●" if name==key else "○")
+        self.syncing=False
+        self.render()
+        self.apply.set_sensitive(key!=self.active or key!=self.saved)
+        if key!=self.active:
+            self.message("Vista previa. Aplica el cambio para probarlo.")
+        elif key!=self.saved:
+            self.message("Guardado en el perfil · "+CARDS[self.saved][0])
+        else:
+            self.message("Guardado en este perfil · SDDM y consola sin cambios")
+
+    def render(self,*_):
+        if not self.choice: return
+        labels,dead=keys(self.choice,self.shift.get_active())
+        self.preview.set_text("VISTA PREVIA   /   "+self.choice.upper())
+        for code,cap in self.caps.items():
+            cap.set_text(labels[code])
+            style(cap,"dead",code in dead)
+            style(cap,"accent",labels[code] in ("ñ","Ñ","@"))
+            cap.set_tooltip_text("Tecla muerta · combina con otra tecla" if code in dead else None)
+        self.hint.set_text(HINTS[self.choice])
 
     def apply_map(self,_):
-        chosen=self.combo.get_active_id()
-        if chosen not in LAYOUTS:return
+        if not self.active or self.choice not in CARDS: return
         self.apply.set_sensitive(False)
         try:
-            self.manager.apply(chosen)
+            self.manager.apply(self.choice)
         except (OSError,KeyboardError) as error:
-            self.refresh();self.status.set_text(str(error));return
-        self.refresh();self.status.set_text("Cambio confirmado y guardado para este perfil. Prueba el texto antes de bloquear.");self.entry.grab_focus()
+            self.refresh()
+            self.message(str(error),True)
+            return
+        self.refresh()
+        if self.active:
+            self.entry.set_text("")
+            self.entry.grab_focus()
+            self.message("Cambio guardado. Prueba los símbolos antes de bloquear.")
 
 def configure_style():
-    css=Gtk.CssProvider();css.load_from_data(b"window {background:#090c14;color:#e6edf7;} label {color:#e6edf7;} button,combobox,entry {background:#20192e;color:#e6edf7;border:1px solid #43365f;border-radius:8px;padding:7px;} button:hover {border-color:#00e5ff;color:#00e5ff;} entry {background:#121626;border-color:#8755d8;} entry:focus {border-color:#00e5ff;}")
+    css=Gtk.CssProvider()
+    css.load_from_path(str(Path(__file__).with_name("keyboard.css")))
     Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(),css,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
 if __name__=="__main__":
-    # Gtk can fail without a compositor. No fallback or changes in that case.
-    ok, _ = Gtk.init_check(None)
+    ok,_=Gtk.init_check(None)
     if not ok: sys.exit("NoxArk Keyboard requiere una sesión gráfica.")
     try: manager=Manager()
     except (OSError,KeyboardError) as error:
-        dialog=Gtk.MessageDialog(message_type=Gtk.MessageType.ERROR,buttons=Gtk.ButtonsType.CLOSE,text=str(error));dialog.run();dialog.destroy();sys.exit(1)
+        dialog=Gtk.MessageDialog(message_type=Gtk.MessageType.ERROR,buttons=Gtk.ButtonsType.CLOSE,text=str(error))
+        dialog.run()
+        dialog.destroy()
+        sys.exit(1)
     configure_style()
-    Keyboard(manager).show_all(); Gtk.main()
+    Keyboard(manager).show_all()
+    Gtk.main()
