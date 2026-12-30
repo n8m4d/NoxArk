@@ -1,6 +1,6 @@
 # NoxArk
 
-**Arch Linux · Hyprland · Desktop Preview 0.2.1**
+**Arch Linux · Hyprland · Desktop Preview 0.2.2**
 
 NoxArk convierte una instalación mínima de Arch Linux en un escritorio para trabajar en ciberseguridad. Integra un entorno gráfico en tonos cian y violeta, terminal, editor y explorador de archivos. La instalación conserva el arranque de Arch y guarda el perfil por separado.
 

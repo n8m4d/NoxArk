@@ -14,6 +14,7 @@ echo '1/4 · Verificación del proyecto y del sistema'
 sha256sum --check --quiet SHA256SUMS
 bash noxark.sh baseline >/dev/null
 bash tests/check.sh
+bash tests/dispatch.sh
 echo '2/4 · Dependencias de los repositorios oficiales'
 bash noxark.sh desktop-plan
 bash noxark.sh desktop-deps
