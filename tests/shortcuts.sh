@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 temp=$(mktemp -d)
 trap 'rm -rf -- "$temp"' EXIT
 export NOXARK_HOME="$PWD" PATH="$temp:$PATH"
+export XDG_STATE_HOME="$temp/state"
 for launcher in kitty firefox wofi; do
   printf '#!/bin/bash\necho "${0##*/} $*"\n' > "$temp/$launcher"
   chmod +x "$temp/$launcher"
