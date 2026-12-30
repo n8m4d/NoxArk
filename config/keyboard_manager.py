@@ -50,6 +50,10 @@ class Manager:
             value = json.loads(raw)
             result = value["str"]
             if not isinstance(result, str): raise ValueError("invalid value")
+            # Hyprland can expose the internal empty string sentinel via IPC.
+            # Never infer emptiness from "set": false or ignore a real path.
+            if key in ("kb_file", "kb_variant") and result == "[[EMPTY]]":
+                return ""
             return result
         except (ValueError, KeyError, TypeError) as error:
             raise KeyboardError("Respuesta de configuración Hyprland no reconocida.") from error

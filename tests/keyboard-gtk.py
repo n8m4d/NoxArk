@@ -31,6 +31,22 @@ def exercise():
         # A second selection without Apply must not change the saved map.
         win.cards["es"][0].clicked();assert mock.value=='us-intl'
         win.cards["us-intl"][0].clicked()
+        def blocked():
+            raise ui.KeyboardError("Mapa personalizado")
+        mock.current=blocked
+        win.refresh()
+        assert win.retry.get_visible() and not win.apply.get_sensitive()
+        for ident in ui.CARDS:
+            card=win.cards[ident][0]
+            assert card.get_sensitive()
+            card.clicked()
+            assert win.choice==ident and win.caps[24].get_text()=="Q"
+            assert not win.apply.get_sensitive() and win.status.get_text()=="Mapa personalizado"
+        assert mock.calls==["latam","us-intl"]
+        del mock.current
+        win.retry.clicked()
+        assert not win.retry.get_visible() and win.choice=="es" and win.apply.get_sensitive()
+        win.cards["us-intl"][0].clicked()
         if len(sys.argv)>1:
             while Gtk.events_pending(): Gtk.main_iteration()
             w,h=win.get_size();shot=Gdk.pixbuf_get_from_window(win.get_window(),0,0,w,h);assert shot is not None

@@ -31,6 +31,16 @@ with tempfile.TemporaryDirectory() as td:
         mgr=Manager(rel,comp)
         assert mgr.current()==mgr.saved()=='us-intl'
         assert not mgr.path.exists() and not comp.calls # open and cancel without action
+        comp.file="[[EMPTY]]"
+        assert mgr.current()=="us-intl"
+        comp.variant="[[EMPTY]]"
+        assert mgr.current()=="us"
+        comp.variant="intl"
+        for value in ("/tmp/[[EMPTY]]", "custom.xkb", "null", "None", " "):
+            comp.file=value
+            rejects(lambda:mgr.apply("es"))
+        assert not comp.calls and not mgr.path.exists()
+        comp.file="[[EMPTY]]"
         for choice in ('us','latam','es','us-intl'):
             assert mgr.apply(choice)==choice and mgr.current()==mgr.saved()==choice and mgr.path.read_text()==choice+'\n'
             assert mgr.path.stat().st_mode&0o777==0o600

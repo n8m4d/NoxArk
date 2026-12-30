@@ -106,6 +106,9 @@ class Keyboard(Gtk.Window):
         self.status.set_line_wrap(True)
         self.status.set_max_width_chars(52)
         self.status.get_accessible().set_role(Atk.Role.STATUSBAR)
+        self.retry=add(foot,Gtk.Button(label="Reintentar"))
+        self.retry.set_no_show_all(True)
+        self.retry.connect("clicked",lambda *_:self.refresh(keep_choice=True))
         close=add(foot,Gtk.Button(label="Cerrar"))
         close.connect("clicked",lambda *_:self.destroy())
         self.apply=add(foot,style(Gtk.Button(label="Aplicar y guardar"),"primary"))
@@ -132,22 +135,23 @@ class Keyboard(Gtk.Window):
         self.status.set_text(text)
         style(self.status,"error",error)
 
-    def refresh(self):
+    def refresh(self,keep_choice=False):
+        self.active=self.saved=None
         try:
-            self.active=self.manager.current()
             self.saved=self.manager.saved()
+            self.active=self.manager.current()
         except (OSError,KeyboardError) as error:
-            self.active=None
-            self.current.set_text("Sin verificar")
-            self.apply.set_sensitive(False)
-            for button,_ in self.cards.values(): button.set_sensitive(False)
+            self.current.set_text("Solo vista previa")
+            self.retry.show()
+            self.select(None,self.choice or self.saved or "us-intl")
             self.message(str(error),True)
             return
+        self.retry.hide()
         self.current.set_text("●  Activo  ·  "+CARDS[self.active][0])
-        self.select(None,self.active)
+        self.select(None,self.choice if keep_choice and self.choice else self.active)
 
     def select(self,_,key):
-        if self.syncing or not self.active: return
+        if self.syncing: return
         self.syncing=True
         self.choice=key
         for name,(button,mark) in self.cards.items():
@@ -155,6 +159,9 @@ class Keyboard(Gtk.Window):
             mark.set_text("●" if name==key else "○")
         self.syncing=False
         self.render()
+        if self.active is None:
+            self.apply.set_sensitive(False)
+            return
         self.apply.set_sensitive(key!=self.active or key!=self.saved)
         if key!=self.active:
             self.message("Vista previa. Aplica el cambio para probarlo.")

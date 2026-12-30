@@ -1,6 +1,6 @@
 # NoxArk
 
-**Arch Linux · Hyprland · Desktop Preview 0.9.7-preview.1**
+**Arch Linux · Hyprland · Desktop Preview 0.9.7-preview.2**
 
 NoxArk convierte una instalación mínima de Arch Linux en un escritorio para trabajar en ciberseguridad. Integra un entorno gráfico en tonos cian y violeta, terminal, editor y explorador de archivos. La instalación conserva el arranque de Arch y guarda el perfil por separado.
 
@@ -210,3 +210,7 @@ Actualiza desde la carpeta de esta versión con conexión a GitHub, sin sudo. Co
 ```bash
 sha256sum -c --quiet --strict SHA256SUMS && bash noxark.sh desktop-update
 ```
+
+### 0.9.7-preview.2 · Corrección de NoxArk Keyboard
+
+Las tarjetas y Mayús permiten explorar los mapas aunque falle la verificación. El botón Reintentar vuelve a consultar la sesión. Aplicar y guardar requiere un mapa compatible. Se interpreta el marcador literal `[[EMPTY]]` como valor vacío en `kb_file` y `kb_variant`. Los archivos XKB personalizados se conservan.
