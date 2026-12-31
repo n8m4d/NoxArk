@@ -1,0 +1,11 @@
+# 3.4.3 bootloader module calls kernel-install; exact Arch mkinitcpio/BLS
+# hooks and kernel update persistence must be proven independently.
+efiBootLoader: systemd-boot
+kernelSearchPath: /usr/lib/modules
+kernelPattern: '^vmlinuz.*'
+loaderEntries:
+  - timeout 5
+  - console-mode keep
+kernelParams: []
+installEFIFallback: true
+installHybridGRUB: false

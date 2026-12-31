@@ -1,0 +1,3 @@
+# Not redistributed in the first live artifact. Installed desktop manifests remain unchanged.
+obsidian
+mullvad-vpn

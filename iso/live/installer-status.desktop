@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=NoxArk Installation (Alpha status)
+Comment=This live preview has no enabled partitioning installer
+Exec=noxark-install-alpha-status
+Icon=dialog-warning
+Terminal=false
+Categories=System;

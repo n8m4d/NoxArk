@@ -1,0 +1,26 @@
+# Explicitly selected official Arch packages for the live UEFI desktop.
+base
+linux
+linux-firmware
+amd-ucode
+intel-ucode
+mkinitcpio
+mkinitcpio-archiso
+mkinitcpio-nfs-utils
+dosfstools
+e2fsprogs
+btrfs-progs
+efibootmgr
+squashfs-tools
+mtools
+wireless-regdb
+wpa_supplicant
+mesa
+vulkan-radeon
+vulkan-intel
+sof-firmware
+alsa-utils
+less
+util-linux
+systemd
+systemd-resolvconf

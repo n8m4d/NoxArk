@@ -76,7 +76,7 @@ NetworkManager, Blueman, Mullvad and Firewalld have dedicated launchers. Service
 
 ## Release verification and ISO
 
-This release was checked with simulated transactions and local regression tests. Hardware acceptance is still required; use a spare system or disk and test login, updates, snapshot recovery, audio, networking, lock/unlock, keyboard, VM startup and rollback. See [ISO readiness](docs/iso-readiness.md). Calamares and a bootable ISO are the next milestone, not included or validated here.
+This release was checked with simulated transactions and local regression tests. Hardware acceptance is still required; use a spare system or disk and test login, updates, snapshot recovery, audio, networking, lock/unlock, keyboard, VM startup and rollback. See [ISO readiness](docs/iso-readiness.md). The independent ISO Alpha engineering profile is now under `iso/`. It does not change the desktop release version, and no bootable binary or installed-system qualification is implied.
 
 Further historical implementation details are retained under [docs](docs/) (some reference guides are in Spanish).
 
@@ -87,3 +87,16 @@ On a system currently booted with systemd-boot, inspect the real entries using `
 ## Optional GRUB appearance
 
 Raven Eclipse adds the NoxArk identity to an existing conventional Arch GRUB installation. The normal desktop update never changes the boot configuration. Back up the system and separate boot/EFI partitions, verify rescue media, then review [GRUB appearance](docs/grub.md). Apply only on a supported GRUB installation with `sudo python3 grub/appearance.py apply`; restore with `sudo python3 grub/appearance.py restore`. No GRUB installation, EFI/partition changes or automatic reboot.
+
+## NoxArk ISO Alpha.1 (live build source)
+
+The desktop remains **0.9.9-preview.11**. `iso/VERSION` tracks the independent ISO milestone **1.0.0-alpha.1**. This first source candidate uses Archiso 92-1, the official completed Arch Linux Archive snapshot (2026-12-29), and a conservative UEFI live session. It is not a finished installer or a tested ISO. Calamares and target-disk writes stay disabled until verified upstream source, package/module review, and disposable-VM installation tests pass.
+
+Read [ISO build instructions](iso/README.md) and the [qualification checklist](docs/iso-testing.md) first. On the verified source checkout, inspect a build plan on any host without privilege:
+
+```bash
+sha256sum -c --quiet --strict SHA256SUMS
+python3 iso/alpha.py plan
+```
+
+Compile the experimental binary with the official Archiso 92-1 on an x86_64 Arch builder, preferably rootless on the explicitly selected native host or in the existing disposable VM path. A native builder needs a fresh protected workspace, at least 40 GiB free and a successful preflight. Back up the builder first; use a dedicated build directory rather than the checkout. No disk installation, bootloader modification, USB writing, automatic workspace deletion or publication is performed. See the [native builder instructions](iso/README.md) for the exact commands and privilege modes. The existing desktop version remains unchanged.

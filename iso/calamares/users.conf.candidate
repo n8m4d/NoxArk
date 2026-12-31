@@ -1,0 +1,22 @@
+# Installed-user account only (never copy the live account).
+defaultGroups:
+  - name: wheel
+    must_exist: true
+    system: true
+sudoersGroup: wheel
+autologinGroup: ""
+sudoersConfigureWithGroup: false
+displayAutologin: false
+doAutologin: false
+setRootPassword: false
+doReusePassword: false
+allowWeakPasswords: false
+allowWeakPasswordsDefault: false
+allowActiveDirectory: false
+passwordRequirements:
+  minLength: 12
+  maxLength: 128
+user:
+  shell: /usr/bin/bash
+  forbidden_names: [root, noxark-live]
+  home_permissions: "0700"

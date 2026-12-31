@@ -28,6 +28,7 @@ runuser -u noxark-ci -- env HOME=/home/noxark-ci XDG_DATA_HOME=/home/noxark-ci/.
   cd "$1"
   for t in check dispatch desktop shortcuts wallpaper greeter keyboard flow modules connectivity obsidian standalone maintenance auth creative-tools virtualization; do bash "tests/$t.sh"; done
   PYTHONDONTWRITEBYTECODE=1 python tests/systemd-boot-identity.py
+  PYTHONDONTWRITEBYTECODE=1 python tests/iso-alpha.py
   PYTHONDONTWRITEBYTECODE=1 python tests/wallpaper-manager.py
   PYTHONDONTWRITEBYTECODE=1 python tests/greeter-wallpaper-graphical.py
   PYTHONDONTWRITEBYTECODE=1 python tests/wallpaper-custom.py

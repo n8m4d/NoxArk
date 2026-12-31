@@ -1,0 +1,25 @@
+# Non-executable 3.4.3 schema-audited candidate; not qualified.
+efi:
+  mountPoint: /boot
+  recommendedSize: 1024MiB
+  minimumSize: 1024MiB
+  label: EFI
+userSwapChoices: [none]
+initialPartitioningChoice: none
+initialSwapChoice: none
+allowManualPartitioning: true
+defaultFileSystemType: ext4
+availableFileSystemTypes: [ext4]
+mountpointFilesystemRestrictions:
+  - mountpoint: /
+    allowedFilesystemTypes: [ext4]
+  - mountpoint: efi
+    allowedFilesystemTypes: [fat32]
+    onlyWhenMountpoint: true
+luksGeneration: luks2
+enableLuksAutomatedPartitioning: false
+preCheckEncryption: false
+lvm:
+  enable: false
+# The first qualified VM scenario uses manually selected blank GPT disk, ext4
+# root and dedicated FAT32 ESP. Btrfs, LUKS and GRUB remain separate tests.

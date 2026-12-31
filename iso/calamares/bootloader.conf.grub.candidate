@@ -1,0 +1,6 @@
+# Alternate path, disabled until independent GRUB+UEFI VM tests.
+efiBootLoader: grub
+grubInstall: grub-install
+grubMkconfig: grub-mkconfig
+grubCfg: /boot/grub/grub.cfg
+efiBootloaderId: NoxArk

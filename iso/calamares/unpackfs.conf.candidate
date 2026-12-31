@@ -1,0 +1,7 @@
+# Target rootfs must be independently built from signed official package snapshot,
+# not copied from the live squashfs (which contains a live user and autologin).
+# Deliberately missing path until separately qualified target payload exists.
+unpack:
+  - source: /run/noxark-qualified-target/target.sfs
+    sourcefs: squashfs
+    destination: ""

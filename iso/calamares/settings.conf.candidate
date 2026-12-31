@@ -1,0 +1,38 @@
+# NON-EXECUTABLE design candidate. Never copy to /etc/calamares on Alpha.1.
+# Review against the exact verified upstream Calamares version before activation.
+modules-search: [ local ]
+instances: []
+sequence:
+  - show:
+    - welcome
+    - locale
+    - keyboard
+    - partition
+    - users
+    - summary
+  - exec:
+    - partition
+    - mount
+    - unpackfs
+    - machineid
+    - fstab
+    - locale
+    - keyboard
+    - localecfg
+    - initcpiocfg
+    - initcpio
+    - users
+    - hwclock
+    - services-systemd
+    - bootloader
+    - umount
+  - show:
+    - finished
+branding: noxark
+prompt-install: true
+dont-chroot: false
+oem-setup: false
+disable-cancel: false
+disable-cancel-during-exec: false
+hide-back-and-next-during-exec: true
+quit-at-end: false

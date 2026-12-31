@@ -1,0 +1,14 @@
+{
+  "installer_enabled": false,
+  "verified_upstream_source_available": false,
+  "signed_arch_package_available": false,
+  "independent_target_rootfs_available": false,
+  "review_exact_upstream_config_schema": false,
+  "blank_uefi_vm_systemd_boot_install_passed": false,
+  "manual_partition_cancel_no_write_passed": false,
+  "target_root_password_and_no_live_account_verified": false,
+  "cold_boot_patch_and_recovery_passed": false,
+  "btrfs_optional_passed": false,
+  "luks_optional_passed": false,
+  "grub_optional_passed": false
+}
