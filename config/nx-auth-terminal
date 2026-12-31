@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -u
+rc=0
+bash "${NOXARK_HOME:?}/config/nx-auth" repair || rc=$?
+printf '\nCódigo: %s\n' "$rc"
+[[ ! -t 0 ]] || read -r -p 'Pulsa Enter para cerrar.' _ || :
+exit "$rc"

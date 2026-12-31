@@ -50,7 +50,7 @@ class Guard(Gtk.Window):
         self.status.set_text(f"{len(values)} espacios disponibles")
     def launch(self,app):
         if not shutil.which(app):self.status.set_text(f"No está instalado {app}; comprueba desktop-deps o el módulo recovery-btrfs.");return
-        try:subprocess.Popen([app],start_new_session=True)
+        try:subprocess.Popen(["bash",str(CFG/"nx-auth"),"launch",app])
         except OSError as e:self.status.set_text(str(e))
     def new(self,_):
         d=Gtk.Dialog(title="Nuevo espacio",transient_for=self,modal=True);d.add_buttons("Cancelar",Gtk.ResponseType.CANCEL,"Crear",Gtk.ResponseType.OK)

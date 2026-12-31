@@ -72,6 +72,7 @@ class Maintenance(Gtk.Window):
             self.pages["Recuperación"].pack_start(button(text,lambda a=action:self.launch(a)),False,False,0)
         self.pages["Recuperación"].pack_start(label("Un snapshot no protege contra pérdida del disco. Restic o una copia cifrada externa debe configurarse aparte. Nunca se restaura ni elimina automáticamente.","muted"),False,False,0)
         self.section("Seguridad","Avisos y servicios","security")
+        self.pages["Seguridad"].pack_start(button("Diagnóstico de autenticación…",lambda:self.launch("auth")),False,False,0)
         self.pages["Seguridad"].pack_start(button("Abrir NoxArk Firewall",lambda:self.launch("firewall")),False,False,0)
         self.pages["Seguridad"].pack_start(button("Abrir Mullvad",lambda:self.launch("vpn")),False,False,0)
         self.pages["Seguridad"].pack_start(button("Rastreador oficial de Arch",lambda:self.open_link("https://security.archlinux.org/")),False,False,0)
@@ -126,7 +127,7 @@ class Maintenance(Gtk.Window):
         except OSError:
             self.notice.set_text("No se pudo guardar la preferencia.")
     def launch(self, action):
-        try: subprocess.Popen([str(CFG/"nx-ui"),action],start_new_session=True)
+        try: subprocess.Popen([str(CFG/"nx-ui"),action])
         except OSError: self.notice.set_text("No se pudo abrir esta función.")
     def open_link(self,url):
         try: subprocess.Popen(["xdg-open",url],start_new_session=True)

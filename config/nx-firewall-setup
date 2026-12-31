@@ -5,7 +5,7 @@ store=${XDG_DATA_HOME:-$HOME/.local/share}/noxark
 rc=0
 "$store/noxarkctl" firewall-setup || rc=$?
 if (( rc == 0 )) && systemctl is-active --quiet firewalld.service; then
-  exec firewall-config
+  exec bash "${NOXARK_HOME:?}/config/nx-auth" launch firewall-config
 fi
 if (( rc != 0 )); then
   printf '\nNo se pudo activar firewalld. No se abrirá la administración.\n'

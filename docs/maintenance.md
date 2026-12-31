@@ -1,5 +1,5 @@
 # NoxArk Maintenance · política de mantenimiento
-**Estado: 0.9.9-preview.1.** GUI GTK3 en Obsidian (Caskaydia); Super+M, Wofi, Waybar. Super+Shift+M selecciona los perfiles y el clic en Waybar sigue funcionando.
+**Estado: 0.9.9-preview.2.** GUI GTK3 en Obsidian (Caskaydia); Super+M, Wofi, Waybar. Super+Shift+M selecciona los perfiles y el clic en Waybar sigue funcionando.
 
 ## Política
 | Frecuencia | Control |
@@ -19,7 +19,7 @@ Si raíz es Btrfs y la configuración Snapper root existente apunta a /, crea sn
 El snapshot de raíz puede no abarcar /boot, EFI, home o subvolúmenes separados. Revisa una copia de arranque coherente y un medio live antes de actualizar. El kernel LTS alternativo debe integrarse y probarse cuando se conozca el gestor/particionado; este lanzamiento no cambia arranque ni instala kernels automáticamente. Snapshots no son backup; Restic/copia cifrada externa para evidencias de clientes. Retención de Snapper/Timeshift configurable por GUI: como punto de partida, conserva 3 pares de transacción recientes y ajusta con capacidad medida, nunca purga automáticamente el centro. Prueba restaurar a un entorno descartable.
 
 ## Estado y seguridad
-Estado muestra espacio, filesystem, kernel, montaje /boot y servicios fallidos. Seguridad muestra paquetes señalados y estado de firewalld, NetworkManager, Bluetooth y daemon Mullvad. Estado del daemon no significa VPN verificada. Botones hacia Firewall, Mullvad, rastreador y noticias; no cambia reglas. Recuperación abre Snapshots, salud SMART/firmware y registros privados. SMART solo opera si eliges explícitamente un disco enumerado, con `smartctl -H` (no ejecuta prueba de disco); firmware solo consulta `fwupdmgr get-updates` tras confirmación, no actualiza firmware. Los registros están en `$XDG_STATE_HOME/noxark/maintenance` (por defecto ~/.local/state/noxark/maintenance), con permisos privados, no se envían ni suben.
+Estado muestra espacio, filesystem, kernel, montaje /boot y servicios fallidos. Seguridad muestra paquetes señalados y estado de firewalld, NetworkManager, Bluetooth y daemon Mullvad. Estado del daemon no significa VPN verificada. Botones hacia Firewall, Mullvad, rastreador y noticias; no cambia reglas. Diagnóstico de autenticación permite verificar y reiniciar voluntariamente el agente gráfico de usuario (ver [Autenticación](authentication.md)). Recuperación abre Snapshots, salud SMART/firmware y registros privados. SMART solo opera si eliges explícitamente un disco enumerado, con `smartctl -H` (no ejecuta prueba de disco); firmware solo consulta `fwupdmgr get-updates` tras confirmación, no actualiza firmware. Los registros están en `$XDG_STATE_HOME/noxark/maintenance` (por defecto ~/.local/state/noxark/maintenance), con permisos privados, no se envían ni suben.
 
 ## Prueba física
 1. Actualizar dependencias y perfil desde ZIP verificado; entrar después de cerrar sesión. Super+M, Super+Shift+M, Wofi y Waybar.

@@ -43,8 +43,9 @@ case "$1" in
   esac ;;
  lock) pgrep -xu "$UID" hyprlock >/dev/null || exec hyprlock --config "$c/hypr/hyprlock.conf" ;;
  services)
-  systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE || true
-  systemctl --user start hyprpolkitagent.service || true
+  if ! bash "$c/nx-auth" ensure; then
+    notify-send 'NoxArk · Autenticación' 'Revisa el agente en Maintenance → Seguridad.' >/dev/null 2>&1 || true
+  fi
   if [[ -f "$NOXARK_HOME/../idle.enabled" ]] && ! pgrep -xu "$UID" hypridle >/dev/null; then
     XDG_CONFIG_HOME="$c" exec hypridle
   fi ;;
@@ -54,34 +55,35 @@ case "$1" in
  files) terminal --class noxark-yazi env EDITOR=nvim VISUAL=nvim YAZI_CONFIG_HOME="$c/yazi" yazi "${2:-$HOME}" ;;
  web) exec firefox ;;
  audio) exec pavucontrol ;;
- bluetooth) exec blueman-manager ;;
+ bluetooth) exec bash "$c/nx-auth" launch blueman-manager ;;
  vpn) exec mullvad-vpn ;;
  guard) exec python -B "$c/nx-guard" ;;
  keyboard) exec python -B "$c/nx-keyboard" ;;
  maintenance) exec python3 -B "$c/maintenance_gui.py" ;;
  maintenance-update) terminal --title "NoxArk Maintenance · Actualización" "$c/nx-maintenance-terminal" update ;;
+ auth) terminal --title "NoxArk · Autenticación" "$c/nx-auth-terminal" ;;
  maintenance-health) terminal --title "NoxArk Maintenance · Salud" "$c/nx-maintenance-terminal" health ;;
  maintenance-logs)
   logs=${XDG_STATE_HOME:-$HOME/.local/state}/noxark/maintenance
   umask 077; mkdir -p "$logs"
   exec nx-ui files "$logs" ;;
  code) exec bash "$c/nx-code" ;;
- network) exec nm-connection-editor ;;
+ network) exec bash "$c/nx-auth" launch nm-connection-editor ;;
  wifi)
   if [[ $mode == teaching ]]; then notify-send 'NoxArk Network' 'El applet puede mostrar redes; usa el perfil Trabajo.' || true; exit 1; fi
   if ! systemctl is-active --quiet NetworkManager.service; then notify-send 'NoxArk Network' 'NetworkManager no está activo. No se migrará tu red automáticamente.' || true; exit 1; fi
   if pgrep -xu "$UID" nm-applet >/dev/null; then notify-send 'NoxArk Network' 'El applet ya está disponible en la bandeja.' || true; exit 0; fi
   exec nm-applet --indicator ;;
  snapshots)
-  if [[ $(findmnt -n -o FSTYPE / 2>/dev/null) == btrfs ]]; then exec btrfs-assistant; fi
-  exec timeshift-launcher ;;
+  if [[ $(findmnt -n -o FSTYPE / 2>/dev/null) == btrfs ]]; then exec bash "$c/nx-auth" launch btrfs-assistant; fi
+  exec bash "$c/nx-auth" launch timeshift-launcher ;;
  firewall)
   if ! systemctl is-active --quiet firewalld.service; then
     # Open a terminal for explicit consent and sudo authentication, from the local session.
     [[ -x $store/noxarkctl ]] || { notify-send 'NoxArk Firewall' 'Actualiza el controlador NoxArk antes de activar.' || true; exit 1; }
     terminal --title 'NoxArk Firewall · Activación opcional' "$c/nx-firewall-setup"
   fi
-  exec firewall-config ;;
+  exec bash "$c/nx-auth" launch firewall-config ;;
  emergency) exec kitty --config NONE -o font_size=16 -o 'font_family=family="CaskaydiaMono Nerd Font Mono" style=SemiBold' -o allow_remote_control=no ;;
  menu)
   case ":${XDG_DATA_DIRS:-/usr/local/share:/usr/share}:" in

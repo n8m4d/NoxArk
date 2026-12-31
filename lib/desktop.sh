@@ -123,7 +123,7 @@ desktop_install_inner() {
   dest=$(mktemp -d "$store/$ver.XXXXXX") || return 1
   printf "%s\n" "$fingerprint" > "$dest/source.id" || return 1
   cp -R "$root"/{assets,config,VERSION} "$dest/" || return 1
-  chmod 700 "$dest/config/nx-ui" "$dest/config/nx-profile" "$dest/config/nx-net" "$dest/config/nx-sandbox" "$dest/config/nx-guard" "$dest/config/nx-keyboard" "$dest/config/nx-code" "$dest/config/nx-guard-run" "$dest/config/nx-firewall-setup" "$dest/config/nx-maintenance" "$dest/config/nx-maintenance-terminal" || return 1
+  chmod 700 "$dest/config/nx-ui" "$dest/config/nx-profile" "$dest/config/nx-net" "$dest/config/nx-sandbox" "$dest/config/nx-guard" "$dest/config/nx-keyboard" "$dest/config/nx-code" "$dest/config/nx-guard-run" "$dest/config/nx-firewall-setup" "$dest/config/nx-maintenance" "$dest/config/nx-maintenance-terminal" "$dest/config/nx-auth" "$dest/config/nx-auth-terminal" || return 1
   cp "$root/profiles/catalog.tsv" "$dest/config/catalog.tsv" || return 1
   printf "%s\n" "${keyboard:-us-intl}" > "$dest/keyboard" || return 1
   cp "$dest/config/zsh/zshrc" "$dest/config/zsh/.zshrc" || return 1

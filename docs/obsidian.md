@@ -25,3 +25,5 @@ Fuentes verificadas: [Caskaydia Mono en Arch](https://archlinux.org/packages/ext
 - QML greeter renderizado realmente con Qt6.10.2 y dichas fuentes registradas en el proceso de prueba, 1366×768 y 1920×1080; se verificó visualmente el diseño y login simulado, no PAM real.
 - Regresiones de shell/Python, XKB, Lua y nuevo `tests/obsidian.sh`: Code perfil independiente y preferencias preservadas, Guard sin apertura de shell anfitriona al error, firewall opt-in y rechazo de conflicto/SSH, selección GUI Btrfs/ext4 y red simuladas. Lanzadores `.desktop` validados sintácticamente; GUI Code, Kitty, red, snapshots y firewall aún requieren ejecución física.
 - Migración real de perfil 0.9.7-preview.2 → 0.9.8-preview.1 y rollback con descarga de revisión exacta de Yazi; archivos personales y configuración anterior de Foot preservados.
+
+Si Btrfs Assistant 3.x muestra autorización denegada, usa [Diagnóstico de autenticación](authentication.md). No ejecutes su GUI como root ni modifiques Polkit.

@@ -22,7 +22,7 @@ tar --exclude=.git -cf - . | tar -xf - -C "$sandbox/project"
 chown -R noxark-ci:noxark-ci "$sandbox/project"
 runuser -u noxark-ci -- env HOME=/home/noxark-ci XDG_DATA_HOME=/home/noxark-ci/.local/share XDG_STATE_HOME=/home/noxark-ci/.local/state bash -euc '
   cd "$1"
-  for t in check dispatch desktop shortcuts profiles wallpaper greeter keyboard flow modules connectivity obsidian standalone maintenance; do bash "tests/$t.sh"; done
+  for t in check dispatch desktop shortcuts profiles wallpaper greeter keyboard flow modules connectivity obsidian standalone maintenance auth; do bash "tests/$t.sh"; done
   PYTHONDONTWRITEBYTECODE=1 python tests/network-status.py
   PYTHONDONTWRITEBYTECODE=1 python tests/maintenance-core.py
   bash tests/maintenance-transaction.sh

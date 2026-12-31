@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# Prepare the real login session for the unprivileged graphical Polkit agent.
+# No sudo, pkexec, policy edits, autogrants, or restarting the Btrfs helper.
+set -eu
+agent=hyprpolkitagent.service
+sid=''
+valid_id() { [[ $1 =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ && $1 != self && $1 != auto ]]; }
+read_property() { loginctl show-session "$1" --property="$2" --value 2>/dev/null; }
+resolve_session() {
+  local found=''
+  ((EUID != 0)) && [[ -z ${SSH_CONNECTION:-} && -z ${SSH_TTY:-} && -n ${WAYLAND_DISPLAY:-} ]] || {
+    echo 'Se requiere una sesión gráfica local como usuario normal.' >&2; return 1; }
+  # Prefer the session of this caller, not an arbitrary session owned by this user.
+  found=$(read_property self Id || :)
+  if ! valid_id "$found"; then
+    found=${XDG_SESSION_ID:-}
+    if ! valid_id "$found"; then
+      found=$(loginctl show-user "$UID" --property=Display --value 2>/dev/null || :)
+    fi
+  fi
+  valid_id "$found" || { echo 'No se identificó la sesión real de logind.' >&2; return 1; }
+  [[ $(read_property "$found" User || :) == "$UID" &&
+     $(read_property "$found" Active || :) == yes &&
+     $(read_property "$found" Remote || :) == no ]] || {
+    echo 'La sesión no es local, activa o del usuario actual. No se inicia el agente.' >&2; return 1; }
+  sid=$found
+}
+import_session() {
+  local key
+  export XDG_SESSION_ID="$sid"
+  local -a names=(XDG_SESSION_ID WAYLAND_DISPLAY)
+  for key in DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE; do
+    [[ -n ${!key:-} ]] && names+=("$key")
+  done
+  # Avoid importing secrets or the entire shell environment.
+  systemctl --user import-environment "${names[@]}" || return 1
+  if command -v dbus-update-activation-environment >/dev/null; then
+    dbus-update-activation-environment --systemd "${names[@]}" >/dev/null 2>&1 || :
+  fi
+}
+ensure_agent() {
+  local state oldsid oldactive
+  resolve_session || return 1
+  # Capture just the old session ID, not the environment as a log.
+  oldsid=$(systemctl --user show-environment 2>/dev/null | sed -n 's/^XDG_SESSION_ID=//p' | head -n1 || :)
+  state=$(systemctl --user is-active "$agent" 2>/dev/null || :)
+  if [[ $state == active ]] && valid_id "$oldsid" && [[ $oldsid != "$sid" && $(read_property "$oldsid" Active || :) == yes ]]; then
+    echo 'El agente pertenece a otra sesión activa. Se conserva sin cambios.' >&2
+    return 1
+  fi
+  import_session || { echo 'No se importó la sesión al gestor de usuario.' >&2; return 1; }
+  if [[ $state == active ]]; then
+    # Only restart a stale agent from a previous session that has ended/is inactive.
+    # Do not interrupt another active session or an authentication request in this one.
+    if valid_id "$oldsid" && [[ $oldsid != "$sid" ]]; then
+      oldactive=$(read_property "$oldsid" Active || :)
+      if [[ $oldactive == no ]] || ! loginctl show-session "$oldsid" --property=Id --value >/dev/null 2>&1; then
+        systemctl --user restart "$agent" || return 1
+      fi
+    fi
+  else
+    if [[ $state == failed ]]; then systemctl --user reset-failed "$agent" >/dev/null 2>&1 || :; fi
+    systemctl --user start "$agent" || return 1
+  fi
+  # A started simple unit may exit at registration; catch an immediate failure.
+  sleep .25
+  systemctl --user is-active --quiet "$agent" || { echo 'El agente no quedó activo.' >&2; return 1; }
+}
+diagnostic() {
+  if resolve_session; then printf 'Sesión local activa de logind: %s (UID actual)\n' "$sid"; else echo 'Sesión local: no comprobada'; fi
+  printf 'Agente gráfico: '; systemctl --user is-active "$agent" || :
+  printf 'Polkit del sistema: '; systemctl is-active polkit.service || :
+  if command -v pkaction >/dev/null; then
+    for action in org.btrfsassistant.view org.btrfsassistant.manage; do
+      if pkaction --action-id "$action" >/dev/null 2>&1; then printf '%s: registrada\n' "$action"; else printf '%s: no disponible\n' "$action"; fi
+    done
+  fi
+  printf 'Helper Btrfs (se activa por D-Bus, inactivo puede ser normal): '; systemctl is-active btrfs-assistant-helper.service || :
+}
+warn() {
+  command -v notify-send >/dev/null && notify-send 'NoxArk · Autenticación' 'No se comprobó el agente gráfico de NoxArk. Si Unlock falla, abre Maintenance → Seguridad → Diagnóstico de autenticación.' >/dev/null 2>&1 || :
+}
+case ${1:-} in
+ ensure) ensure_agent ;;
+ status) diagnostic ;;
+ repair)
+  diagnostic
+  resolve_session || exit 1
+  [[ -t 0 && -t 1 ]] || exit 1
+  printf '\nCierra otros diálogos de autenticación. Solo se reiniciará el agente de tu usuario; no Polkit del sistema ni el helper de snapshots.\n'
+  read -r -p '¿Reiniciar el agente gráfico? [s/N] ' answer || exit 0
+  [[ $answer == s || $answer == S ]] || exit 0
+  oldsid=$(systemctl --user show-environment 2>/dev/null | sed -n 's/^XDG_SESSION_ID=//p' | head -n1 || :)
+  if valid_id "$oldsid" && [[ $oldsid != "$sid" && $(read_property "$oldsid" Active || :) == yes ]]; then
+    echo 'Existe otra sesión activa; no se reiniciará su agente.' >&2; exit 1
+  fi
+  import_session
+  systemctl --user reset-failed "$agent" >/dev/null 2>&1 || :
+  systemctl --user restart "$agent" || exit 1
+  sleep .3
+  diagnostic
+  echo 'Cierra Btrfs Assistant y ábrelo otra vez. Si sigue fallando revisa: journalctl --user -u hyprpolkitagent.service -b -n 20 --no-pager'
+  ;;
+ launch)
+  [[ $# == 2 && $2 =~ ^(btrfs-assistant|timeshift-launcher|firewall-config|nm-connection-editor|blueman-manager)$ ]] || exit 2
+  (( EUID != 0 )) || exit 1
+  ensure_agent >/dev/null 2>&1 || warn
+  # The GUI stays unprivileged; the vendor helper decides authorization.
+  exec "$2"
+  ;;
+ *) echo 'Uso: nx-auth ensure|status|repair|launch aplicación' >&2; exit 2 ;;
+esac
