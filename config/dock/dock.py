@@ -9,12 +9,12 @@ from gi.repository import Gtk, GtkLayerShell as Layer, Gdk, GLib
 
 icons = Path(os.environ["NOXARK_HOME"]) / "assets/icons"
 items = [
- ("layout-grid","menu","Aplicaciones","#b78aff"),
+ ("layout-grid","menu","Applications","#b78aff"),
  ("terminal","term","Kitty · Fastfetch","#00e5ff"),
  ("folder","files","Yazi","#ffc66b"),
  ("globe","web","Firefox","#66aaff"),
  ("code-xml","code","Code - OSS","#b78aff"),
- ("notebook-pen","notes","Notas","#67e9b4"),
+ ("notebook-pen","notes","Notes","#67e9b4"),
  ("settings-2","audio","Audio","#93a1b9")]
 win = Gtk.Window()
 Layer.init_for_window(win)

@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=NoxArk Recording (OBS)
-Comment=Abrir OBS Studio para grabación voluntaria
+Comment=Open OBS Studio for manual recording
 Exec=nx-ui recording
 Icon=com.obsproject.Studio
 Terminal=false

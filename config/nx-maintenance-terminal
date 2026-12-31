@@ -8,6 +8,6 @@ case ${1:-} in
 esac
 rc=0
 "$store/noxarkctl" "$op" || rc=$?
-printf '\nCódigo de salida: %s\n' "$rc"
-if [[ -t 0 ]]; then read -r -p 'Pulsa Enter para cerrar.' _ || :; fi
+printf '\nExit code: %s\n' "$rc"
+if [[ -t 0 ]]; then read -r -p 'Press Enter to close.' _ || :; fi
 exit "$rc"

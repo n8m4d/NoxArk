@@ -6,7 +6,7 @@ local keyboards = {
   es = {kb_layout="es", kb_variant=""}
 }
 local keyboard = keyboards[os.getenv("NOXARK_KB") or "us-intl"]
-assert(keyboard, "NoxArk: opción de teclado inválida")
+assert(keyboard, "NoxArk: invalid keyboard option")
 hl.monitor({output="", mode="preferred", position="auto", scale=1})
 hl.config({
  input={kb_layout=keyboard.kb_layout,kb_variant=keyboard.kb_variant,touchpad={natural_scroll=true}},
@@ -18,7 +18,7 @@ hl.config({
  misc={disable_hyprland_logo=true}
 })
 hl.on("hyprland.start", function()
- for _,cmd in ipairs({"wall","bar","dock","notify","services"}) do hl.exec_cmd("nx-ui "..cmd) end
+ for _,cmd in ipairs({"wall","bar","dock","notify","services","welcome-first"}) do hl.exec_cmd("nx-ui "..cmd) end
 end)
 for key,cmd in pairs({W="wallpaper-toggle",Q="term",E="files",A="menu",N="edit",F="web",X="session",M="maintenance",L="lock",P="privacy"}) do
  hl.bind("SUPER + "..key,hl.dsp.exec_cmd("nx-ui "..cmd))

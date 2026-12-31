@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=NoxArk Snapshots
-Comment=Abrir Btrfs Assistant o Timeshift según el sistema de archivos
+Comment=Open Btrfs Assistant or Timeshift depending on the filesystem
 Exec=nx-ui snapshots
 Icon=btrfs-assistant
 Terminal=false

@@ -12,12 +12,12 @@ sub=${1:---help}
 if (($#)); then shift; fi
 keyboard=
 if [[ $sub == module-plan || $sub == module-install ]]; then
-  [[ $# == 1 ]] || { echo "Uso: $sub <módulo>" >&2; exit 2; }
+  [[ $# == 1 ]] || { echo "Usage: $sub <module>" >&2; exit 2; }
   module_selected=$1
   shift
 fi
 if (($#)); then
-  [[ $# == 2 && $1 == --kb && $2 =~ ^(latam|es|us|us-intl)$ && $sub =~ ^(plan|desktop-plan|desktop-install|desktop-update|install)$ ]] || { echo 'Uso: plan|install|desktop-install --kb latam|es|us|us-intl' >&2; exit 2; }
+  [[ $# == 2 && $1 == --kb && $2 =~ ^(latam|es|us|us-intl)$ && $sub =~ ^(plan|desktop-plan|desktop-install|desktop-update|install)$ ]] || { echo 'Usage: plan|install|desktop-install --kb latam|es|us|us-intl' >&2; exit 2; }
   keyboard=$2
 fi
 if [[ -z $keyboard && $sub =~ ^(plan|desktop-plan|install|desktop-install|desktop-update)$ ]]; then
@@ -25,7 +25,7 @@ if [[ -z $keyboard && $sub =~ ^(plan|desktop-plan|install|desktop-install|deskto
 fi
 case $sub in
   --version) printf 'NoxArk %s\n' "$(<"$root/VERSION")" ;;
-  --help|-h) echo "NoxArk $(cat "$root/VERSION") · plan | install [--kb latam|es|us|us-intl] | doctor | baseline | desktop-plan | desktop-deps | desktop-install | desktop-start | desktop-verify | desktop-restore | rollback | desktop-update | desktop-deactivate | desktop-reactivate | connectivity-setup | firewall-setup | maintenance-check | maintenance-status | maintenance-update | maintenance-health | auth-status | virtualization-status | virtualbox-usb | modules | module-plan <módulo> | module-install <módulo>" ;;
+  --help|-h) echo "NoxArk $(cat "$root/VERSION") · plan | install [--kb latam|es|us|us-intl] | doctor | baseline | desktop-plan | desktop-deps | desktop-install | desktop-start | desktop-verify | desktop-restore | rollback | desktop-update | desktop-deactivate | desktop-reactivate | connectivity-setup | firewall-setup | maintenance-check | maintenance-status | maintenance-update | maintenance-health | auth-status | virtualization-status | virtualbox-usb | modules | module-plan <module> | module-install <module>" ;;
   connectivity-setup) baseline >/dev/null; connectivity_setup ;;
   firewall-setup) baseline >/dev/null; firewall_setup ;;
   maintenance-check) exec python3 -B "$root/config/maintenance_core.py" check ;;
@@ -42,7 +42,7 @@ case $sub in
   doctor) doctor ;;
   plan) plan ;;
   install) exec bash "$root/install.sh" --kb "$keyboard" ;;
-  desktop-plan) echo "Destino $store · Teclado $keyboard"; printf '%s\n' "${packages[@]}" ;;
+  desktop-plan) echo "Destination $store · Keyboard $keyboard"; printf '%s\n' "${packages[@]}" ;;
   desktop-deps) baseline >/dev/null; desktop_packages ;;
   desktop-install|desktop-update) baseline >/dev/null; desktop_install ;;
   desktop-preflight) baseline >/dev/null; desktop_preflight ;;
@@ -51,5 +51,5 @@ case $sub in
   desktop-start) baseline >/dev/null; desktop_start ;;
   desktop-verify) baseline >/dev/null; desktop_verify_config ;;
   desktop-restore|rollback) baseline >/dev/null; desktop_restore ;;
-  *) echo 'Comando no disponible' >&2; exit 2 ;;
+  *) echo 'Command unavailable' >&2; exit 2 ;;
 esac

@@ -1,6 +1,6 @@
 [Desktop Entry]
-Name=NoxArk Evidencias
-Comment=Carpeta local de evidencias de auditoría
+Name=NoxArk Evidence
+Comment=Local audit evidence folder
 Exec=nx-ui evidencias
 Icon=folder-documents
 Terminal=false

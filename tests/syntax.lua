@@ -38,7 +38,7 @@ local function run(k, layout, variant, override)
  assert(bindings["SUPER + V"].action.action=="toggle")
  for i=1,5 do assert(bindings["SUPER + "..i].action.workspace==i and bindings["SUPER + SHIFT + "..i].action.workspace==i) end
  callbacks["hyprland.start"]()
- assert(table.concat(executed,",")=="nx-ui wall,nx-ui bar,nx-ui dock,nx-ui notify,nx-ui services")
+ assert(table.concat(executed,",")=="nx-ui wall,nx-ui bar,nx-ui dock,nx-ui notify,nx-ui services,nx-ui welcome-first")
 end
 run(nil,"us","intl")
 run("us-intl","us","intl")

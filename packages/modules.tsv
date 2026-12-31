@@ -1,24 +1,24 @@
 # module	repo	package	purpose
-defense	extra	wireshark-cli	Análisis de PCAP sin captura en vivo
-defense	extra	wireshark-qt	Inspección visual de PCAP
-defense	extra	tcpdump	Lectura de capturas locales
-defense	extra	yara	Clasificación de archivos con reglas locales
-defense	extra	lynis	Revisión de configuración del propio sistema
-productivity	extra	libreoffice-fresh	Informes y hojas de cálculo
-training	extra	obs-studio	Grabación local y demostraciones
-privacy	extra	keepassxc	Gestión local de credenciales
-privacy	extra	age	Cifrado de archivos
-privacy	core	gnupg	Firmas y cifrado OpenPGP
-productivity	extra	cherrytree	Cuaderno de notas e informes de auditoría
-connectivity	extra	networkmanager-openvpn	Integración opcional OpenVPN
-connectivity	extra	network-manager-applet	Applet opcional de administración de redes
-recovery-btrfs	core	btrfs-progs	Gestión Btrfs en sistemas existentes
-recovery-btrfs	extra	snapper	Snapshots de subvolúmenes Btrfs
-recovery-btrfs	extra	btrfs-assistant	Interfaz gráfica de Snapper y Btrfs
-greeter	extra	sddm	Gestor de inicio gráfico opcional (no se activa automáticamente)
-backup	extra	restic	Copias independientes cifradas; configuración manual
-virtualization-vbox	extra	virtualbox	Hypervisor oficial en Arch
-virtualization-vbox	extra	virtualbox-host-dkms	Modulos de host con reconstruccion DKMS
-virtualization-vbox	extra	virtualbox-guest-iso	ISO oficial Guest Additions
-virtualization-vbox	extra	dkms	Construccion de modulos por kernel
-virtualization-vbox	core	base-devel	Compilador y herramientas para DKMS
+defense	extra	wireshark-cli	Offline PCAP analysis
+defense	extra	wireshark-qt	Visual PCAP inspection
+defense	extra	tcpdump	Read local captures
+defense	extra	yara	Classify files with local rules
+defense	extra	lynis	Review own system configuration
+productivity	extra	libreoffice-fresh	Reports and spreadsheets
+training	extra	obs-studio	Local recording and demonstrations
+privacy	extra	keepassxc	Local credential management
+privacy	extra	age	File encryption
+privacy	core	gnupg	OpenPGP signatures and encryption
+productivity	extra	cherrytree	Audit notes and reports
+connectivity	extra	networkmanager-openvpn	Optional OpenVPN integration
+connectivity	extra	network-manager-applet	Optional network management applet
+recovery-btrfs	core	btrfs-progs	Btrfs management on existing systems
+recovery-btrfs	extra	snapper	Btrfs subvolume snapshots
+recovery-btrfs	extra	btrfs-assistant	Graphical Snapper and Btrfs management
+greeter	extra	sddm	Optional graphical login manager (not automatically enabled)
+backup	extra	restic	Independent encrypted backups; manual setup
+virtualization-vbox	extra	virtualbox	Official Arch hypervisor
+virtualization-vbox	extra	virtualbox-host-dkms	Host modules rebuilt with DKMS
+virtualization-vbox	extra	virtualbox-guest-iso	Official Guest Additions ISO
+virtualization-vbox	extra	dkms	Per-kernel module builds
+virtualization-vbox	core	base-devel	Compiler and tools for DKMS

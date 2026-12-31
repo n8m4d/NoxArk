@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=NoxArk Obsidian
-Comment=Obsidian · bóvedas Markdown
+Comment=Obsidian · Markdown vaults
 Exec=nx-ui obsidian
 Icon=obsidian
 Terminal=false

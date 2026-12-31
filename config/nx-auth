@@ -9,7 +9,7 @@ read_property() { loginctl show-session "$1" --property="$2" --value 2>/dev/null
 resolve_session() {
   local found=''
   ((EUID != 0)) && [[ -z ${SSH_CONNECTION:-} && -z ${SSH_TTY:-} && -n ${WAYLAND_DISPLAY:-} ]] || {
-    echo 'Se requiere una sesión gráfica local como usuario normal.' >&2; return 1; }
+    echo 'A local graphical session as a regular user is required.' >&2; return 1; }
   # Prefer the session of this caller, not an arbitrary session owned by this user.
   found=$(read_property self Id || :)
   if ! valid_id "$found"; then
@@ -18,11 +18,11 @@ resolve_session() {
       found=$(loginctl show-user "$UID" --property=Display --value 2>/dev/null || :)
     fi
   fi
-  valid_id "$found" || { echo 'No se identificó la sesión real de logind.' >&2; return 1; }
+  valid_id "$found" || { echo 'Could not identify the actual logind session.' >&2; return 1; }
   [[ $(read_property "$found" User || :) == "$UID" &&
      $(read_property "$found" Active || :) == yes &&
      $(read_property "$found" Remote || :) == no ]] || {
-    echo 'La sesión no es local, activa o del usuario actual. No se inicia el agente.' >&2; return 1; }
+    echo 'The session is not local, active or owned by the current user. The agent will not start.' >&2; return 1; }
   sid=$found
 }
 import_session() {
@@ -45,10 +45,10 @@ ensure_agent() {
   oldsid=$(systemctl --user show-environment 2>/dev/null | sed -n 's/^XDG_SESSION_ID=//p' | head -n1 || :)
   state=$(systemctl --user is-active "$agent" 2>/dev/null || :)
   if [[ $state == active ]] && valid_id "$oldsid" && [[ $oldsid != "$sid" && $(read_property "$oldsid" Active || :) == yes ]]; then
-    echo 'El agente pertenece a otra sesión activa. Se conserva sin cambios.' >&2
+    echo 'The agent belongs to another active session. It is left unchanged.' >&2
     return 1
   fi
-  import_session || { echo 'No se importó la sesión al gestor de usuario.' >&2; return 1; }
+  import_session || { echo 'Could not import the session into the user manager.' >&2; return 1; }
   if [[ $state == active ]]; then
     # Only restart a stale agent from a previous session that has ended/is inactive.
     # Do not interrupt another active session or an authentication request in this one.
@@ -64,21 +64,21 @@ ensure_agent() {
   fi
   # A started simple unit may exit at registration; catch an immediate failure.
   sleep .25
-  systemctl --user is-active --quiet "$agent" || { echo 'El agente no quedó activo.' >&2; return 1; }
+  systemctl --user is-active --quiet "$agent" || { echo 'The agent did not become active.' >&2; return 1; }
 }
 diagnostic() {
-  if resolve_session; then printf 'Sesión local activa de logind: %s (UID actual)\n' "$sid"; else echo 'Sesión local: no comprobada'; fi
-  printf 'Agente gráfico: '; systemctl --user is-active "$agent" || :
-  printf 'Polkit del sistema: '; systemctl is-active polkit.service || :
+  if resolve_session; then printf 'Active local logind session: %s (current UID)\n' "$sid"; else echo 'Local session: not verified'; fi
+  printf 'Graphical agent: '; systemctl --user is-active "$agent" || :
+  printf 'System Polkit: '; systemctl is-active polkit.service || :
   if command -v pkaction >/dev/null; then
     for action in org.btrfsassistant.view org.btrfsassistant.manage; do
-      if pkaction --action-id "$action" >/dev/null 2>&1; then printf '%s: registrada\n' "$action"; else printf '%s: no disponible\n' "$action"; fi
+      if pkaction --action-id "$action" >/dev/null 2>&1; then printf '%s: registered\n' "$action"; else printf '%s: unavailable\n' "$action"; fi
     done
   fi
-  printf 'Helper Btrfs (se activa por D-Bus, inactivo puede ser normal): '; systemctl is-active btrfs-assistant-helper.service || :
+  printf 'Btrfs helper (D-Bus activated; inactive may be normal): '; systemctl is-active btrfs-assistant-helper.service || :
 }
 warn() {
-  command -v notify-send >/dev/null && notify-send 'NoxArk · Autenticación' 'No se comprobó el agente gráfico de NoxArk. Si Unlock falla, abre Maintenance → Seguridad → Diagnóstico de autenticación.' >/dev/null 2>&1 || :
+  command -v notify-send >/dev/null && notify-send 'NoxArk · Authentication' 'The NoxArk graphical agent was not verified. If Unlock fails, open Maintenance → Security → Authentication diagnostics.' >/dev/null 2>&1 || :
 }
 case ${1:-} in
  ensure) ensure_agent ;;
@@ -87,19 +87,19 @@ case ${1:-} in
   diagnostic
   resolve_session || exit 1
   [[ -t 0 && -t 1 ]] || exit 1
-  printf '\nCierra otros diálogos de autenticación. Solo se reiniciará el agente de tu usuario; no Polkit del sistema ni el helper de snapshots.\n'
-  read -r -p '¿Reiniciar el agente gráfico? [s/N] ' answer || exit 0
-  [[ $answer == s || $answer == S ]] || exit 0
+  printf '\nClose other authentication dialogs. Only your user agent will restart, not system Polkit or the snapshot helper.\n'
+  read -r -p 'Restart the graphical agent? [y/N] ' answer || exit 0
+  [[ $answer == y || $answer == Y || $answer == s || $answer == S ]] || exit 0
   oldsid=$(systemctl --user show-environment 2>/dev/null | sed -n 's/^XDG_SESSION_ID=//p' | head -n1 || :)
   if valid_id "$oldsid" && [[ $oldsid != "$sid" && $(read_property "$oldsid" Active || :) == yes ]]; then
-    echo 'Existe otra sesión activa; no se reiniciará su agente.' >&2; exit 1
+    echo 'Another active session exists; its agent will not be restarted.' >&2; exit 1
   fi
   import_session
   systemctl --user reset-failed "$agent" >/dev/null 2>&1 || :
   systemctl --user restart "$agent" || exit 1
   sleep .3
   diagnostic
-  echo 'Cierra Btrfs Assistant y ábrelo otra vez. Si sigue fallando revisa: journalctl --user -u hyprpolkitagent.service -b -n 20 --no-pager'
+  echo 'Close and reopen Btrfs Assistant. If it still fails, check: journalctl --user -u hyprpolkitagent.service -b -n 20 --no-pager'
   ;;
  launch)
   [[ $# == 2 && $2 =~ ^(btrfs-assistant|timeshift-launcher|firewall-config|nm-connection-editor|blueman-manager)$ ]] || exit 2
@@ -108,5 +108,5 @@ case ${1:-} in
   # The GUI stays unprivileged; the vendor helper decides authorization.
   exec "$2"
   ;;
- *) echo 'Uso: nx-auth ensure|status|repair|launch aplicación' >&2; exit 2 ;;
+ *) echo 'Usage: nx-auth ensure|status|repair|launch application' >&2; exit 2 ;;
 esac

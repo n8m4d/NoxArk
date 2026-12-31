@@ -23,18 +23,18 @@ case "$1" in
  dock) exec python "$c/dock/dock.py" ;;
  notify) exec mako -c "$c/mako/config" ;;
  privacy) exec "$c/nx-net" privacy-toggle ;;
- evidencias) umask 077; mkdir -p "$workspace/Evidencias"; exec nx-ui files "$workspace/Evidencias" ;;
+ evidencias) umask 077; path="$workspace/Evidence"; [[ ! -d "$workspace/Evidencias" ]] || path="$workspace/Evidencias"; mkdir -p "$path"; exec nx-ui files "$path" ;;
  lock) pgrep -xu "$UID" hyprlock >/dev/null || exec hyprlock --config "$c/hypr/hyprlock.conf" ;;
  services)
   if ! bash "$c/nx-auth" ensure; then
-    notify-send 'NoxArk · Autenticación' 'Revisa el agente en Maintenance → Seguridad.' >/dev/null 2>&1 || true
+    notify-send 'NoxArk · Authentication' 'Check the agent in Maintenance → Security.' >/dev/null 2>&1 || true
   fi
   if [[ -f "$NOXARK_HOME/../idle.enabled" ]] && ! pgrep -xu "$UID" hypridle >/dev/null; then
     XDG_CONFIG_HOME="$c" exec hypridle
   fi ;;
  term) terminal env NX_FETCH=1 ZDOTDIR="$c/zsh" zsh -i ;;
  edit) terminal nvim -u "$c/nvim/init.lua" ;;
- notes) umask 077; mkdir -p "$workspace"; terminal nvim -u "$c/nvim/init.lua" "$workspace/Notas.md" ;;
+ notes) umask 077; mkdir -p "$workspace"; path="$workspace/Notes.md"; [[ ! -f "$workspace/Notas.md" ]] || path="$workspace/Notas.md"; terminal nvim -u "$c/nvim/init.lua" "$path" ;;
  files) terminal --class noxark-yazi env EDITOR=nvim VISUAL=nvim YAZI_CONFIG_HOME="$c/yazi" yazi "${2:-$HOME}" ;;
  web) exec firefox ;;
  audio) exec pavucontrol ;;
@@ -42,10 +42,12 @@ case "$1" in
  vpn) exec mullvad-vpn ;;
  guard) exec python -B "$c/nx-guard" ;;
  keyboard) exec python -B "$c/nx-keyboard" ;;
+ welcome) exec python3 -B "$c/welcome.py" ;;
+ welcome-first) exec python3 -B "$c/welcome.py" --first ;;
  maintenance) exec python3 -B "$c/maintenance_gui.py" ;;
- maintenance-update) terminal --title "NoxArk Maintenance · Actualización" "$c/nx-maintenance-terminal" update ;;
- auth) terminal --title "NoxArk · Autenticación" "$c/nx-auth-terminal" ;;
- maintenance-health) terminal --title "NoxArk Maintenance · Salud" "$c/nx-maintenance-terminal" health ;;
+ maintenance-update) terminal --title "NoxArk Maintenance · Update" "$c/nx-maintenance-terminal" update ;;
+ auth) terminal --title "NoxArk · Authentication" "$c/nx-auth-terminal" ;;
+ maintenance-health) terminal --title "NoxArk Maintenance · Health" "$c/nx-maintenance-terminal" health ;;
  maintenance-logs)
   logs=${XDG_STATE_HOME:-$HOME/.local/state}/noxark/maintenance
   umask 077; mkdir -p "$logs"
@@ -65,12 +67,12 @@ case "$1" in
   [[ ${2:-} =~ ^(vbox-plan|vbox-install|vbox-usb)$ ]] || exit 2
   terminal --title "NoxArk Virtualization" "$c/nx-virt-terminal" "$2" ;;
  virtualbox)
-  command -v VirtualBox >/dev/null || { notify-send 'NoxArk Virtualization' 'Instala primero el módulo de VirtualBox.' || true; exec nx-ui virtualization; }
+  command -v VirtualBox >/dev/null || { notify-send 'NoxArk Virtualization' 'Install the VirtualBox module first.' || true; exec nx-ui virtualization; }
   exec VirtualBox ;;
  network) exec bash "$c/nx-auth" launch nm-connection-editor ;;
  wifi)
-  if ! systemctl is-active --quiet NetworkManager.service; then notify-send 'NoxArk Network' 'NetworkManager no está activo. No se migrará tu red automáticamente.' || true; exit 1; fi
-  if pgrep -xu "$UID" nm-applet >/dev/null; then notify-send 'NoxArk Network' 'El applet ya está disponible en la bandeja.' || true; exit 0; fi
+  if ! systemctl is-active --quiet NetworkManager.service; then notify-send 'NoxArk Network' 'NetworkManager is not active. Your network will not be migrated automatically.' || true; exit 1; fi
+  if pgrep -xu "$UID" nm-applet >/dev/null; then notify-send 'NoxArk Network' 'The applet is already available in the tray.' || true; exit 0; fi
   exec nm-applet --indicator ;;
  snapshots)
   if [[ $(findmnt -n -o FSTYPE / 2>/dev/null) == btrfs ]]; then exec bash "$c/nx-auth" launch btrfs-assistant; fi
@@ -78,8 +80,8 @@ case "$1" in
  firewall)
   if ! systemctl is-active --quiet firewalld.service; then
     # Open a terminal for explicit consent and sudo authentication, from the local session.
-    [[ -x $store/noxarkctl ]] || { notify-send 'NoxArk Firewall' 'Actualiza el controlador NoxArk antes de activar.' || true; exit 1; }
-    terminal --title 'NoxArk Firewall · Activación opcional' "$c/nx-firewall-setup"
+    [[ -x $store/noxarkctl ]] || { notify-send 'NoxArk Firewall' 'Update the NoxArk controller before activation.' || true; exit 1; }
+    terminal --title 'NoxArk Firewall · Optional activation' "$c/nx-firewall-setup"
   fi
   exec bash "$c/nx-auth" launch firewall-config ;;
  emergency) exec kitty --config NONE -o font_size=16 -o 'font_family=family="CaskaydiaMono Nerd Font Mono" style=SemiBold' -o allow_remote_control=no ;;
@@ -90,11 +92,11 @@ case "$1" in
   esac
   menu --show drun --prompt NoxArk ;;
  session)
-  choice=$(printf 'Cancelar\nCerrar sesión\nApagar\nReiniciar\n' | menu --dmenu --prompt Sesión)
+  choice=$(printf 'Cancel\nLog out\nPower off\nRestart\n' | menu --dmenu --prompt Session)
   case "$choice" in
-   'Cerrar sesión') hyprctl dispatch 'hl.dsp.exit()' ;;
-   Apagar) systemctl poweroff ;;
-   Reiniciar) systemctl reboot ;;
+   'Log out') hyprctl dispatch 'hl.dsp.exit()' ;;
+   'Power off') systemctl poweroff ;;
+   Restart) systemctl reboot ;;
   esac ;;
  *) exit 2 ;;
 esac

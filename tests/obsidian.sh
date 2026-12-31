@@ -36,7 +36,7 @@ exit 42
 MOCK
 chmod +x "$temp/fixture/config/nx-sandbox"
 rc=0; NOXARK_HOME="$temp/fixture" bash config/nx-guard-run test --write </dev/null 2> "$temp/notice" || rc=$?
-[[ $rc == 42 && $(cat "$temp/notice") == *'No se abrirá ninguna shell'* ]]
+[[ $rc == 42 && $(cat "$temp/notice") == *'No shell will open outside isolation'* ]]
 ! grep -q '"--hold"' config/nx-guard
 grep -Fq 'kitty' config/nx-guard
 # Firewall setup tests: no changes if cancelled or conflicting/remote, explicit local confirmation only.

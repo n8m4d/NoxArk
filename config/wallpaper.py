@@ -1,4 +1,4 @@
-"""Un controlador por sesión. Solo gestiona los procesos swaybg que crea."""
+"""One controller per session. It manages only its own swaybg processes."""
 import os
 import signal
 import fcntl
@@ -54,11 +54,11 @@ def launch(name):
         proc.wait(timeout=0.25)
     except subprocess.TimeoutExpired:
         return proc
-    raise OSError("swaybg terminó al iniciar " + name)
+    raise OSError("swaybg exited while starting " + name)
 
 
 def previous():
-    """Valida usuario, proceso, instante de inicio y fondo antes de enviar señales."""
+    """Validate user, process, start time and wallpaper before signaling."""
     fd = None
     try:
         pid, started, image = record.read_text().strip().split()
@@ -102,7 +102,7 @@ def change(toggle):
                 current = candidate
                 break
         else:
-            raise OSError("No hay fondos disponibles")
+            raise OSError("No wallpapers available")
     elif not images[current].is_file():
         current = "obsidian"
     new = launch(current)

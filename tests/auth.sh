@@ -82,11 +82,11 @@ if SSH_CONNECTION=remote auth ensure >/dev/null 2>&1; then exit 1; fi
 [[ ! -s $t/calls ]]
 NO_SELF=1 XDG_SESSION_ID='' MANAGER_SID=cur auth ensure
 grep -Fxq import:cur "$t/calls"
-[[ $(auth status) == *'org.btrfsassistant.manage: registrada'* ]]
+[[ $(auth status) == *'org.btrfsassistant.manage: registered'* ]]
 if auth launch /bin/sh 2>/dev/null; then exit 1; fi
 ! grep -Fxq forbidden "$t/calls"
 # Entrypoints use the helper without privilege and expose the diagnostic.
 grep -Fq 'nx-auth" launch btrfs-assistant' config/nx-ui
 grep -Fq 'nx-auth"),"launch",app' config/nx-guard
-grep -Fq 'Diagnóstico de autenticación' config/maintenance_gui.py
+grep -Fq 'Authentication diagnostics' config/maintenance_gui.py
 echo 'OK · Sesión local validada, XDG_SESSION_ID importado, recuperación del agente, sesión ajena intacta y GUI sin privilegios.'

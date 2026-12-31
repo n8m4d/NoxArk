@@ -9,6 +9,6 @@ case ${1:-} in
 esac
 rc=0
 "$store/noxarkctl" "${args[@]}" || rc=$?
-printf '\nCódigo de salida: %s\n' "$rc"
-[[ ! -t 0 ]] || read -r -p 'Pulsa Enter para cerrar.' _ || :
+printf '\nExit code: %s\n' "$rc"
+[[ ! -t 0 ]] || read -r -p 'Press Enter to close.' _ || :
 exit "$rc"

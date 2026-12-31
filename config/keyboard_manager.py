@@ -9,9 +9,9 @@ import tempfile
 import time
 
 LAYOUTS = {"us-intl": ("US International · acentos", "us", "intl"),
-           "us": ("US estándar", "us", ""),
-           "latam": ("Español latinoamericano", "latam", ""),
-           "es": ("Español España", "es", "")}
+           "us": ("US standard", "us", ""),
+           "latam": ("Latin American Spanish", "latam", ""),
+           "es": ("Spanish (Spain)", "es", "")}
 
 class KeyboardError(RuntimeError):
     pass
@@ -20,29 +20,29 @@ def command(*args):
     try:
         result = subprocess.run(["hyprctl", *args], capture_output=True, text=True, timeout=4, check=False)
     except (OSError, subprocess.TimeoutExpired) as error:
-        raise KeyboardError("No se pudo consultar la sesión Hyprland.") from error
+        raise KeyboardError("Could not query the Hyprland session.") from error
     if result.returncode:
-        raise KeyboardError("Hyprland rechazó la solicitud.")
+        raise KeyboardError("Hyprland rejected the request.")
     return result.stdout.strip()
 
 class Manager:
     def __init__(self, release=None, run=command):
         value = release or os.environ.get("NOXARK_HOME")
         if not value or os.geteuid() == 0:
-            raise KeyboardError("Abre NoxArk Keyboard desde tu sesión de usuario.")
+            raise KeyboardError("Open NoxArk Keyboard from your user session.")
         self.release = Path(value).resolve(strict=True)
         self.store = self.release.parent
         self.path = self.release / "keyboard.override"
         self.run = run
         if not os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
-            raise KeyboardError("No hay sesión Hyprland activa.")
+            raise KeyboardError("No active Hyprland session.")
         self.active()
 
     def active(self):
         if not (self.store / "current").is_symlink() or (self.store / "current").resolve() != self.release:
-            raise KeyboardError("El perfil activo cambió. Cierra y vuelve a iniciar la sesión antes de modificar el teclado.")
+            raise KeyboardError("The active profile changed. Log out and back in before changing the keyboard.")
         if not (self.release / "managed.sha256").is_file():
-            raise KeyboardError("No se reconoce el perfil NoxArk activo.")
+            raise KeyboardError("The active NoxArk profile is not recognized.")
 
     def option(self, key):
         raw = self.run("-j", "getoption", "input." + key)
@@ -56,15 +56,15 @@ class Manager:
                 return ""
             return result
         except (ValueError, KeyError, TypeError) as error:
-            raise KeyboardError("Respuesta de configuración Hyprland no reconocida.") from error
+            raise KeyboardError("Unrecognized Hyprland configuration response.") from error
 
     def current(self):
         if self.option("kb_file"):
-            raise KeyboardError("Hay un mapa XKB personalizado. NoxArk Keyboard no lo reemplazará.")
+            raise KeyboardError("A custom XKB map exists. NoxArk Keyboard will not replace it.")
         pair = self.option("kb_layout"), self.option("kb_variant")
         for name, (_, layout, variant) in LAYOUTS.items():
             if pair == (layout, variant): return name
-        raise KeyboardError("La sesión utiliza un mapa personalizado o múltiple. No se modificará desde este selector.")
+        raise KeyboardError("The session uses a custom or multiple layout. This selector will not modify it.")
 
     def saved(self):
         try:
@@ -73,24 +73,24 @@ class Manager:
             name = (self.release / "keyboard").read_text().strip()
         else:
             if not stat.S_ISREG(meta.st_mode) or meta.st_uid != os.getuid() or meta.st_size > 32:
-                raise KeyboardError("Preferencia local inválida; no se sobrescribirá.")
+                raise KeyboardError("Invalid local preference; it will not be overwritten.")
             name = self.path.read_text().strip()
         if name not in LAYOUTS:
-            raise KeyboardError("Preferencia de teclado inválida.")
+            raise KeyboardError("Invalid keyboard preference.")
         return name
 
     def switch(self, name):
         if name not in LAYOUTS:
-            raise KeyboardError("Distribución no disponible.")
+            raise KeyboardError("Layout unavailable.")
         _, layout, variant = LAYOUTS[name]
         # All values originate from the fixed whitelist, not input entered as code.
         result = self.run("eval", f'hl.config({{input={{kb_layout="{layout}",kb_variant="{variant}"}}}})')
         if result != "ok":
-            raise KeyboardError("Hyprland no aceptó el mapa solicitado.")
+            raise KeyboardError("Hyprland did not accept the requested layout.")
         for _ in range(5):
             if self.current() == name: return
             time.sleep(0.1)
-        raise KeyboardError("Hyprland no confirmó la distribución solicitada.")
+        raise KeyboardError("Hyprland did not confirm the requested layout.")
 
     def persist(self, name):
         # Use a private regular temp file and atomic replace, outside managed paths.
@@ -105,16 +105,16 @@ class Manager:
 
     def apply(self, name):
         if name not in LAYOUTS:
-            raise KeyboardError("Distribución no disponible.")
+            raise KeyboardError("Layout unavailable.")
         self.active()
         # Same lock as deployment; do not change an inactive release.
         fd = os.open(self.store / ".lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
         try:
             info = os.fstat(fd)
             if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid():
-                raise KeyboardError("Archivo de bloqueo del perfil inesperado.")
+                raise KeyboardError("Unexpected profile lock file.")
             try: fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError as error: raise KeyboardError("Otra operación NoxArk está en curso.") from error
+            except BlockingIOError as error: raise KeyboardError("Another NoxArk operation is in progress.") from error
             self.active()
             self.saved() # refuse surprising existing files/invalid preference
             previous = self.current()
@@ -126,8 +126,8 @@ class Manager:
                 try:
                     self.switch(previous)
                 except KeyboardError as restore:
-                    raise KeyboardError("No se pudo confirmar la restauración. No bloquees la pantalla; reinicia la sesión para recuperar el mapa guardado.") from restore
-                raise KeyboardError("No se guardó el cambio; se conserva la distribución anterior.") from error
+                    raise KeyboardError("Could not confirm restoration. Do not lock the screen; restart the session to recover the saved layout.") from restore
+                raise KeyboardError("The change was not saved; the previous layout was preserved.") from error
             return name
         finally:
             os.close(fd)

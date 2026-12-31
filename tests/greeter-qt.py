@@ -70,7 +70,7 @@ with tempfile.TemporaryDirectory() as d:
     assert QMetaObject.invokeMethod(root,'authenticate')
     assert len(mock.calls)==1
     mock.loginFailed.emit();QTest.qWait(20)
-    assert not root.property('pending') and 'No se pudo' in root.property('notice')
+    assert not root.property('pending') and 'Sign-in failed' in root.property('notice')
     root.setProperty('notice','')
     if len(sys.argv)>1:
         dest=Path(sys.argv[1]);dest.mkdir(parents=True,exist_ok=True)

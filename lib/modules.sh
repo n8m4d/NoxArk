@@ -1,5 +1,5 @@
-# Módulos opcionales, sin AUR ni cambios de grupos o servicios.
-# Todos los argumentos son identificadores declarativos; nunca se evalúan como código.
+# Optional modules without AUR, group or service changes.
+# All arguments are declarative identifiers, never evaluated as code.
 module_catalog() {
   local module repo package purpose
   while IFS=$'\t' read -r module repo package purpose; do
@@ -11,8 +11,8 @@ module_catalog() {
     [[ -z $suite || $suite == \#* ]] && continue
     printf '%-14s %-8s %-23s DarkArc / %s\n' "$suite" "$repo" "$package" "$category"
   done < "$root/packages/darkarc.tsv"
-  echo 'Subconjuntos: darkarc-network, darkarc-audit, darkarc-wireless, darkarc-forensics.'
-  echo 'Virtualización: los módulos agregan headers de los kernels oficiales instalados.'
+  echo 'Subsets: darkarc-network, darkarc-audit, darkarc-wireless, darkarc-forensics.'
+  echo 'Virtualization: modules add headers for installed official kernels.'
 }
 module_targets() {
   local selected=$1 module repo package purpose found=0
@@ -20,11 +20,11 @@ module_targets() {
     darkarc_targets "$selected"; return $?
   fi
   [[ $selected =~ ^(defense|productivity|training|privacy|connectivity|recovery-btrfs|greeter|backup|virtualization-vbox)$ ]] || {
-    echo 'Módulo inválido; usa modules para consultar el catálogo.' >&2; return 2; }
+    echo 'Invalid module; use modules to view the catalog.' >&2; return 2; }
   while IFS=$'\t' read -r module repo package purpose; do
     [[ $module == "$selected" ]] || continue
     [[ $repo =~ ^(core|extra)$ && $package =~ ^[a-z0-9][a-z0-9+._-]*$ && -n $purpose ]] || {
-      echo 'Manifiesto de módulos inválido.' >&2; return 2; }
+      echo 'Invalid module manifest.' >&2; return 2; }
     printf '%s/%s\n' "$repo" "$package"
     found=1
   done < "$root/packages/modules.tsv"
@@ -41,7 +41,7 @@ darkarc_targets() {
     [[ -z $suite || $suite == \#* ]] && continue
     [[ $selected == "$suite" || $selected == "darkarc-$category" ]] || continue
     [[ $suite =~ ^(audit30|audit70)$ && $category =~ ^(network|audit|wireless|forensics)$ && $repo =~ ^(core|extra)$ && $package =~ ^[a-z0-9][a-z0-9+._-]*$ && -n $version ]] || {
-      echo 'Inventario DarkArc inválido.' >&2; return 2; }
+      echo 'Invalid DarkArc inventory.' >&2; return 2; }
     if [[ -z ${seen[$package]:-} ]]; then
       printf '%s/%s\n' "$repo" "$package"
       seen[$package]=1; found=1
@@ -54,13 +54,13 @@ module_plan() {
   entries=$(module_targets "$1") || return $?
   while IFS= read -r target; do
     package=${target#*/}
-    # Incluso los instalados deben resolver al catálogo oficial de las bases locales.
+    # Even installed packages must resolve in the official local catalog.
     if ! pacman -Si "$target" >/dev/null 2>&1; then
-      printf 'Sin resolver: %s\n' "$target"; missing=1
+      printf 'Unresolved: %s\n' "$target"; missing=1
     elif pacman -Qq "$package" >/dev/null 2>&1; then
-      printf 'Presente: %s\n' "$target"
+      printf 'Present: %s\n' "$target"
     else
-      printf 'Pendiente: %s\n' "$target"
+      printf 'Pending: %s\n' "$target"
     fi
   done <<< "$entries"
   ((missing == 0))
@@ -72,32 +72,32 @@ module_install() {
   module_plan "$selected" || return $?
   if [[ $selected == virtualization-vbox ]]; then
     virt_preflight || return 1
-    echo 'Los paquetes oficiales pueden instalar hooks DKMS y archivos de carga de módulos. No se habilitan servicios manualmente.'
+    echo 'Official packages may install DKMS hooks and module load files. Services are not manually enabled.'
   elif declare -F virt_no_guests >/dev/null; then
     virt_no_guests || return 1
   fi
   while IFS= read -r target; do targets+=("$target"); done <<< "$entries"
-  echo 'Se realizará una actualización normal de Arch y se instalarán los paquetes oficiales del módulo.'
-  echo 'Revisa los conflictos y cambios propuestos por pacman. No se activan servicios ni se realizan capturas, auditorías o conexiones.'
-  read -r -p '¿Continuar? [s/N] ' answer || return 0
-  [[ $answer == s || $answer == S ]] || return 0
+  echo 'A normal full Arch update will run and official module packages will be installed.'
+  echo 'Review conflicts and proposed changes in pacman. No services are activated and no captures, audits or connections are performed.'
+  read -r -p 'Continue? [y/N] ' answer || return 0
+  [[ $answer == y || $answer == Y || $answer == s || $answer == S ]] || return 0
   umask 077
   state=${XDG_STATE_HOME:-$HOME/.local/state}/noxark/module-transactions
   mkdir -p "$state"
   log=$(mktemp -d "$state/$selected.XXXXXX")
   printf 'module=%s\n' "$selected" > "$log/status"
-  pacman -Q > "$log/before" || { echo 'No se pudo registrar el inventario inicial.' >&2; return 1; }
+  pacman -Q > "$log/before" || { echo 'Could not record the initial inventory.' >&2; return 1; }
   sudo pacman -Syu --needed "${targets[@]}" || rc=$?
-  pacman -Q > "$log/after" || { echo 'No se pudo registrar el inventario final.' >&2; return 1; }
+  pacman -Q > "$log/after" || { echo 'Could not record the final inventory.' >&2; return 1; }
   LC_ALL=C sort "$log/before" > "$log/before.sorted"
   LC_ALL=C sort "$log/after" > "$log/after.sorted"
   LC_ALL=C comm -13 "$log/before.sorted" "$log/after.sorted" > "$log/added-or-updated"
   printf 'pacman_exit=%s\n' "$rc" >> "$log/status"
-  echo "Registro de cambios: $log"
-  ((rc == 0)) || { echo 'Pacman no finalizó correctamente. Revisa sus mensajes antes de repetir.' >&2; return "$rc"; }
+  echo "Change log: $log"
+  ((rc == 0)) || { echo 'Pacman did not finish successfully. Review its messages before retrying.' >&2; return "$rc"; }
   for target in "${targets[@]}"; do
     package=${target#*/}
-    pacman -Qq "$package" >/dev/null 2>&1 || { echo "Falta $package" >&2; return 1; }
+    pacman -Qq "$package" >/dev/null 2>&1 || { echo "Missing $package" >&2; return 1; }
   done
   printf 'verified=1\n' >> "$log/status"
 }

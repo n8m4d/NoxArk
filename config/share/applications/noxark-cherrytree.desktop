@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=NoxArk CherryTree
-Comment=Cuaderno de notas local
+Comment=Local notebook
 Exec=nx-ui cherrytree
 Icon=cherrytree
 Terminal=false

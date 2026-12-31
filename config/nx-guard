@@ -26,19 +26,19 @@ class Guard(Gtk.Window):
         box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=14);self.add(box)
         heading=Gtk.Label();heading.set_markup("<span size='xx-large' weight='bold' foreground='#00e5ff'>NOXARK GUARD</span>")
         heading.set_xalign(0);box.pack_start(heading,False,False,0)
-        desc=Gtk.Label(label="Recuperación del sistema y espacios de trabajo aislados");desc.set_xalign(0);box.pack_start(desc,False,False,0)
+        desc=Gtk.Label(label="System recovery and isolated workspaces");desc.set_xalign(0);box.pack_start(desc,False,False,0)
         b=Gtk.Box(spacing=8);box.pack_start(b,False,False,0)
         btrfs=call_fstype()=="btrfs"
         primary=("Btrfs Assistant · Snapper", "btrfs-assistant") if btrfs else ("Snapshots · Timeshift", "timeshift-launcher")
         secondary=("Timeshift · alternativa", "timeshift-launcher") if btrfs else ("Btrfs Assistant (Btrfs)", "btrfs-assistant")
         for title,app in (primary,secondary):b.pack_start(button(title,lambda _, app=app:self.launch(app)),True,True,0)
-        label=Gtk.Label(label="Snapshots: elige un solo gestor según el sistema de archivos. No se configura ni restaura automáticamente. Usa copias independientes cifradas.");label.set_line_wrap(True);label.set_xalign(0);box.pack_start(label,False,False,0)
+        label=Gtk.Label(label="Snapshots: choose one manager for the filesystem. No automatic setup or restoration. Use independent encrypted backups.");label.set_line_wrap(True);label.set_xalign(0);box.pack_start(label,False,False,0)
         line=Gtk.Separator();box.pack_start(line,False,False,0)
         self.combo=Gtk.ComboBoxText();box.pack_start(self.combo,False,False,0)
         row=Gtk.Box(spacing=8);box.pack_start(row,False,False,0)
-        for title,handler in [("Nuevo espacio",self.new),("Importar archivo",self.import_file),("Abrir (lectura)",lambda _:self.open(False)),("Abrir (escritura)",lambda _:self.open(True))]:
+        for title,handler in [("New workspace",self.new),("Import file",self.import_file),("Open (read-only)",lambda _:self.open(False)),("Open (read/write)",lambda _:self.open(True))]:
             row.pack_start(button(title,handler),True,True,0)
-        warn=Gtk.Label(label="Sin red, sin HOME real ni sockets gráficos. La protección solo aplica a procesos abiertos desde Guard; no ejecutar malware real. Para análisis de alto riesgo usa una VM desechable.");warn.set_line_wrap(True);warn.set_xalign(0);box.pack_start(warn,False,False,0)
+        warn=Gtk.Label(label="No network, real HOME or graphical sockets. Protection applies only to processes launched from Guard; do not run real malware. Use a disposable VM for high-risk analysis.");warn.set_line_wrap(True);warn.set_xalign(0);box.pack_start(warn,False,False,0)
         self.status=Gtk.Label();self.status.set_xalign(0);self.status.set_line_wrap(True);box.pack_end(self.status,False,False,0)
         self.refresh()
     def refresh(self,name=None):
@@ -47,14 +47,14 @@ class Guard(Gtk.Window):
         values=r.stdout.splitlines()
         for x in values:self.combo.append_text(x)
         if values:self.combo.set_active(values.index(name) if name in values else 0)
-        self.status.set_text(f"{len(values)} espacios disponibles")
+        self.status.set_text(f"{len(values)} workspaces available")
     def launch(self,app):
-        if not shutil.which(app):self.status.set_text(f"No está instalado {app}; comprueba desktop-deps o el módulo recovery-btrfs.");return
+        if not shutil.which(app):self.status.set_text(f"{app} is not installed; check desktop-deps or the recovery-btrfs module.");return
         try:subprocess.Popen(["bash",str(CFG/"nx-auth"),"launch",app])
         except OSError as e:self.status.set_text(str(e))
     def new(self,_):
-        d=Gtk.Dialog(title="Nuevo espacio",transient_for=self,modal=True);d.add_buttons("Cancelar",Gtk.ResponseType.CANCEL,"Crear",Gtk.ResponseType.OK)
-        entry=Gtk.Entry();entry.set_placeholder_text("ejemplo: caso-01");d.get_content_area().pack_start(entry,False,False,12);d.show_all()
+        d=Gtk.Dialog(title="New workspace",transient_for=self,modal=True);d.add_buttons("Cancel",Gtk.ResponseType.CANCEL,"Create",Gtk.ResponseType.OK)
+        entry=Gtk.Entry();entry.set_placeholder_text("example: case-01");d.get_content_area().pack_start(entry,False,False,12);d.show_all()
         response=d.run();name=entry.get_text();d.destroy()
         if response!=Gtk.ResponseType.OK:return
         r=call("create",name)
@@ -62,22 +62,22 @@ class Guard(Gtk.Window):
         else:self.refresh(name)
     def import_file(self,_):
         name=self.combo.get_active_text()
-        if not name:self.status.set_text("Crea un espacio primero.");return
-        d=Gtk.FileChooserDialog(title="Copiar archivo al espacio",transient_for=self,action=Gtk.FileChooserAction.OPEN)
-        d.add_buttons("Cancelar",Gtk.ResponseType.CANCEL,"Copiar",Gtk.ResponseType.OK)
+        if not name:self.status.set_text("Create a workspace first.");return
+        d=Gtk.FileChooserDialog(title="Copy file into workspace",transient_for=self,action=Gtk.FileChooserAction.OPEN)
+        d.add_buttons("Cancel",Gtk.ResponseType.CANCEL,"Copy",Gtk.ResponseType.OK)
         response=d.run();path=d.get_filename();d.destroy()
         if response!=Gtk.ResponseType.OK or not path:return
-        r=call("import",name,path);self.status.set_text(r.stderr.strip() if r.returncode else "Archivo copiado sin abrir ni ejecutar.")
+        r=call("import",name,path);self.status.set_text(r.stderr.strip() if r.returncode else "File copied without opening or executing it.")
     def open(self,write):
         name=self.combo.get_active_text()
-        if not name:self.status.set_text("Crea un espacio primero.");return
+        if not name:self.status.set_text("Create a workspace first.");return
         if write:
-            d=Gtk.MessageDialog(transient_for=self,modal=True,message_type=Gtk.MessageType.WARNING,buttons=Gtk.ButtonsType.OK_CANCEL,text="Permitir escritura en este espacio?")
-            d.format_secondary_text("Los procesos podrán modificar sus archivos. El resto del sistema no se monta.");response=d.run();d.destroy()
+            d=Gtk.MessageDialog(transient_for=self,modal=True,message_type=Gtk.MessageType.WARNING,buttons=Gtk.ButtonsType.OK_CANCEL,text="Allow writes in this workspace?")
+            d.format_secondary_text("Processes may modify these files. The rest of the system is not mounted.");response=d.run();d.destroy()
             if response!=Gtk.ResponseType.OK:return
         command=[str(CFG/"nx-guard-run"),name]+(["--write"] if write else [])
         # Kitty runs on the host; only the validated bubblewrap command runs inside the workspace.
-        try:subprocess.Popen(["kitty","--config",str(CFG/"kitty/guard.conf"),"--class","noxark-guard",*command],start_new_session=True);self.status.set_text("Terminal solicitada. Si el aislamiento no puede crearse, termina sin ejecutar el shell.")
+        try:subprocess.Popen(["kitty","--config",str(CFG/"kitty/guard.conf"),"--class","noxark-guard",*command],start_new_session=True);self.status.set_text("Terminal requested. If isolation cannot be created, it exits without running the shell.")
         except OSError as e:self.status.set_text(str(e))
 
 if __name__=="__main__":

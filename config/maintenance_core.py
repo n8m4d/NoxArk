@@ -19,10 +19,10 @@ MAX_BYTES = 12 * 1024 * 1024
 
 def state_dir():
     if STATE.is_symlink() or STATE.parent.is_symlink():
-        raise OSError("Directorio de estado inesperado")
+        raise OSError("Unexpected state directory")
     STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
     if STATE.stat().st_uid != os.getuid():
-        raise OSError("Propietario de estado inesperado")
+        raise OSError("Unexpected state owner")
     STATE.chmod(0o700)
     return STATE
 
@@ -161,7 +161,7 @@ def describe_result():
         r = {}
     t = r.get("checked", 0)
     valid = type(t) in (float, int) and 0 < t <= time.time()+60
-    when = datetime.datetime.fromtimestamp(t).strftime("%d/%m %H:%M") if valid else "Sin consulta"
+    when = datetime.datetime.fromtimestamp(t).strftime("%d/%m %H:%M") if valid else "Not checked"
     stale = not valid or time.time()-t > DAY
     return r, when, stale
 
@@ -191,10 +191,10 @@ def indicator(spawn=True):
     else:
         text, color = "󰒓 ✓", "checked"
     return {"text":text, "class":color,
-            "tooltip":f"Consulta: {when}"+(" (desactualizada)" if stale else "")+
-            f"\nActualizaciones: {len(u) if u is not None else 'sin dato'}"+
-            f"\nPaquetes señalados: {len(a) if a is not None else 'sin dato'}"+
-            "\nNo es garantía de seguridad. Super+M"}
+            "tooltip":f"Check: {when}"+(" (stale)" if stale else "")+
+            f"\nUpdates: {len(u) if u is not None else 'no data'}"+
+            f"\nPackages flagged: {len(a) if a is not None else 'no data'}"+
+            "\nNot a guarantee of security. Super+M"}
 
 def local_status():
     disk = shutil.disk_usage("/")
@@ -204,10 +204,10 @@ def local_status():
     services = {}
     for name in ("firewalld", "NetworkManager", "bluetooth", "mullvad-daemon"):
         rc, status = command(["systemctl", "is-active", name+".service"], 5)
-        services[name] = status if status in ("active","inactive","failed","activating","deactivating") else "sin dato"
+        services[name] = status if status in ("active","inactive","failed","activating","deactivating") else "no data"
     _, version = command(["uname", "-r"])
-    return {"free":disk.free//(1024**3), "fstype":fs or "sin dato", "boot":boot or "sin dato",
-            "kernel":version or "sin dato", "failed":failed if failed_rc==0 else "consulta no disponible",
+    return {"free":disk.free//(1024**3), "fstype":fs or "no data", "boot":boot or "no data",
+            "kernel":version or "no data", "failed":failed if failed_rc==0 else "check unavailable",
             "services":services}
 
 def main():

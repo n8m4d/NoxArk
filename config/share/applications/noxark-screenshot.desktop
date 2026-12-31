@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=NoxArk Screenshot
-Comment=Selecciona y anota una región de pantalla
+Comment=Select and annotate a screen region
 Exec=nx-ui screenshot
 Icon=camera-photo
 Terminal=false

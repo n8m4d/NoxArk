@@ -12,15 +12,15 @@ Rectangle {
     function authenticate() {
         if (pending || username.text.trim().length === 0 || session.currentIndex < 0) return
         pending = true
-        notice = "Verificando…"
+        notice = "Verifying…"
         var secret = password.text
         password.clear()
         sddm.login(username.text.trim(), secret, session.currentIndex)
     }
     Connections {
         target: sddm
-        function onLoginFailed() { root.pending = false; root.notice = "No se pudo iniciar sesión. Revisa tus datos."; password.forceActiveFocus() }
-        function onLoginSucceeded() { root.notice = "Iniciando NoxArk…" }
+        function onLoginFailed() { root.pending = false; root.notice = "Sign-in failed. Check your credentials."; password.forceActiveFocus() }
+        function onLoginSucceeded() { root.notice = "Starting NoxArk…" }
     }
     Image {
         anchors.fill: parent
@@ -45,26 +45,26 @@ Rectangle {
             anchors.margins: 28
             spacing: 10
             Text { text: "N O X A R K"; color: "#00E5FF"; font.family: "CaskaydiaMono Nerd Font"; font.pixelSize: 28; font.bold: true }
-            Text { text: "O B S I D I A N  /  ACCESO"; color: "#C09BFF"; font.family: "CaskaydiaMono Nerd Font"; font.weight: Font.DemiBold; font.pixelSize: 15 }
+            Text { text: "O B S I D I A N  /  SIGN IN"; color: "#C09BFF"; font.family: "CaskaydiaMono Nerd Font"; font.weight: Font.DemiBold; font.pixelSize: 15 }
             Rectangle { Layout.fillWidth: true; height: 1; color: "#4B326C" }
-            Text { text: "Usuario"; color: "#E6EDF7"; font.family: "CaskaydiaMono Nerd Font"; font.weight: Font.DemiBold; font.pixelSize: 16 }
+            Text { text: "Username"; color: "#E6EDF7"; font.family: "CaskaydiaMono Nerd Font"; font.weight: Font.DemiBold; font.pixelSize: 16 }
             TextField {
                 id: username; objectName: "username"; Layout.fillWidth: true; implicitHeight: 48; font.family: "CaskaydiaMono Nerd Font"; font.pixelSize: 16; font.weight: Font.DemiBold
-                color: "#E6EDF7"; text: userModel.lastUser || ""; placeholderText: "Usuario"; placeholderTextColor: "#7E86A3"
+                color: "#E6EDF7"; text: userModel.lastUser || ""; placeholderText: "Username"; placeholderTextColor: "#7E86A3"
                 selectByMouse: true; enabled: !root.pending
                 background: Rectangle { radius: 8; color: "#121626"; border.color: username.activeFocus ? "#00E5FF" : "#494663" }
                 onAccepted: password.forceActiveFocus()
             }
-            Text { text: "Contraseña"; color: "#E6EDF7"; font.family: "CaskaydiaMono Nerd Font"; font.weight: Font.DemiBold; font.pixelSize: 16 }
+            Text { text: "Password"; color: "#E6EDF7"; font.family: "CaskaydiaMono Nerd Font"; font.weight: Font.DemiBold; font.pixelSize: 16 }
             TextField {
                 id: password; objectName: "password"; Layout.fillWidth: true; implicitHeight: 48; font.family: "CaskaydiaMono Nerd Font"; font.pixelSize: 16; font.weight: Font.DemiBold
-                placeholderText: "Contraseña"; placeholderTextColor: "#7E86A3"; color: "#E6EDF7"; echoMode: TextInput.Password
+                placeholderText: "Password"; placeholderTextColor: "#7E86A3"; color: "#E6EDF7"; echoMode: TextInput.Password
                 inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
                 enabled: !root.pending
                 background: Rectangle { radius: 8; color: "#121626"; border.color: password.activeFocus ? "#00E5FF" : "#494663" }
                 onAccepted: root.authenticate()
             }
-            Text { text: "Sesión"; color: "#E6EDF7"; font.family: "CaskaydiaMono Nerd Font"; font.weight: Font.DemiBold; font.pixelSize: 16 }
+            Text { text: "Session"; color: "#E6EDF7"; font.family: "CaskaydiaMono Nerd Font"; font.weight: Font.DemiBold; font.pixelSize: 16 }
             ComboBox {
                 id: session; objectName: "session"; Layout.fillWidth: true; implicitHeight: 48; font.family: "CaskaydiaMono Nerd Font"; font.pixelSize: 16; font.weight: Font.DemiBold
                 model: sessionModel; textRole: "name"; currentIndex: sessionModel && sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
@@ -77,7 +77,7 @@ Rectangle {
             Text { text: root.notice; color: "#C09BFF"; Layout.fillWidth: true; wrapMode: Text.WordWrap; font.family: "CaskaydiaMono Nerd Font"; font.weight: Font.DemiBold; font.pixelSize: 15 }
             Button {
                 Layout.fillWidth: true; implicitHeight: 48
-                text: "Entrar"; enabled: !root.pending && username.text.trim().length > 0 && session.currentIndex >= 0
+                text: "Sign in"; enabled: !root.pending && username.text.trim().length > 0 && session.currentIndex >= 0
                 contentItem: Text { text: parent.text; font.family: "CaskaydiaMono Nerd Font"; font.pixelSize: 16; color: "#090C14"; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 background: Rectangle { color: parent.enabled ? "#00D9EA" : "#494663"; radius: 8 }
                 onClicked: root.authenticate()

@@ -2,6 +2,6 @@
 set -u
 rc=0
 bash "${NOXARK_HOME:?}/config/nx-auth" repair || rc=$?
-printf '\nCódigo: %s\n' "$rc"
-[[ ! -t 0 ]] || read -r -p 'Pulsa Enter para cerrar.' _ || :
+printf '\nCode: %s\n' "$rc"
+[[ ! -t 0 ]] || read -r -p 'Press Enter to close.' _ || :
 exit "$rc"

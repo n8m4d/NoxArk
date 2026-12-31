@@ -15,16 +15,16 @@ def private_dir(path):
     path.mkdir(parents=True, exist_ok=True, mode=0o700)
     st=path.lstat()
     if not stat.S_ISDIR(st.st_mode) or st.st_uid!=os.getuid() or st.st_mode & 0o077:
-        raise ValueError("El directorio debe pertenecer al usuario y tener permisos 0700.")
+        raise ValueError("The directory must belong to the user and have mode 0700.")
     return path
 
 def base():
-    if os.geteuid()==0: raise ValueError("No ejecutar Guard con sudo.")
+    if os.geteuid()==0: raise ValueError("Do not run Guard with sudo.")
     parent=Path(os.environ.get("XDG_DATA_HOME",str(Path.home()/".local/share")))
     return private_dir(parent/"noxark"/"workspaces")
 
 def valid(name):
-    if not NAME.fullmatch(name): raise ValueError("Nombre: 1–32 caracteres ASCII, letras, números, guion o guion bajo.")
+    if not NAME.fullmatch(name): raise ValueError("Name: 1–32 ASCII letters, digits, hyphens or underscores.")
     return name
 
 def open_workspace(name):
@@ -36,7 +36,7 @@ def open_workspace(name):
         os.close(pfd)
     st=os.fstat(fd)
     if st.st_uid!=os.getuid() or st.st_mode & 0o077:
-        os.close(fd);raise ValueError("El espacio de trabajo debe ser privado.")
+        os.close(fd);raise ValueError("The workspace must be private.")
     return fd
 
 def create(name):
@@ -55,12 +55,12 @@ def names():
 def import_file(name,source):
     src=Path(source)
     leaf=src.name
-    if not leaf or leaf in (".",".."):raise ValueError("Archivo inválido.")
+    if not leaf or leaf in (".",".."):raise ValueError("Invalid file.")
     fd=open_workspace(name)
     try:
         sfd=os.open(src,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
         with os.fdopen(sfd,"rb") as f:
-            if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):raise ValueError("Solo archivos regulares, no enlaces ni dispositivos.")
+            if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):raise ValueError("Regular files only, no links or devices.")
             out=os.open(leaf,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600,dir_fd=fd)
             try:
                 with os.fdopen(out,"wb") as dst:shutil.copyfileobj(f,dst,1024*1024)
@@ -90,7 +90,7 @@ def validate_tree(fd):
     # Reject links, special files and nested mounts: an apparently isolated directory
     # must not accidentally contain another mounted host directory or a hardlink.
     root=Path(os.readlink(f"/proc/self/fd/{fd}"))
-    if not root.is_dir(): raise ValueError("Espacio retirado o no disponible.")
+    if not root.is_dir(): raise ValueError("Workspace removed or unavailable.")
     def unescape_mount(text):
         return re.sub(r"\\([0-7]{3})",lambda x:chr(int(x.group(1),8)),text)
     for line in Path("/proc/self/mountinfo").read_text().splitlines():
@@ -98,13 +98,13 @@ def validate_tree(fd):
         if len(fields)<5:continue
         mount=Path(unescape_mount(fields[4]))
         if mount==root or root in mount.parents:
-            raise ValueError("Hay un punto de montaje dentro del espacio. No se abrirá.")
+            raise ValueError("A mount point exists inside the workspace. It will not be opened.")
     for _,dirs,files,dirfd in os.fwalk(root,follow_symlinks=False):
         for name in dirs+files:
             st=os.stat(name,dir_fd=dirfd,follow_symlinks=False)
             if stat.S_ISDIR(st.st_mode):continue
             if not stat.S_ISREG(st.st_mode) or st.st_nlink!=1:
-                raise ValueError("No se admiten enlaces, dispositivos, sockets o archivos especiales en el espacio.")
+                raise ValueError("Links, devices, sockets and special files are not allowed in the workspace.")
 def run(name,readonly=True,command=None):
     fd=open_workspace(name)
     try: validate_tree(fd)
@@ -123,7 +123,7 @@ def run(name,readonly=True,command=None):
         for f in (fd,passwd,group):os.close(f)
 
 def main():
-    parser=argparse.ArgumentParser(description="NoxArk Guard · espacios de trabajo sin red")
+    parser=argparse.ArgumentParser(description="NoxArk Guard · network-isolated workspaces")
     subs=parser.add_subparsers(dest="action",required=True)
     subs.add_parser("list")
     p=subs.add_parser("create");p.add_argument("name")
@@ -134,7 +134,7 @@ def main():
         if a.action=="list":print("\n".join(names()));return 0
         if a.action=="create":print(create(a.name));return 0
         if a.action=="import":import_file(a.name,a.source);return 0
-        print("GUARD: sin red ni HOME real. /work es "+("lectura/escritura" if a.write else "solo lectura")+". No ejecutar malware.")
+        print("GUARD: no network or real HOME. /work is "+("read/write" if a.write else "read-only")+". Do not run malware.")
         return run(a.name,not a.write)
     except (OSError,ValueError) as e:
         print(f"Guard: {e}",file=sys.stderr);return 1

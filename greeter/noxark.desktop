@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=NoxArk (Hyprland)
-Comment=Sesión personal NoxArk
+Comment=Personal NoxArk session
 Exec=/usr/local/bin/noxark-session
 TryExec=/usr/local/bin/noxark-session
 Type=Application

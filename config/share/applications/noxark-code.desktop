@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=NoxArk Code - OSS
-Comment=Editor de código con el tema Obsidian
+Comment=Code editor with the Obsidian theme
 Exec=nx-ui code
 Icon=code-oss
 Terminal=false

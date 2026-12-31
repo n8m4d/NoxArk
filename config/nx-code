@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # NoxArk Code uses independent mutable user data. No extension network download, no global preference overwrite.
 set -euo pipefail
-(( EUID != 0 )) || { echo 'Code debe ejecutarse como usuario normal.' >&2; exit 1; }
-: "${NOXARK_HOME:?Inicia una sesión NoxArk.}"
+(( EUID != 0 )) || { echo 'Code must run as a regular user.' >&2; exit 1; }
+: "${NOXARK_HOME:?Start a NoxArk session.}"
 umask 077
 base=${XDG_DATA_HOME:-$HOME/.local/share}/noxark-code
 [[ ! -L $base ]] || exit 1
 mkdir -p "$base"
 for dir in "$base/user-data" "$base/user-data/User" "$base/extensions"; do
-  [[ ! -L $dir ]] || { echo 'Directorio de Code inesperado.' >&2; exit 1; }
+  [[ ! -L $dir ]] || { echo 'Unexpected Code directory.' >&2; exit 1; }
   mkdir -p "$dir"
 done
 [[ ! -L $base/.seed.lock && ( ! -e $base/.seed.lock || -f $base/.seed.lock ) ]] || exit 1
 exec 9>"$base/.seed.lock"
-flock -n 9 || { echo 'Code está preparando su perfil. Reintenta.' >&2; exit 1; }
+flock -n 9 || { echo 'Code is preparing its profile. Try again.' >&2; exit 1; }
 settings="$base/user-data/User/settings.json"
 [[ ! -L $settings && ( ! -e $settings || -f $settings ) ]] || exit 1
 # Seed only once; never overwrite user choices or an existing user-created file.

@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=NoxArk Virtualization
-Comment=Virtualización local de laboratorio
+Comment=Local lab virtualization
 Exec=nx-ui virtualization
 Icon=applications-system
 Terminal=false

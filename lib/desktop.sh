@@ -4,11 +4,11 @@ mapfile -t packages < "$root/packages/desktop.candidates"
 desktop_pointer() {
   local name=$1 target base
   if [[ ! -e $store/$name && ! -L $store/$name ]]; then return 2; fi
-  [[ -L $store/$name ]] || { echo "Referencia inesperada: $name" >&2; return 1; }
+  [[ -L $store/$name ]] || { echo "Unexpected pointer: $name" >&2; return 1; }
   target=$(realpath -e "$store/$name") || return 1
   base=$(realpath -e "$store") || return 1
   [[ -d $target && $(dirname "$target") == "$base" && -f $target/VERSION && -f $target/managed.sha256 ]] || {
-    echo "Referencia fuera de un despliegue válido: $name" >&2; return 1; }
+    echo "Pointer outside a valid deployment: $name" >&2; return 1; }
   printf '%s\n' "$target"
 }
 # Fresh installs use US International; an update without --kb preserves the current choice.
@@ -22,7 +22,7 @@ desktop_selected_keyboard() {
     if [[ $kb =~ ^(latam|es|us|us-intl)$ ]]; then printf '%s\n' "$kb"; return 0; fi
   fi
   kb=$(cat -- "$target/keyboard") || return 1
-  [[ $kb =~ ^(latam|es|us|us-intl)$ ]] || { echo 'Preferencia de teclado inválida; indica --kb explícitamente.' >&2; return 1; }
+  [[ $kb =~ ^(latam|es|us|us-intl)$ ]] || { echo 'Invalid keyboard preference; specify --kb explicitly.' >&2; return 1; }
   printf '%s\n' "$kb"
 }
 desktop_paths() {
@@ -35,23 +35,23 @@ desktop_verify_release() {
 }
 desktop_preflight() {
   local target rc=0
-  [[ ! -L $store ]] || { echo 'El directorio de NoxArk no debe ser un enlace.' >&2; return 1; }
+  [[ ! -L $store ]] || { echo 'The NoxArk directory must not be a symlink.' >&2; return 1; }
   [[ ! -e $store || -d $store ]] || return 1
   if [[ -e $store/disabled || -L $store/disabled ]]; then
-    echo 'NoxArk está desactivado. Reactiva el perfil antes de actualizar.' >&2; return 1
+    echo 'NoxArk is deactivated. Reactivate the profile before updating.' >&2; return 1
   fi
   target=$(desktop_pointer current) || rc=$?
   if ((rc == 2)); then return 0; elif ((rc != 0)); then return 1; fi
   desktop_verify_release "$target" || {
-    echo 'Cambios o daños en archivos gestionados. No se actualizará; conserva el despliegue y revisa doctor/rollback.' >&2; return 1; }
+    echo 'Managed files changed or damaged. Update stopped; preserve the deployment and review doctor/rollback.' >&2; return 1; }
 }
 desktop_locked() (
   umask 077
-  [[ ! -L $store ]] || { echo 'Directorio de NoxArk inesperado.' >&2; return 1; }
+  [[ ! -L $store ]] || { echo 'Unexpected NoxArk directory.' >&2; return 1; }
   mkdir -p "$store" || return 1
   [[ ! -L $store/.lock && ( ! -e $store/.lock || -f $store/.lock ) ]] || return 1
   exec 9>"$store/.lock" || return 1
-  flock -n 9 || { echo 'Hay otra operación de NoxArk en curso.' >&2; return 1; }
+  flock -n 9 || { echo 'Another NoxArk operation is in progress.' >&2; return 1; }
   "$@"
 )
 desktop_link() {
@@ -81,20 +81,27 @@ desktop_stage_controller() {
 desktop_install_launcher() {
   local launcher="$store/noxarkctl" bin="$HOME/.local/bin" tmp
   if [[ -e $launcher || -L $launcher ]]; then
-    [[ -f $launcher && ! -L $launcher ]] && cmp -s "$root/bin/noxarkctl-installed" "$launcher" || {
-      echo "Lanzador NoxArk no reconocido: $launcher. No se sobrescribe." >&2; return 1; }
+    [[ -f $launcher && ! -L $launcher ]] || return 1
+    if ! cmp -s "$root/bin/noxarkctl-installed" "$launcher"; then
+      local previous_hash
+      previous_hash=$(sha256sum "$launcher") || return 1
+      [[ ${previous_hash%% *} == "f981f484aa0d4d7224d3c9d71c7600e368dea88587718d35134791e67823ca86" ]] || {
+        echo "Unrecognized NoxArk launcher: $launcher. It will not be overwritten." >&2; return 1; }
+      tmp=$(mktemp "$store/.launcher.XXXXXX") || return 1
+      install -m 700 "$root/bin/noxarkctl-installed" "$tmp" && mv -T "$tmp" "$launcher" || return 1
+    fi
   else
     tmp=$(mktemp "$store/.launcher.XXXXXX") || return 1
     install -m 700 "$root/bin/noxarkctl-installed" "$tmp" && mv -T "$tmp" "$launcher" || return 1
   fi
   if [[ -L $bin || ( -e $bin && ! -d $bin ) ]]; then
-    echo "Usa directamente: $launcher" >&2; return 0
+    echo "Use directly: $launcher" >&2; return 0
   fi
   mkdir -p "$bin" || return 1
   if [[ ! -e $bin/noxarkctl && ! -L $bin/noxarkctl ]]; then
     ln -s "$launcher" "$bin/noxarkctl" || return 1
   elif [[ ! -L $bin/noxarkctl || $(readlink "$bin/noxarkctl") != "$launcher" ]]; then
-    echo "Se conserva el comando existente; usa $launcher" >&2
+    echo "The existing command is preserved; use $launcher" >&2
   fi
 }
 desktop_install() { desktop_locked desktop_install_inner; }
@@ -102,7 +109,7 @@ desktop_install_inner() {
   local dest fingerprint current='' ver rc=0
   desktop_preflight || return 1
   if [[ -e $store/disabled || -L $store/disabled ]]; then
-    echo 'NoxArk está desactivado. Usa desktop-reactivate antes de actualizar.' >&2; return 1
+    echo 'NoxArk is deactivated. Use desktop-reactivate before updating.' >&2; return 1
   fi
   desktop_pointer previous >/dev/null || rc=$?
   ((rc==0 || rc==2)) || return 1
@@ -117,7 +124,7 @@ desktop_install_inner() {
     desktop_install_launcher || return 1
     (cd "$current/control" && sha256sum -c --quiet --strict SHA256SUMS) || return 1
     desktop_link controller "$current" || return 1
-    echo 'El perfil ya está actualizado. Se conserva el despliegue anterior.'
+    echo 'The profile is already up to date. The previous deployment is preserved.'
     return 0
   fi
   dest=$(mktemp -d "$store/$ver.XXXXXX") || return 1
@@ -127,7 +134,7 @@ desktop_install_inner() {
   cp "$root/packages/darkarc.tsv" "$dest/config/toolkit.tsv" || return 1
   printf "%s\n" "${keyboard:-us-intl}" > "$dest/keyboard" || return 1
   cp "$dest/config/zsh/zshrc" "$dest/config/zsh/.zshrc" || return 1
-  install_yazi_plugins "$dest" || { echo "No se activó el perfil. Verifica la conexión a GitHub y reintenta." >&2; return 1; }
+  install_yazi_plugins "$dest" || { echo "The profile was not activated. Check the GitHub connection and retry." >&2; return 1; }
   (cd "$dest" && desktop_paths > managed.paths) || return 1
   (cd "$dest" && { find config assets upstream -name .git -prune -o -type f -print0; printf "%s\0" VERSION keyboard plugins.rev source.id managed.paths; } | sort -z | xargs -0 sha256sum > managed.sha256) || return 1
   desktop_verify_release "$dest" || return 1
@@ -137,37 +144,37 @@ desktop_install_inner() {
   desktop_link controller "$dest" || return 1
   if [[ -n $current ]]; then desktop_link previous "$current" || return 1; fi
   desktop_link current "$dest" || return 1
-  echo "Perfil listo en $dest"
+  echo "Profile ready at $dest"
 }
 desktop_restore() { desktop_locked desktop_restore_inner; }
 desktop_restore_inner() {
   local previous current
-  previous=$(desktop_pointer previous) || { echo 'No hay versión anterior válida.' >&2; return 1; }
+  previous=$(desktop_pointer previous) || { echo 'No valid previous version.' >&2; return 1; }
   current=$(desktop_pointer current) || return 1
-  [[ $previous != "$current" ]] || { echo 'La referencia anterior coincide con la actual.' >&2; return 1; }
-  desktop_verify_release "$previous" || { echo 'La versión anterior tiene cambios o daños; no se activará.' >&2; return 1; }
-  # Guarda ambos directorios; el enlace anterior se consume únicamente tras activar.
+  [[ $previous != "$current" ]] || { echo 'The previous pointer matches the current one.' >&2; return 1; }
+  desktop_verify_release "$previous" || { echo 'The previous version has changes or damage; it will not be activated.' >&2; return 1; }
+  # Preserve both directories; remove the previous pointer only after activation.
   desktop_link current "$previous" || return 1
   unlink "$store/previous"
-  echo "Restaurado: $previous; el despliegue sustituido permanece en $current"
+  echo "Restored: $previous; replaced deployment remains at $current"
 }
 desktop_deactivate() { desktop_locked desktop_deactivate_inner; }
 desktop_deactivate_inner() {
   local target
-  [[ ! -e $store/disabled && ! -L $store/disabled ]] || { echo 'Ya hay un perfil desactivado.' >&2; return 1; }
+  [[ ! -e $store/disabled && ! -L $store/disabled ]] || { echo 'A deactivated profile already exists.' >&2; return 1; }
   target=$(desktop_pointer current) || return 1
   # Rename is atomic within the store and retains all user files and packages.
   mv -T "$store/current" "$store/disabled" || return 1
-  echo "NoxArk desactivado: $target. Conservados todos los archivos y paquetes."
+  echo "NoxArk deactivated: $target. All files and packages preserved."
 }
 desktop_reactivate() { desktop_locked desktop_reactivate_inner; }
 desktop_reactivate_inner() {
   local target
-  [[ ! -e $store/current && ! -L $store/current ]] || { echo 'Ya hay un perfil activo.' >&2; return 1; }
+  [[ ! -e $store/current && ! -L $store/current ]] || { echo 'An active profile already exists.' >&2; return 1; }
   target=$(desktop_pointer disabled) || return 1
   desktop_verify_release "$target" || return 1
   mv -T "$store/disabled" "$store/current" || return 1
-  echo "NoxArk reactivado: $target"
+  echo "NoxArk reactivated: $target"
 }
 desktop_packages() {
   local p
@@ -175,7 +182,7 @@ desktop_packages() {
   for p in "${packages[@]}"; do
     if pacman -Si "extra/$p" >/dev/null 2>&1; then targets+=("extra/$p");
     elif pacman -Si "core/$p" >/dev/null 2>&1; then targets+=("core/$p");
-    else echo "Paquete no disponible: $p" >&2; return 1; fi
+    else echo "Package unavailable: $p" >&2; return 1; fi
   done
   # Only a full system upgrade is supported on Arch; never refresh selected packages alone.
   desktop_preflight || return 1
@@ -186,23 +193,23 @@ desktop_packages() {
   mkdir -p "$audit_state" || return 1
   transaction=$(mktemp -d "$audit_state/desktop.XXXXXX") || return 1
   pacman -Q > "$transaction/before" || return 1
-  printf 'Paquetes de escritorio: actualización completa de Arch y confirmación de pacman.\n' >&2
+  printf 'Desktop packages: full Arch upgrade and pacman confirmation.\n' >&2
   sudo pacman -Syu --needed "${targets[@]}" || rc=$?
   pacman -Q > "$transaction/after" || return 1
   LC_ALL=C sort "$transaction/before" > "$transaction/before.sorted"
   LC_ALL=C sort "$transaction/after" > "$transaction/after.sorted"
   LC_ALL=C comm -13 "$transaction/before.sorted" "$transaction/after.sorted" > "$transaction/added-or-updated"
   printf 'pacman_exit=%s\n' "$rc" > "$transaction/status"
-  printf 'Inventario: %s\n' "$transaction" >&2
-  ((rc == 0)) || { echo 'Pacman no finalizó; no se activará el nuevo perfil.' >&2; return "$rc"; }
+  printf 'Inventory: %s\n' "$transaction" >&2
+  ((rc == 0)) || { echo 'Pacman did not finish; the new profile will not be activated.' >&2; return "$rc"; }
   for p in "${packages[@]}"; do
-    pacman -Qq "$p" >/dev/null 2>&1 || { printf 'Falta: %s\n' "$p" >&2; return 1; }
+    pacman -Qq "$p" >/dev/null 2>&1 || { printf 'Missing: %s\n' "$p" >&2; return 1; }
   done
   printf 'verified=1\n' >> "$transaction/status"
 }
 desktop_prepare_session() {
-  NOXARK_HOME=$(desktop_pointer current) || { echo 'Ejecuta desktop-install primero.' >&2; return 1; }
-  desktop_verify_release "$NOXARK_HOME" || { echo 'Archivos gestionados dañados; revisa doctor o rollback.' >&2; return 1; }
+  NOXARK_HOME=$(desktop_pointer current) || { echo 'Run desktop-install first.' >&2; return 1; }
+  desktop_verify_release "$NOXARK_HOME" || { echo 'Damaged managed files; review doctor or rollback.' >&2; return 1; }
   NOXARK_KB=$(cat -- "$NOXARK_HOME/keyboard") || return 1
   [[ $NOXARK_KB =~ ^(latam|es|us|us-intl)$ ]] || return 1
   export NOXARK_HOME NOXARK_KB
@@ -214,14 +221,14 @@ desktop_prepare_session() {
 }
 desktop_verify_config() (
   desktop_prepare_session || exit 1
-  command -v hyprland >/dev/null || { echo 'Falta hyprland.' >&2; exit 1; }
+  command -v hyprland >/dev/null || { echo 'hyprland is missing.' >&2; exit 1; }
   hyprland --config "$NOXARK_HOME/config/hypr/hyprland.lua" --verify-config
 )
 desktop_start() {
-  [[ -z ${WAYLAND_DISPLAY:-} && -z ${DISPLAY:-} && -z ${SSH_CONNECTION:-} ]] || { echo 'Inicia desde una TTY local libre.'; return 1; }
+  [[ -z ${WAYLAND_DISPLAY:-} && -z ${DISPLAY:-} && -z ${SSH_CONNECTION:-} ]] || { echo 'Start from a free local TTY.'; return 1; }
   local cmd
   for cmd in start-hyprland hyprctl kitty waybar swaybg fastfetch zsh python wofi yazi mako nvim firefox hyprlock hypridle code nm-connection-editor; do
-    command -v "$cmd" >/dev/null || { echo "Falta $cmd. Comprueba desktop-deps." >&2; return 1; }
+    command -v "$cmd" >/dev/null || { echo "Missing $cmd. Check desktop-deps." >&2; return 1; }
   done
   desktop_prepare_session || return 1
   exec start-hyprland -- --config "$NOXARK_HOME/config/hypr/hyprland.lua"
@@ -236,7 +243,7 @@ install_yazi_plugins() {
   git -C "$src" fetch --depth 1 https://github.com/yazi-rs/plugins.git "$revision" || return 1
   git -C "$src" checkout --detach "$revision" || return 1
   actual=$(git -C "$src" rev-parse HEAD) || return 1
-  [[ $actual == "$revision" ]] || { echo 'La revisión de plugins no coincide.' >&2; return 1; }
+  [[ $actual == "$revision" ]] || { echo 'The plugin revision does not match.' >&2; return 1; }
   printf '%s\n' "$actual" > "$dest/plugins.rev" || return 1
   mkdir -p "$plugins" || return 1
   for path in "$src"/*.yazi; do
@@ -245,6 +252,6 @@ install_yazi_plugins() {
     ln -s "../../../upstream/$name" "$plugins/$name" || return 1
   done
   for name in compress mount vcs-files smart-filter chmod smart-paste diff; do
-    [[ -f "$plugins/$name.yazi/main.lua" ]] || { echo "Falta $name.yazi" >&2; return 1; }
+    [[ -f "$plugins/$name.yazi/main.lua" ]] || { echo "Missing $name.yazi" >&2; return 1; }
   done
 }

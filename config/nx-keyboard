@@ -52,13 +52,13 @@ class Keyboard(Gtk.Window):
         add(head,Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(str(logo),56,56,True)))
         title = add(head,box(True,2),True)
         add(title,label("NoxArk Keyboard","title"))
-        add(title,label("Distribución del teclado en Hyprland","muted"))
+        add(title,label("Keyboard layout in Hyprland","muted"))
         self.current = add(head,label("","badge"))
         self.current.set_valign(Gtk.Align.CENTER)
         add(page,Gtk.Separator())
         body = add(page,box(False,20))
         left = add(body,box(True,8))
-        add(left,label("DISTRIBUCIÓN","caption"))
+        add(left,label("LAYOUT","caption"))
         self.cards = {}
         for key,(name,desc) in CARDS.items():
             button = style(Gtk.ToggleButton(),"card")
@@ -74,8 +74,8 @@ class Keyboard(Gtk.Window):
             button.connect("clicked",self.select,key)
         right = add(body,box(True,9),True)
         header = add(right,box())
-        self.preview = add(header,label("VISTA PREVIA","caption"),True)
-        self.shift = add(header,style(Gtk.ToggleButton(label="Mayús"),"shift"))
+        self.preview = add(header,label("PREVIEW","caption"),True)
+        self.shift = add(header,style(Gtk.ToggleButton(label="Shift"),"shift"))
         self.shift.connect("toggled",self.render)
         grid = style(Gtk.Grid(column_homogeneous=True,column_spacing=4,row_spacing=5),"board")
         add(right,grid)
@@ -90,28 +90,28 @@ class Keyboard(Gtk.Window):
                 grid.attach(cap,x,y,WIDTH.get(code,1),1)
                 x+=WIDTH.get(code,1)
         self.hint = add(right,label("","hint"))
-        add(right,label("PRUEBA DE ESCRITURA","caption"))
+        add(right,label("TYPING TEST","caption"))
         self.entry = add(right,Gtk.Entry())
-        self.entry.set_placeholder_text("Escribe aquí   ·   á  é  ñ  @  ~  /")
-        self.entry.get_accessible().set_name("Prueba con el teclado activo")
+        self.entry.set_placeholder_text("Type here   ·   á  é  ñ  @  ~  /")
+        self.entry.get_accessible().set_name("Test with the active keyboard")
         self.entry.set_icon_from_icon_name(Gtk.EntryIconPosition.SECONDARY,"edit-clear-symbolic")
         self.entry.connect("icon-release",lambda entry,*_:entry.set_text(""))
         self.entry.connect("key-press-event",self.highlight,True)
         self.entry.connect("key-release-event",self.highlight,False)
         self.entry.connect("focus-out-event",self.clear_keys)
-        add(right,label("Usa el mapa activo. No escribas contraseñas.","muted"))
+        add(right,label("Uses the active layout. Do not type passwords.","muted"))
         add(page,Gtk.Separator())
         foot=add(page,box(False,10))
         self.status=add(foot,label("","muted"),True)
         self.status.set_line_wrap(True)
         self.status.set_max_width_chars(52)
         self.status.get_accessible().set_role(Atk.Role.STATUSBAR)
-        self.retry=add(foot,Gtk.Button(label="Reintentar"))
+        self.retry=add(foot,Gtk.Button(label="Retry"))
         self.retry.set_no_show_all(True)
         self.retry.connect("clicked",lambda *_:self.refresh(keep_choice=True))
-        close=add(foot,Gtk.Button(label="Cerrar"))
+        close=add(foot,Gtk.Button(label="Close"))
         close.connect("clicked",lambda *_:self.destroy())
-        self.apply=add(foot,style(Gtk.Button(label="Aplicar y guardar"),"primary"))
+        self.apply=add(foot,style(Gtk.Button(label="Apply and save"),"primary"))
         self.apply.connect("clicked",self.apply_map)
         self.syncing=False
         self.refresh()
@@ -141,13 +141,13 @@ class Keyboard(Gtk.Window):
             self.saved=self.manager.saved()
             self.active=self.manager.current()
         except (OSError,KeyboardError) as error:
-            self.current.set_text("Solo vista previa")
+            self.current.set_text("Preview only")
             self.retry.show()
             self.select(None,self.choice or self.saved or "us-intl")
             self.message(str(error),True)
             return
         self.retry.hide()
-        self.current.set_text("●  Activo  ·  "+CARDS[self.active][0])
+        self.current.set_text("●  Active  ·  "+CARDS[self.active][0])
         self.select(None,self.choice if keep_choice and self.choice else self.active)
 
     def select(self,_,key):
@@ -164,21 +164,21 @@ class Keyboard(Gtk.Window):
             return
         self.apply.set_sensitive(key!=self.active or key!=self.saved)
         if key!=self.active:
-            self.message("Vista previa. Aplica el cambio para probarlo.")
+            self.message("Preview. Apply the change to test it.")
         elif key!=self.saved:
-            self.message("Guardado en el perfil · "+CARDS[self.saved][0])
+            self.message("Saved in profile · "+CARDS[self.saved][0])
         else:
-            self.message("Guardado en este perfil · SDDM y consola sin cambios")
+            self.message("Saved in this profile · SDDM and console unchanged")
 
     def render(self,*_):
         if not self.choice: return
         labels,dead=keys(self.choice,self.shift.get_active())
-        self.preview.set_text("VISTA PREVIA   /   "+self.choice.upper())
+        self.preview.set_text("PREVIEW   /   "+self.choice.upper())
         for code,cap in self.caps.items():
             cap.set_text(labels[code])
             style(cap,"dead",code in dead)
             style(cap,"accent",labels[code] in ("ñ","Ñ","@"))
-            cap.set_tooltip_text("Tecla muerta · combina con otra tecla" if code in dead else None)
+            cap.set_tooltip_text("Dead key · combine with another key" if code in dead else None)
         self.hint.set_text(HINTS[self.choice])
 
     def apply_map(self,_):
@@ -194,7 +194,7 @@ class Keyboard(Gtk.Window):
         if self.active:
             self.entry.set_text("")
             self.entry.grab_focus()
-            self.message("Cambio guardado. Prueba los símbolos antes de bloquear.")
+            self.message("Change saved. Test the symbols before locking.")
 
 def configure_style():
     css=Gtk.CssProvider()
@@ -203,7 +203,7 @@ def configure_style():
 
 if __name__=="__main__":
     ok,_=Gtk.init_check(None)
-    if not ok: sys.exit("NoxArk Keyboard requiere una sesión gráfica.")
+    if not ok: sys.exit("NoxArk Keyboard requires a graphical session.")
     try: manager=Manager()
     except (OSError,KeyboardError) as error:
         dialog=Gtk.MessageDialog(message_type=Gtk.MessageType.ERROR,buttons=Gtk.ButtonsType.CLOSE,text=str(error))

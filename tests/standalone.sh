@@ -87,7 +87,9 @@ nx-firewall-setup <<< n >/dev/null
 [[ ! -e $HOME/firewall-on ]]
 [[ $(nx-firewall-setup <<< s | tail -n1) == gui && -e $HOME/firewall-on ]]
 [[ $(nx-ui firewall) == gui ]]
-[[ $(nx-ui notes) == *"$HOME/Documents/NoxArk/Notas.md"* && ! -e $HOME/NoxArk ]]
+[[ $(nx-ui notes) == *"$HOME/Documents/NoxArk/Notes.md"* && ! -e $HOME/NoxArk ]]
+mkdir -p "$HOME/Documents/NoxArk"; echo earlier > "$HOME/Documents/NoxArk/Notas.md"
+[[ $(nx-ui notes) == *"$HOME/Documents/NoxArk/Notas.md"* && $(cat "$HOME/Documents/NoxArk/Notas.md") == earlier ]]
 [[ $(cat "$t/original-checkout/Notas.md") == personal ]]
 # Reinstall same controller release from the installed source, not from the old checkout.
 "$ctl" desktop-update --kb latam

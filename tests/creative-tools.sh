@@ -41,7 +41,7 @@ case ${0##*/} in
  swappy)
    [[ $1 == -f && -s $2 && $(stat -c %a "$2") == 600 ]]
    [[ -f $XDG_CONFIG_HOME/swappy/config && -d "$NOXARK_CAPTURE_DIR" ]]
-   [[ $NOXARK_CAPTURE_DIR == "$HOME/Pictures/NoxArk/Capturas" ]]
+   [[ $NOXARK_CAPTURE_DIR == "$HOME/Pictures/NoxArk/${EXPECTED_CAPTURE:-Screenshots}" ]]
    [[ $(stat -c %a "$(dirname "$2")") == 700 ]]
    echo editor >> "$HOME/editor";;
  obsidian|cherrytree|obs|kitty) echo "${0##*/} $*";;
@@ -56,6 +56,9 @@ bash config/nx-capture region
 grep -Fq -- '-g -100,20 500x300' "$HOME/grim"
 bash config/nx-capture full
 [[ $(wc -l < "$HOME/editor") == 2 && -z $(ls -A "$XDG_RUNTIME_DIR") ]]
+mkdir -p "$HOME/Pictures/NoxArk/Capturas"
+EXPECTED_CAPTURE=Capturas bash config/nx-capture full
+[[ $(wc -l < "$HOME/editor") == 3 ]]
 [[ $(bash config/nx-ui obsidian) == obsidian* ]]
 [[ $(bash config/nx-ui cherrytree) == cherrytree* ]]
 [[ $(bash config/nx-ui recording) == obs* ]]

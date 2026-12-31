@@ -82,7 +82,7 @@ def set_privacy(hidden, signal=True):
 def privacy_indicator():
     hidden=privacy_hidden()
     return {"text":"󰈉" if hidden else "󰈈", "class":"hidden" if hidden else "visible",
-            "tooltip":"IP oculta · clic o Super+P para mostrar" if hidden else "IP visible · clic o Super+P para ocultar"}
+            "tooltip":"Hidden IP · click or Super+P to show" if hidden else "Visible IP · click or Super+P to hide"}
 
 def route():
     # Kernel route lookup only. It sends no network packets.
@@ -206,10 +206,10 @@ def result(r,v,cache=None,hidden=False):
     dev,addr=r; daemon,links,nm=v
     if hidden:
         label="MULLVAD ? " if daemon=="connected" else "VPN ? " if links or nm else ""
-        return {"text":label+"IP oculta","tooltip":"Direcciones IP ocultas en Waybar. No se verifica salida pública mientras estén ocultas.","class":"private"}
-    tip=f"Ruta local: {dev or 'sin ruta'} / {addr or '—'}\nMullvad daemon: {daemon}\n"
-    tip+="Túneles locales: "+(", ".join(links) if links else "no detectados")
-    tip+="\nClic: Mullvad. Clic derecho: verificar IP pública a través de Mullvad.\nUna comprobación de salida no demuestra ausencia de fugas DNS/IPv6."
+        return {"text":label+"Hidden IP","tooltip":"IP addresses hidden in Waybar. Public egress is not checked while hidden.","class":"private"}
+    tip=f"Local route: {dev or 'no route'} / {addr or '—'}\nMullvad daemon: {daemon}\n"
+    tip+="Local tunnels: "+(", ".join(links) if links else "not detected")
+    tip+="\nClick: Mullvad. Right-click: verify public IP through Mullvad.\nAn egress check does not prove the absence of DNS/IPv6 leaks."
     if cache:
         public,verified,age=cache
         if verified:
@@ -218,7 +218,7 @@ def result(r,v,cache=None,hidden=False):
         else:
             text=f"IP {public} · NO MULLVAD"
             cls="not-mullvad"
-        tip+=f"\nSalida comprobada hace {age} s: {public}"
+        tip+=f"\nEgress checked {age} s ago: {public}"
     elif daemon=="connected":
         text=f"MULLVAD ? {addr or '—'}";cls="unverified"
     elif links or nm:
@@ -226,17 +226,17 @@ def result(r,v,cache=None,hidden=False):
     elif addr:
         text=f"LAN {addr}";cls="local"
     else:
-        text="SIN RED";cls="offline"
+        text="OFFLINE";cls="offline"
     return {"text":text,"tooltip":tip,"class":cls}
 
 def bt():
     raw=run(["bluetoothctl","show"])
     if not raw or not re.search(r"(?m)^\s*Powered:\s*(yes|no)\s*$",raw):
-        return {"text":"BT —","tooltip":"Sin adaptador disponible o servicio Bluetooth inactivo","class":"offline"}
+        return {"text":"BT —","tooltip":"No available adapter or inactive Bluetooth service","class":"offline"}
     powered=bool(re.search(r"(?m)^\s*Powered:\s*yes\s*$",raw))
-    if not powered:return {"text":"BT OFF","tooltip":"Bluetooth apagado · clic para abrir Blueman","class":"offline"}
+    if not powered:return {"text":"BT OFF","tooltip":"Bluetooth off · click to open Blueman","class":"offline"}
     count=sum(1 for line in run(["bluetoothctl","devices","Connected"]).splitlines() if line.startswith("Device "))
-    return {"text":f"BT {count}" if count else "BT ON","tooltip":f"Bluetooth activo · {count} dispositivos conectados · clic para administrar","class":"connected" if count else "local"}
+    return {"text":f"BT {count}" if count else "BT ON","tooltip":f"Bluetooth on · {count} connected devices · click to manage","class":"connected" if count else "local"}
 
 def main():
     cmd=sys.argv[1] if len(sys.argv)>1 else "status"

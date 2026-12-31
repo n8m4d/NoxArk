@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=NoxArk Toolkits
-Comment=Inventario e instalación de módulos DarkArc
+Comment=DarkArc module inventory and installation
 Exec=nx-ui toolkit
 Icon=applications-system
 Terminal=false

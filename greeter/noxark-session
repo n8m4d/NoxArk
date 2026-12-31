@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # Invoked by SDDM only after PAM authentication, as the logged-in user.
-(( EUID != 0 )) || { echo 'No iniciar NoxArk como root.' >&2; exit 1; }
+(( EUID != 0 )) || { echo 'Do not start NoxArk as root.' >&2; exit 1; }
 store=${XDG_DATA_HOME:-$HOME/.local/share}/noxark
-[[ ! -L $store && -L $store/current ]] || { echo 'Instala el perfil NoxArk para este usuario.' >&2; exit 1; }
+[[ ! -L $store && -L $store/current ]] || { echo 'Install the NoxArk profile for this user.' >&2; exit 1; }
 base=$(realpath -e -- "$store")
 NOXARK_HOME=$(realpath -e -- "$store/current")
 [[ $(dirname -- "$NOXARK_HOME") == "$base" && -f $NOXARK_HOME/VERSION && -f $NOXARK_HOME/managed.sha256 && -f $NOXARK_HOME/config/hypr/hyprland.lua ]] || exit 1

@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=NoxArk Network
-Comment=Administrar conexiones de NetworkManager
+Comment=Manage NetworkManager connections
 Exec=nx-ui network
 Icon=network-wireless
 Terminal=false

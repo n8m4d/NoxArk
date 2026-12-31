@@ -1,10 +1,10 @@
 [mgr]
 prepend_keymap = [
-  { on = [",","c"], run = "plugin compress", desc = "Comprimir" },
-  { on = [",","m"], run = "plugin mount", desc = "Administrar unidades" },
-  { on = [",","g"], run = "plugin vcs-files", desc = "Cambios de Git" },
-  { on = [",","f"], run = "plugin smart-filter", desc = "Filtrar" },
-  { on = [",","x"], run = "plugin chmod", desc = "Permisos" },
-  { on = [",","p"], run = "plugin smart-paste", desc = "Pegado inteligente" },
-  { on = [",","d"], run = "plugin diff", desc = "Comparar" }
+  { on = [",","c"], run = "plugin compress", desc = "Compress" },
+  { on = [",","m"], run = "plugin mount", desc = "Manage drives" },
+  { on = [",","g"], run = "plugin vcs-files", desc = "Git changes" },
+  { on = [",","f"], run = "plugin smart-filter", desc = "Filter" },
+  { on = [",","x"], run = "plugin chmod", desc = "Permissions" },
+  { on = [",","p"], run = "plugin smart-paste", desc = "Smart paste" },
+  { on = [",","d"], run = "plugin diff", desc = "Compare" }
 ]

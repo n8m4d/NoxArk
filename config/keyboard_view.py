@@ -1,9 +1,9 @@
 """Compact XKB reference. Base and Shift levels for the four shipped layouts."""
 CARDS = {
     "us-intl": ("US International", "Acentos combinables"),
-    "us": ("US estándar", "Símbolos directos"),
-    "latam": ("Latinoamérica", "Español latinoamericano"),
-    "es": ("España", "Español de España"),
+    "us": ("US standard", "Direct symbols"),
+    "latam": ("Latin America", "Latin American Spanish"),
+    "es": ("Spain", "Spanish (Spain)"),
 }
 # Reference rows use XKB positions, independent of physical ANSI/ISO key shapes.
 US = ("`1234567890-=[];'\\,./", '~!@#$%^&*()_+{}:"|<>?')
@@ -17,10 +17,10 @@ DEAD = {
     "latam": ({34},{34}), "es": ({34,48},{34,48}),
 }
 HINTS = {
-    "us-intl": "Combina ' + e → é    ·    ~ + n → ñ    ·    ' + espacio → '",
-    "us": "Las comillas y la tilde se escriben directamente.",
-    "latam": "Combina ´ + e → é    ·    Mayús + 2 → \"    ·    AltGr + Q → @",
-    "es": "Combina ´ + e → é    ·    Mayús + 3 → ·    ·    AltGr + 2 → @",
+    "us-intl": "Combine ' + e → é    ·    ~ + n → ñ    ·    ' + space → '",
+    "us": "Quotes and tilde are typed directly.",
+    "latam": "Combine ´ + e → é    ·    Shift + 2 → \"    ·    AltGr + Q → @",
+    "es": "Combine ´ + e → é    ·    Shift + 3 → ·    ·    AltGr + 2 → @",
 }
 ROWS = [
     [49,*range(10,22),22], [23,*range(24,36),51],

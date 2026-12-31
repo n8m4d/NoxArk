@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=NoxArk Maintenance
-Comment=Centro de actualización, recuperación y seguridad
-Keywords=Updates;Maintenance;Actualizaciones;Mantenimiento;Seguridad;Snapshots;
+Comment=Update, recovery and security center
+Keywords=Updates;Maintenance;Security;Snapshots;
 Exec=nx-ui maintenance
 Icon=system-software-update
 Terminal=false

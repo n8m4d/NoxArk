@@ -2,13 +2,14 @@
 # User-initiated screenshot only. No clipboard/upload/recording implicitly.
 set -euo pipefail
 umask 077
-[[ -n ${WAYLAND_DISPLAY:-} && -z ${SSH_CONNECTION:-} ]] || { echo 'Se requiere Wayland local.' >&2; exit 1; }
+[[ -n ${WAYLAND_DISPLAY:-} && -z ${SSH_CONNECTION:-} ]] || { echo 'Local Wayland session required.' >&2; exit 1; }
 mode=${1:-region}
 [[ $# -le 1 && $mode =~ ^(region|full)$ ]] || exit 2
 pictures=$(xdg-user-dir PICTURES 2>/dev/null || :)
 if [[ $pictures != /* || $pictures == "$HOME" || $pictures == "$HOME/" ]]; then pictures="$HOME/Pictures"; fi
-dest="$pictures/NoxArk/Capturas"
-[[ ! -L $dest ]] || { echo 'Destino de capturas no válido.' >&2; exit 1; }
+dest="$pictures/NoxArk/Screenshots"
+[[ ! -d "$pictures/NoxArk/Capturas" ]] || dest="$pictures/NoxArk/Capturas"
+[[ ! -L $dest ]] || { echo 'Invalid screenshot destination.' >&2; exit 1; }
 mkdir -p "$dest"
 export NOXARK_CAPTURE_DIR="$dest"
 tmp=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/noxark-capture.XXXXXX")

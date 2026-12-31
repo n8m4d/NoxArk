@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=NoxArk Screenshot Full
-Comment=Captura completa y editor de anotaciones
+Comment=Full screenshot and annotation editor
 Exec=nx-ui screenshot-full
 Icon=camera-photo
 Terminal=false
