@@ -70,7 +70,7 @@ assert list(choices.values())==["AA:BB:CC:DD:EE:FF"]
 assert wifi.connect_command(list(choices.values())[0])[-3:]==["AA:BB:CC:DD:EE:FF","private","yes"]
 assert not wifi.candidates("Fake:bad:100:WPA2")
 plan=json.loads(run("plan").stdout)
-assert plan["desktop"]=="0.9.9-preview.13" and plan["iso"]=="1.0.0-alpha.3"
+assert plan["desktop"]=="0.9.9-preview.13" and plan["iso"]=="1.0.0-alpha.4"
 assert plan["repo"].endswith("/2026/12/29") and "disabled" in plan["installer"]
 packages=set(plan["packages"])
 assert {"base","linux","mkinitcpio-archiso","hyprland","kitty","networkmanager"}<=packages
@@ -93,7 +93,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert result.returncode==0
     prefix=out/"airootfs";sysd=prefix/"etc/systemd/system"
     assert "uefi.systemd-boot" in (out/"profiledef.sh").read_text() and "bios.syslinux" not in (out/"profiledef.sh").read_text()
-    assert "NoxArk Alpha.3 Live" in (out/"efiboot/loader/entries/01-archiso-linux.conf").read_text()
+    assert "NoxArk Alpha.4 Live" in (out/"efiboot/loader/entries/01-archiso-linux.conf").read_text()
     assert "SigLevel = Required DatabaseOptional" in (out/"pacman.conf").read_text()
     assert "TrustAll" not in (out/"pacman.conf").read_text()
     assert "ParallelDownloads = 2" in (out/"pacman.conf").read_text() and "DisableDownloadTimeout" in (out/"pacman.conf").read_text()
@@ -123,7 +123,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert len(list((profile/"assets").glob("wallpaper*.png")))==12
     welcome=(profile/"config/welcome.py").read_text()
     compile(welcome,"welcome.py","exec")
-    assert '1.0.0-alpha.3 LIVE' in welcome and 'Calamares is not enabled' in welcome
+    assert '1.0.0-alpha.4 LIVE' in welcome and 'Calamares is not enabled' in welcome
     assert 'sudo pacman' not in welcome and "Super+M opens" not in welcome
     assert "Temporary Live preview" in welcome
     assert (profile/"config/live-wifi.py").is_file()
@@ -178,6 +178,45 @@ def rejected(fn):
     try:fn()
     except (ValueError,OSError):return
     raise AssertionError("Expected refusal")
+# Simulate the exact archive probe: DNS failure followed by recovery; persistent
+# DNS, transient HTTP/timeout, permanent HTTP/TLS, and non-2xx success refusals.
+from contextlib import redirect_stdout,redirect_stderr
+from io import StringIO
+repo=alpha.snapshot_info(alpha.SNAPSHOT)[0]
+def archive_fixture(responses,expected_calls,expected_delays,expected_error=None):
+    seen=[];delays=[];responses=iter(responses);out=StringIO();err=StringIO()
+    real_command,real_sleep=alpha.command,alpha.time.sleep
+    def fake_command(argv,check=True):
+        seen.append(argv[-1])
+        assert not check and argv[:2]==["curl","--disable"]
+        assert "--insecure" not in argv and "-k" not in argv
+        assert argv[argv.index("--proto")+1]=="=https" and argv[argv.index("--proto-redir")+1]=="=https"
+        assert argv[argv.index("--write-out")+1]=="%{http_code}"
+        rc,http,stderr=next(responses)
+        return SimpleNamespace(returncode=rc,stdout=http,stderr=stderr)
+    try:
+        alpha.command=fake_command;alpha.time.sleep=delays.append
+        with redirect_stdout(out),redirect_stderr(err):
+            try:alpha.archive_preflight(repo)
+            except ValueError as exc:
+                assert expected_error and expected_error in str(exc),str(exc)
+                assert "existing cache and host network settings unchanged" in str(exc)
+            else:assert expected_error is None
+        assert len(seen)==expected_calls and delays==expected_delays
+        assert all(v.startswith(repo+"/") for v in seen)
+        assert "attempt 1/3" in out.getvalue()
+        assert all(not v.endswith("extra.db") for v in seen[:-1]) if expected_error is None else True
+        if delays:assert "retrying" in err.getvalue()
+    finally:alpha.command=real_command;alpha.time.sleep=real_sleep
+ok=(0,"200","")
+dns=(6,"000","curl: (6) Could not resolve host: archive.archlinux.org")
+archive_fixture([dns,ok,ok],3,[2])
+archive_fixture([dns,dns,dns],3,[2,5],"DNS could not resolve")
+archive_fixture([(22,"503","unavailable"),(28,"000","timeout"),ok,ok],4,[2,5])
+archive_fixture([(22,"404","not found")],1,[],"HTTP 404")
+archive_fixture([(60,"000","certificate failed")],1,[],"TLS/certificate")
+archive_fixture([(0,"302","")],1,[],"HTTP 302")
+
 with tempfile.TemporaryDirectory() as tmp:
     d=Path(tmp);user=SimpleNamespace(pw_dir=str(d),pw_uid=os.getuid(),pw_gid=os.getgid())
     w=d/"fresh"
@@ -237,6 +276,8 @@ with tempfile.TemporaryDirectory() as tmp:
         (previous/"profile/SOURCE.json").write_text(json.dumps({"snapshot":alpha.SNAPSHOT,"archiso":alpha.ARCHISO_VERSION,"iso":"1.0.0-alpha.1"}))
         assert alpha.reuse_cache(previous,retry,"native",user,alpha.SNAPSHOT)==2
         (previous/"profile/SOURCE.json").write_text(json.dumps({"snapshot":alpha.SNAPSHOT,"archiso":alpha.ARCHISO_VERSION,"iso":"1.0.0-alpha.2"}))
+        assert alpha.reuse_cache(previous,retry,"native",user,alpha.SNAPSHOT)==2
+        (previous/"profile/SOURCE.json").write_text(json.dumps({"snapshot":alpha.SNAPSHOT,"archiso":alpha.ARCHISO_VERSION,"iso":"1.0.0-alpha.3"}))
         assert alpha.reuse_cache(previous,retry,"native",user,alpha.SNAPSHOT)==2
         (previous/"build-result.json").write_text(json.dumps({"returncode":0,"iso_built":False}))
         rejected(lambda:alpha.reuse_cache(previous,retry,"native",user,alpha.SNAPSHOT))
@@ -302,4 +343,4 @@ with tempfile.TemporaryDirectory() as tmp:
         alpha.subprocess.run=real_run
 q=json.loads((R/"iso/calamares/qualification.json").read_text())
 assert not any(q.values())
-print("OK · ISO plan, releng profile, UEFI-only branding, live least privilege and service masks, package policy, payload integrity, disabled installer, symlink/overwrite refusal, native UID/GID mapping, stale-mount checks, isolated package cache/keyring and logging, build preflight; optional archive and Calamares schema checks passed when supplied")
+print("OK · ISO plan, releng profile, UEFI-only branding, live least privilege and service masks, package policy, payload integrity, disabled installer, symlink/overwrite refusal, native UID/GID mapping, stale-mount checks, isolated package cache/keyring and logging, bounded archive DNS/HTTP/TLS retries and build preflight; optional archive and Calamares schema checks passed when supplied")

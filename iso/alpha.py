@@ -12,6 +12,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import time
 
 RELEASE=Path(__file__).resolve().parents[1]
 ISO=RELEASE/"iso"
@@ -19,7 +20,7 @@ RELENG=Path("/usr/share/archiso/configs/releng")
 ARCHISO_VERSION="92-1"
 MIN_FREE=40*1024**3
 BASE_VERSION="0.9.9-preview.13"
-ALPHA="1.0.0-alpha.3"
+ALPHA="1.0.0-alpha.4"
 SNAPSHOT="2026-12-29"
 PATH="/usr/sbin:/usr/bin:/sbin:/bin"
 _TERM=os.environ.get("TERM","dumb")
@@ -123,9 +124,9 @@ def prepare(releng,out,snapshot,mapping=None):
     # Rebuild explicit profile rather than retain shell from source.
     put(out/"profiledef.sh",f'''#!/usr/bin/env bash
 iso_name="noxark-alpha"
-iso_label="NOXARK_A3"
+iso_label="NOXARK_A4"
 iso_publisher="NoxArk project"
-iso_application="NoxArk 1.0 Alpha.3 Live Preview"
+iso_application="NoxArk 1.0 Alpha.4 Live Preview"
 iso_version="{ALPHA}"
 install_dir="noxark"
 bootmodes=('uefi.systemd-boot')
@@ -185,19 +186,19 @@ Server = {repo}/$repo/os/$arch
     put(a/"etc/hostname","noxark-live\n")
     put(a/"etc/vconsole.conf","KEYMAP=us\n")
     put(a/"etc/locale.conf","LANG=en_US.UTF-8\n")
-    put(a/"etc/motd","NoxArk Alpha.3 live preview. No installation or disk changes. No root login. Changes are ephemeral.\n")
+    put(a/"etc/motd","NoxArk Alpha.4 live preview. No installation or disk changes. No root login. Changes are ephemeral.\n")
     put(a/"etc/NetworkManager/conf.d/10-noxark-live.conf","[main]\ndns=systemd-resolved\n")
     put(a/"etc/profile.d/noxark-live.sh",(ISO/"live/profile-login.sh").read_text())
     put(a/"usr/local/bin/noxark-live",(ISO/"live/live-start.sh").read_text(),0o755)
     put(a/"usr/local/bin/noxark-install-alpha-status",(ISO/"live/installer-status.sh").read_text(),0o755)
     # Branded display name in menu/session without altering Arch package identity.
-    put(a/"etc/os-release",'NAME="NoxArk"\nPRETTY_NAME="NoxArk 1.0 Alpha.3 (Live)"\nID=arch\nVARIANT="NoxArk Live Alpha"\nVARIANT_ID=noxark-live\n')
+    put(a/"etc/os-release",'NAME="NoxArk"\nPRETTY_NAME="NoxArk 1.0 Alpha.4 (Live)"\nID=arch\nVARIANT="NoxArk Live Alpha"\nVARIANT_ID=noxark-live\n')
     entries=out/"efiboot/loader/entries"
     for entry in entries.iterdir():
         if entry.name!="01-archiso-linux.conf":delete(entry)
     line=(entries/"01-archiso-linux.conf").read_text()
     if not re.search(r"(?m)^title\s+Arch Linux",line):fail("Unexpected releng boot entry.")
-    put(entries/"01-archiso-linux.conf",re.sub(r"(?m)^title\s+[^\n]+","title    NoxArk Alpha.3 Live (UEFI)",line))
+    put(entries/"01-archiso-linux.conf",re.sub(r"(?m)^title\s+[^\n]+","title    NoxArk Alpha.4 Live (UEFI)",line))
     put(out/"efiboot/loader/loader.conf","timeout 10\ndefault 01-archiso-linux.conf\neditor no\n")
     # The live profile is a verified subset of the desktop; no network Git plugins,
     # checkout references, privileged controller, private records or credentials.
@@ -351,8 +352,42 @@ def namespace_probe(mode,user):
         fail("Private mount namespace unavailable; refusing ISO build.")
 
 def archive_preflight(repo):
+    # A transient DNS or transport failure must not silently abort the build.
+    # Retry only transient conditions against the SAME pinned HTTPS archive.
+    # Disable curlrc so local options cannot weaken TLS or change the request.
+    transient={6,7,28,52,55,56}
+    transient_http={408,429,500,502,503,504}
     for name in ("core","extra"):
-        command(["curl","--fail","--location","--silent","--show-error","--head","--max-time","60",f"{repo}/{name}/os/x86_64/{name}.db"])
+        url=f"{repo}/{name}/os/x86_64/{name}.db"
+        for attempt in range(1,4):
+            print(f"Archive preflight: {name} (attempt {attempt}/3)",flush=True)
+            result=command(["curl","--disable","--fail","--location","--proto","=https","--proto-redir","=https",
+                "--silent","--show-error","--head","--connect-timeout","15","--max-time","60",
+                "--output","/dev/null","--write-out","%{http_code}",url],False)
+            raw=result.stdout.strip()
+            code=int(raw) if re.fullmatch(r"[0-9]{3}",raw) else 0
+            if result.returncode==0 and 200<=code<300:
+                print(f"Archive preflight: {name} reachable (HTTP {code}).",flush=True)
+                break
+            rc=result.returncode
+            detail=" ".join("".join(c if c.isprintable() else " " for c in result.stderr).split())[:500]
+            message=f"{url}: curl {rc}, HTTP {code:03d}"
+            if detail:message+=f" ({detail})"
+            retryable=rc in transient or (rc==22 and code in transient_http)
+            if retryable and attempt<3:
+                delay=(2,5)[attempt-1]
+                print(f"{message}; retrying in {delay}s.",file=sys.stderr,flush=True)
+                time.sleep(delay)
+                continue
+            if rc==6:
+                guidance="DNS could not resolve the archive host. Check your connection: getent ahosts archive.archlinux.org; resolvectl status. Reconnect if necessary, then repeat preflight."
+            elif rc in (35,51,58,60,77,82,83,90,91):
+                guidance="TLS/certificate check failed. Check system time and trusted CA configuration; do not disable TLS verification."
+            elif retryable:
+                guidance="Archive connection temporarily unavailable. Check your connection and retry later."
+            else:
+                guidance="The pinned archive did not return a successful HTTPS response. Check the reported status before retrying."
+            fail(f"{message}. {guidance} No workspace created; existing cache and host network settings unchanged.")
 
 def package_integrity(name):
     result=command(["pacman","-Qkk",name],False)
@@ -389,7 +424,7 @@ def cache_source(previous,workspace,mode,user,snapshot):
     rc=result.get("returncode")
     valid_result=type(rc) is int and ((rc!=0 and result.get("iso_built") is False) or (rc==0 and result.get("iso_built") is True))
     if (cmd.get("build_mode")!=mode or cmd.get("cache_dir")!=str(previous/"cache") or cmd.get("SOURCE_DATE_EPOCH")!=epoch or
-        source.get("snapshot")!=snapshot or source.get("archiso")!=ARCHISO_VERSION or source.get("iso") not in {"1.0.0-alpha.1","1.0.0-alpha.2",ALPHA} or not valid_result):
+        source.get("snapshot")!=snapshot or source.get("archiso")!=ARCHISO_VERSION or source.get("iso") not in {"1.0.0-alpha.1","1.0.0-alpha.2","1.0.0-alpha.3",ALPHA} or not valid_result):
         fail("Previous workspace must record a completed or failed native build of a supported Alpha revision, same pinned snapshot and Archiso version.")
     return previous/"cache"
 
