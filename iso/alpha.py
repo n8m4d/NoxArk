@@ -146,7 +146,8 @@ Architecture = x86_64
 SigLevel = Required DatabaseOptional
 LocalFileSigLevel = Required
 RemoteFileSigLevel = Required
-ParallelDownloads = 5
+ParallelDownloads = 2
+DisableDownloadTimeout
 [core]
 Server = {repo}/$repo/os/$arch
 [extra]
@@ -340,7 +341,70 @@ def package_integrity(name):
     if result.returncode or not re.search(rf"(?m){re.escape(name)}: \d+ total files, 0 altered files\s*$",result.stdout):
         fail(f"Installed official {name} file integrity check failed.")
 
-def preflight(workspace,mode="vm",snapshot=SNAPSHOT):
+# Only ordinary-user cache reuse is supported; never ingest user files as a root builder.
+PACKAGE_CACHE_NAME=re.compile(r"[A-Za-z0-9@._+:-]+-(?:any|x86_64)\.pkg\.tar\.(?:zst|xz|gz|bz2|lrz|lzo|Z)(?:\.sig)?")
+def cache_source(previous,workspace,mode,user,snapshot):
+    if mode!="native":fail("Cache reuse is limited to ordinary-user native builds; never mix privilege modes.")
+    if (not previous.is_absolute() or previous.resolve(strict=True)!=previous or
+        not SAFE_WORKSPACE.fullmatch(str(previous)) or not path_under(previous,Path(user.pw_dir)) or
+        previous==Path(user.pw_dir) or path_under(previous,RELEASE) or path_under(RELEASE,previous) or
+        path_under(workspace,previous) or path_under(previous,workspace)):
+        fail("Select the previous native build directory under your home, separate from source and new workspace.")
+    if workspace_mounts(previous,Path("/proc/self/mountinfo").read_text()):fail("Previous workspace has visible mounts; no automatic cleanup or unmount.")
+    for path in (previous,previous/"profile",previous/"cache"):
+        st=path.lstat()
+        if not stat.S_ISDIR(st.st_mode) or st.st_uid!=user.pw_uid or st.st_mode&0o022:
+            fail("Previous build/cache must be real caller-owned directories, not writable by others.")
+    records={}
+    for name in ("build-command.json","build-result.json","profile/SOURCE.json"):
+        path=previous/name
+        fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+        with os.fdopen(fd,"rb") as f:
+            st=os.fstat(f.fileno())
+            if not stat.S_ISREG(st.st_mode) or st.st_uid!=user.pw_uid or st.st_nlink!=1 or st.st_size>1024*1024 or st.st_mode&0o022:
+                fail("Unexpected previous build record.")
+            records[name]=json.load(f)
+    cmd,result,source=(records[n] for n in ("build-command.json","build-result.json","profile/SOURCE.json"))
+    epoch=snapshot_info(snapshot)[1]
+    if (cmd.get("build_mode")!=mode or cmd.get("cache_dir")!=str(previous/"cache") or cmd.get("SOURCE_DATE_EPOCH")!=epoch or
+        source.get("snapshot")!=snapshot or source.get("archiso")!=ARCHISO_VERSION or source.get("iso")!=ALPHA or
+        result.get("iso_built") is not False or type(result.get("returncode")) is not int or result["returncode"]==0):
+        fail("Previous workspace must record a failed build of the same pinned snapshot, Archiso version and build mode.")
+    return previous/"cache"
+
+def reuse_cache(previous,workspace,mode,user,snapshot,copy=False):
+    cache=cache_source(previous,workspace,mode,user,snapshot)
+    selected=[]
+    # Never use links, partial downloads, special files, DBs, keyrings or previous root.
+    # Read via an open directory descriptor and no-follow file descriptors.
+    fd=os.open(cache,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+    try:
+        for name in sorted(os.listdir(fd)):
+            if not PACKAGE_CACHE_NAME.fullmatch(name):continue
+            st=os.stat(name,dir_fd=fd,follow_symlinks=False)
+            if (not stat.S_ISREG(st.st_mode) or st.st_nlink!=1 or st.st_uid!=user.pw_uid or st.st_mode&0o022 or st.st_size==0):continue
+            selected.append((name,st))
+        # Keep space for the complete new build plus copied cache; prior workspace remains untouched.
+        if shutil.disk_usage(workspace.parent).free<MIN_FREE+sum(st.st_size for _,st in selected):
+            fail("Insufficient space for a new build and copied package cache (40 GiB plus selected cache bytes).")
+        if copy:
+            for name,original in selected:
+                src=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=fd)
+                with os.fdopen(src,"rb") as inp:
+                    st=os.fstat(inp.fileno())
+                    if (st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns)!=(original.st_dev,original.st_ino,original.st_size,original.st_mtime_ns,original.st_ctime_ns):
+                        fail("Previous cache changed during copy. Retain both workspaces; do not run concurrent builds.")
+                    with (workspace/"cache"/name).open("xb") as out:
+                        os.fchmod(out.fileno(),0o600)
+                        shutil.copyfileobj(inp,out,1024*1024)
+                    after=os.fstat(inp.fileno())
+                    if (after.st_size,after.st_mtime_ns,after.st_ctime_ns)!=(st.st_size,st.st_mtime_ns,st.st_ctime_ns):
+                        fail("Previous cached package changed during copy.")
+    finally:os.close(fd)
+    print(f"Cache {'copied' if copy else 'eligible'}: {len(selected)} files, {sum(st.st_size for _,st in selected)} bytes. Pacman will verify packages against the pinned repositories.")
+    return len(selected)
+
+def preflight(workspace,mode="vm",snapshot=SNAPSHOT,previous=None):
     if mode not in MODES:fail("Unknown build mode.")
     user=invoking_user(mode)
     osinfo=Path("/etc/os-release").read_text()
@@ -372,6 +436,7 @@ def preflight(workspace,mode="vm",snapshot=SNAPSHOT):
     package_integrity("archiso")
     package_integrity("archlinux-keyring")
     namespace_probe(mode,user)
+    if previous is not None:reuse_cache(previous,workspace,mode,user,snapshot)
     mapping=verify_source()
     repo,epoch=snapshot_info(snapshot);archive_preflight(repo)
     print(f"Preflight OK ({mode}): verified source, Archiso, keyring, private namespace, internal workspace and archive date.")
@@ -407,14 +472,22 @@ def run_logged(args,env,cwd,log):
         os.fsync(handle.fileno())
     return status
 
-def build(workspace,snapshot,mode,confirmed):
+def reported_package_failure(log):
+    # Archiso 92 may continue after a failed pacstrap; don't accept a misleading
+    # success line or an image after a fatal package installation message.
+    fatal=re.compile(rb"failed to install packages to new root|failed to commit transaction|failed to synchronize all databases",re.I)
+    with log.open("rb") as stream:
+        return any(fatal.search(line) for line in stream)
+
+def build(workspace,snapshot,mode,confirmed,previous=None):
     if not confirmed:fail("Explicit build-mode confirmation is required.")
-    mapping,repo,epoch,user=preflight(workspace,mode,snapshot)
+    mapping,repo,epoch,user=preflight(workspace,mode,snapshot,previous)
     workspace_check(workspace,mode,user)
     newdir(workspace)
     profile=workspace/"profile";prepare(RELENG,profile,snapshot,mapping)
     out=workspace/"out";out.mkdir(mode=0o700)
     keyring=isolate_settings(profile,workspace)
+    copied=reuse_cache(previous,workspace,mode,user,snapshot,copy=True) if previous is not None else 0
     isolated_home=workspace/"builder-home";isolated_home.mkdir(mode=0o700)
     temp=workspace/"tmp";temp.mkdir(mode=0o700)
     env={**ENV,"HOME":str(isolated_home),"XDG_CACHE_HOME":str(isolated_home/".cache"),"XDG_CONFIG_HOME":str(isolated_home/".config"),"TMPDIR":str(temp),"SOURCE_DATE_EPOCH":str(epoch)}
@@ -428,9 +501,12 @@ def build(workspace,snapshot,mode,confirmed):
     # Native rootless: official mkarchiso itself invokes mapped namespaces and
     # pacstrap -N. Root modes: wrap all build mounts in a private namespace.
     actual=args if mode=="native" else ROOT_NAMESPACE+args
-    put(workspace/"build-command.json",json.dumps({"argv":actual,"SOURCE_DATE_EPOCH":epoch,"build_mode":mode,"cache_dir":str(workspace/"cache"),"gpg_dir":str(keyring)},indent=2)+"\n")
+    put(workspace/"build-command.json",json.dumps({"argv":actual,"SOURCE_DATE_EPOCH":epoch,"build_mode":mode,"cache_dir":str(workspace/"cache"),"gpg_dir":str(keyring),"reused_cache_files":copied},indent=2)+"\n")
     status=run_logged(actual,env,workspace,workspace/"mkarchiso.log")
-    put(workspace/"build-result.json",json.dumps({"returncode":status,"iso_built":False},indent=2)+"\n")
+    fatal=reported_package_failure(workspace/"mkarchiso.log")
+    effective=status or int(fatal)
+    put(workspace/"build-result.json",json.dumps({"returncode":effective,"mkarchiso_returncode":status,"package_failure_reported":fatal,"iso_built":False},indent=2)+"\n")
+    if fatal:fail("Fatal package acquisition/install error in mkarchiso log; no image accepted. Keep this failed workspace for cache reuse.")
     if status!=0:raise subprocess.CalledProcessError(status,actual)
     stale=workspace_mounts(workspace,Path("/proc/self/mountinfo").read_text())
     if stale:fail("Build left mounts visible outside its namespace; no automatic unmount or cleanup. Review the workspace manually.")
@@ -466,10 +542,10 @@ def main(argv=None):
     sub=p.add_subparsers(dest="action",required=True)
     pl=sub.add_parser("plan");pl.add_argument("--snapshot",default=SNAPSHOT)
     pr=sub.add_parser("prepare");pr.add_argument("--releng",type=Path,default=RELENG);pr.add_argument("--output",type=Path,required=True);pr.add_argument("--snapshot",default=SNAPSHOT)
-    pf=sub.add_parser("preflight");pf.add_argument("--workspace",type=Path,required=True);pf.add_argument("--snapshot",default=SNAPSHOT)
+    pf=sub.add_parser("preflight");pf.add_argument("--workspace",type=Path,required=True);pf.add_argument("--snapshot",default=SNAPSHOT);pf.add_argument("--reuse-cache",type=Path)
     pfm=pf.add_mutually_exclusive_group(required=True)
     pfm.add_argument("--native",dest="mode",action="store_const",const="native");pfm.add_argument("--native-root",dest="mode",action="store_const",const="native-root");pfm.add_argument("--vm",dest="mode",action="store_const",const="vm")
-    bu=sub.add_parser("build");bu.add_argument("--workspace",type=Path,required=True);bu.add_argument("--snapshot",default=SNAPSHOT)
+    bu=sub.add_parser("build");bu.add_argument("--workspace",type=Path,required=True);bu.add_argument("--snapshot",default=SNAPSHOT);bu.add_argument("--reuse-cache",type=Path)
     bm=bu.add_mutually_exclusive_group(required=True)
     bm.add_argument("--confirm-disposable-arch-vm",dest="mode",action="store_const",const="vm")
     bm.add_argument("--confirm-native-arch",dest="mode",action="store_const",const="native")
@@ -479,8 +555,8 @@ def main(argv=None):
         verify_source();repo,epoch=snapshot_info(a.snapshot)
         print(json.dumps({"desktop":BASE_VERSION,"iso":ALPHA,"archiso":ARCHISO_VERSION,"repo":repo,"source_date_epoch":epoch,"packages":packages(),"installer":"disabled pending verified Calamares and VM qualification"},indent=2));return
     if a.action=="prepare":prepare(a.releng.absolute(),a.output.absolute(),a.snapshot);return
-    if a.action=="preflight":preflight(a.workspace.absolute(),a.mode,a.snapshot);return
-    build(a.workspace.absolute(),a.snapshot,a.mode,True)
+    if a.action=="preflight":preflight(a.workspace.absolute(),a.mode,a.snapshot,a.reuse_cache.absolute() if a.reuse_cache else None);return
+    build(a.workspace.absolute(),a.snapshot,a.mode,True,a.reuse_cache.absolute() if a.reuse_cache else None)
 
 if __name__=="__main__":
     try:main()

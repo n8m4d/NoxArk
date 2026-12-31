@@ -56,6 +56,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "NoxArk Alpha.1 Live" in (out/"efiboot/loader/entries/01-archiso-linux.conf").read_text()
     assert "SigLevel = Required DatabaseOptional" in (out/"pacman.conf").read_text()
     assert "TrustAll" not in (out/"pacman.conf").read_text()
+    assert "ParallelDownloads = 2" in (out/"pacman.conf").read_text() and "DisableDownloadTimeout" in (out/"pacman.conf").read_text()
     for name in ("root","noxark-live"):
         assert f"{name}:!:" in (prefix/"etc/shadow").read_text()
     assert "noxark-live:x:1000:1000:" in (prefix/"etc/passwd").read_text()
@@ -146,13 +147,43 @@ with tempfile.TemporaryDirectory() as tmp:
     log=d/"fixture.log"
     rc=alpha.run_logged(["/bin/sh","-c","echo fixture-log; echo fixture-error >&2; exit 7"],alpha.ENV,d,log)
     assert rc==7 and b"fixture-log" in log.read_bytes() and b"fixture-error" in log.read_bytes()
+    # Prior failed build, including original native Alpha record schema.
+    previous=d/"old-build";previous.mkdir();(previous/"profile").mkdir();(previous/"cache").mkdir()
+    (previous/"build-command.json").write_text(json.dumps({"build_mode":"native","cache_dir":str(previous/"cache"),"SOURCE_DATE_EPOCH":alpha.snapshot_info(alpha.SNAPSHOT)[1]}))
+    (previous/"build-result.json").write_text(json.dumps({"returncode":1,"iso_built":False}))
+    (previous/"profile/SOURCE.json").write_text(json.dumps({"snapshot":alpha.SNAPSHOT,"archiso":alpha.ARCHISO_VERSION,"iso":alpha.ALPHA}))
+    archive=previous/"cache/lua-5.4.8-2-x86_64.pkg.tar.zst"
+    archive.write_bytes(b"completed package")
+    (previous/"cache/iana-etc-2026-1-any.pkg.tar.zst.sig").write_bytes(b"detached signature")
+    (previous/"cache/lua-5.4.8-2-x86_64.pkg.tar.zst.part").write_bytes(b"partial")
+    (previous/"cache/core.db").write_bytes(b"database")
+    (previous/"cache/link-1-1-any.pkg.tar.zst").symlink_to(archive)
+    (previous/"cache/empty-1-1-any.pkg.tar.zst").touch()
+    os.mkfifo(previous/"cache/special-1-1-any.pkg.tar.zst")
+    (previous/"work").mkdir();(previous/"work/not-to-copy").write_bytes(b"old root")
+    retry=d/"retry"
+    alpha.shutil.disk_usage=lambda _:SimpleNamespace(free=alpha.MIN_FREE+1024)
+    try:
+        assert alpha.reuse_cache(previous,retry,"native",user,alpha.SNAPSHOT)==2
+        assert not retry.exists()
+        retry.mkdir();(retry/"cache").mkdir()
+        assert alpha.reuse_cache(previous,retry,"native",user,alpha.SNAPSHOT,copy=True)==2
+        assert sorted(p.name for p in (retry/"cache").iterdir())==["iana-etc-2026-1-any.pkg.tar.zst.sig",archive.name]
+        assert (retry/"cache"/archive.name).read_bytes()==archive.read_bytes()
+        assert archive.exists() and (previous/"cache/core.db").exists()
+        rejected(lambda:alpha.reuse_cache(previous,retry,"native-root",user,alpha.SNAPSHOT))
+        rejected(lambda:alpha.reuse_cache(previous,retry,"native",user,"2026-12-28"))
+        rejected(lambda:alpha.reuse_cache(previous,previous/"child","native",user,alpha.SNAPSHOT))
+        (previous/"build-result.json").write_text(json.dumps({"returncode":0,"iso_built":True}))
+        rejected(lambda:alpha.reuse_cache(previous,retry,"native",user,alpha.SNAPSHOT))
+    finally:alpha.shutil.disk_usage=real
     # Exercise native build orchestration with fake tools and no actual package,
     # mount, GPG, image or privilege actions. Ensure exact flags and local cache/keyring.
     old={k:getattr(alpha,k) for k in ("preflight","workspace_check","prepare","command","run_logged")}
     real_run=alpha.subprocess.run
     seen=[]
     try:
-        alpha.preflight=lambda work,mode,snap:({}, "https://archive.archlinux.org/repos/2026/12/29",1798502400,user)
+        alpha.preflight=lambda work,mode,snap,previous=None:({}, "https://archive.archlinux.org/repos/2026/12/29",1798502400,user)
         alpha.workspace_check=lambda *args:None
         def prepare(_,profile,snapshot,mapping):
             profile.mkdir();(profile/"pacman.conf").write_text("[options]\nSigLevel = Required DatabaseOptional\n")
@@ -178,18 +209,30 @@ with tempfile.TemporaryDirectory() as tmp:
             assert str(build/"work") in argv and str(build/"out") in argv
             assert env["HOME"]==str(build/"builder-home") and env["TMPDIR"]==str(build/"tmp")
             assert not any(k in env for k in ("BASH_ENV","GNUPGHOME","LD_PRELOAD"))
-            log.write_text("simulated build\n")
+            log.write_text("error: failed retrieving file (transient, recovered)\nsimulated build\n")
             (build/"out"/"mock.iso").write_bytes(b"not a real ISO")
             return 0
         alpha.run_logged=logged
         alpha.build(build,"2026-12-29","native",True)
         assert len(seen)==2 and seen[0][0][-1]=="--init" and seen[1][0][-2:]==["--populate","archlinux"]
         assert (build/"out"/"SHA256SUMS").is_file()
-        assert (build/"out"/"mkarchiso.log").read_text()=="simulated build\n"
+        assert (build/"out"/"mkarchiso.log").read_text()=="error: failed retrieving file (transient, recovered)\nsimulated build\n"
         assert json.loads((build/"build-result.json").read_text())["boot_tested"] is False
         conf=(build/"profile/pacman.conf").read_text()
         assert f"CacheDir = {build}/cache" in conf and f"GPGDir = {build}/keyring" in conf
         assert build.exists() and (build/"keyring").exists()
+        # Simulate Archiso erroneously returning success after pacstrap failure.
+        build=d/"fatal-build"
+        def fatal_logged(argv,env,cwd,log):
+            log.write_text("error: failed to commit transaction (failed to retrieve some files)\n==> ERROR: Failed to install packages to new root\n[mkarchiso] INFO: Packages installed successfully!\n")
+            (build/"out/mock.iso").write_bytes(b"invalid image")
+            return 0
+        alpha.run_logged=fatal_logged
+        rejected(lambda:alpha.main(["build","--workspace",str(build),"--confirm-native-arch"]))
+        result=json.loads((build/"build-result.json").read_text())
+        assert result["returncode"]==1 and result["mkarchiso_returncode"]==0 and result["package_failure_reported"] and not result["iso_built"]
+        assert not (build/"out/SHA256SUMS").exists()
+        assert (build/"mkarchiso.log").exists()
     finally:
         for k,v in old.items():setattr(alpha,k,v)
         alpha.subprocess.run=real_run
