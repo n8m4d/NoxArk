@@ -19,8 +19,8 @@ ISO=RELEASE/"iso"
 RELENG=Path("/usr/share/archiso/configs/releng")
 ARCHISO_VERSION="92-1"
 MIN_FREE=40*1024**3
-BASE_VERSION="0.9.9-preview.13"
-ALPHA="1.0.0-alpha.4"
+BASE_VERSION="0.9.9-preview.14"
+ALPHA="1.0.0-alpha.5"
 SNAPSHOT="2026-12-29"
 PATH="/usr/sbin:/usr/bin:/sbin:/bin"
 _TERM=os.environ.get("TERM","dumb")
@@ -34,7 +34,7 @@ def sha(path):
     return h.hexdigest()
 def verify_source():
     if (RELEASE/"VERSION").read_text().strip()!=BASE_VERSION or (ISO/"VERSION").read_text().strip()!=ALPHA:
-        fail("Desktop/ISO version mismatch; use the reviewed p13 release.")
+        fail("Desktop/ISO version mismatch; use the reviewed p14 release.")
     mapping={}
     for line in (RELEASE/"SHA256SUMS").read_text().splitlines():
         m=re.fullmatch(r"([a-f0-9]{64})  ([^\r\n]+)",line)
@@ -45,7 +45,7 @@ def verify_source():
         if not f.is_file() or f.is_symlink() or f.resolve()!=f.absolute() or sha(f)!=m[1]:fail(f"Release integrity failed: {name}")
         mapping[name]=m[1]
     for mandatory in (
-        "VERSION","LICENSE","packages/desktop.candidates","packages/darkarc.tsv","config/nx-ui","config/hypr/hyprland.lua","assets/NoxArk.png",
+        "VERSION","LICENSE","packages/desktop.candidates","packages/darkarc.tsv","config/nx-ui","config/nx-media","config/hypr/hyprland.lua","assets/NoxArk.png",
         "iso/VERSION","iso/alpha.py","iso/live/base-packages.txt","iso/live/excluded-desktop.txt","iso/live/live-start.sh","iso/live/profile-login.sh","iso/live/welcome-content.py","iso/live/wifi.py",
         "iso/live/installer-status.sh","iso/live/installer-status.desktop","iso/calamares/qualification.json","iso/calamares/verify-release.py",
         "iso/calamares/settings.conf.candidate","iso/calamares/partition.conf.candidate","iso/calamares/unpackfs.conf.candidate",
@@ -124,9 +124,9 @@ def prepare(releng,out,snapshot,mapping=None):
     # Rebuild explicit profile rather than retain shell from source.
     put(out/"profiledef.sh",f'''#!/usr/bin/env bash
 iso_name="noxark-alpha"
-iso_label="NOXARK_A4"
+iso_label="NOXARK_A5"
 iso_publisher="NoxArk project"
-iso_application="NoxArk 1.0 Alpha.4 Live Preview"
+iso_application="NoxArk 1.0 Alpha.5 Live Preview"
 iso_version="{ALPHA}"
 install_dir="noxark"
 bootmodes=('uefi.systemd-boot')
@@ -175,6 +175,12 @@ Server = {repo}/$repo/os/$arch
     # Clear inherited rescue SSH config and server tools; live does not expose a shell remotely.
     for unit in ("NetworkManager.service","systemd-resolved.service"):
         d=system/"multi-user.target.wants";d.mkdir(parents=True,exist_ok=True);(d/unit).symlink_to("/usr/lib/systemd/system/"+unit)
+    # Reproduce the signed vendor BlueZ service's [Install] links. The stock
+    # hardware-triggered bluetooth.target starts it; the D-Bus alias permits
+    # activation on demand. No global policy, root password or radio unblock.
+    bt=system/"bluetooth.target.wants";bt.mkdir(parents=True,exist_ok=True)
+    (bt/"bluetooth.service").symlink_to("/usr/lib/systemd/system/bluetooth.service")
+    (system/"dbus-org.bluez.service").symlink_to("/usr/lib/systemd/system/bluetooth.service")
     # Only local tty1 automatic login; no root autologin, no live password, no wheel membership.
     put(a/"etc/passwd","root:x:0:0:root:/root:/usr/bin/bash\nnoxark-live:x:1000:1000:NoxArk Live:/home/noxark-live:/usr/bin/bash\n")
     put(a/"etc/shadow","root:!:1::::::\nnoxark-live:!:1::::::\n",0o400)
@@ -186,19 +192,29 @@ Server = {repo}/$repo/os/$arch
     put(a/"etc/hostname","noxark-live\n")
     put(a/"etc/vconsole.conf","KEYMAP=us\n")
     put(a/"etc/locale.conf","LANG=en_US.UTF-8\n")
-    put(a/"etc/motd","NoxArk Alpha.4 live preview. No installation or disk changes. No root login. Changes are ephemeral.\n")
+    put(a/"etc/motd","NoxArk Alpha.5 live preview. No installation or disk changes. No root login. Changes are ephemeral.\n")
     put(a/"etc/NetworkManager/conf.d/10-noxark-live.conf","[main]\ndns=systemd-resolved\n")
     put(a/"etc/profile.d/noxark-live.sh",(ISO/"live/profile-login.sh").read_text())
     put(a/"usr/local/bin/noxark-live",(ISO/"live/live-start.sh").read_text(),0o755)
     put(a/"usr/local/bin/noxark-install-alpha-status",(ISO/"live/installer-status.sh").read_text(),0o755)
     # Branded display name in menu/session without altering Arch package identity.
-    put(a/"etc/os-release",'NAME="NoxArk"\nPRETTY_NAME="NoxArk 1.0 Alpha.4 (Live)"\nID=arch\nVARIANT="NoxArk Live Alpha"\nVARIANT_ID=noxark-live\n')
+    put(a/"etc/os-release",'NAME="NoxArk"\nPRETTY_NAME="NoxArk 1.0 Alpha.5 (Live)"\nID=arch\nVARIANT="NoxArk Live Alpha"\nVARIANT_ID=noxark-live\n')
     entries=out/"efiboot/loader/entries"
     for entry in entries.iterdir():
         if entry.name!="01-archiso-linux.conf":delete(entry)
     line=(entries/"01-archiso-linux.conf").read_text()
     if not re.search(r"(?m)^title\s+Arch Linux",line):fail("Unexpected releng boot entry.")
-    put(entries/"01-archiso-linux.conf",re.sub(r"(?m)^title\s+[^\n]+","title    NoxArk Alpha.4 Live (UEFI)",line))
+    if len(re.findall(r"(?m)^options[ \t]+",line))!=1 or "cow_spacesize=" in line:
+        fail("Unexpected releng boot options.")
+    line=re.sub(r"(?m)^(options[ \t]+[^\n]+)$",r"\1 cow_spacesize=2G",line)
+    put(entries/"01-archiso-linux.conf",re.sub(r"(?m)^title\s+[^\n]+","title    NoxArk Alpha.5 Live (UEFI)",line))
+    # UEFI-only image: do not execute the inherited legacy BIOS memdisk hook
+    # (Alpha.4 reported memdiskfind missing although the boot succeeded).
+    hooks=a/"etc/mkinitcpio.conf.d/archiso.conf"
+    text=hooks.read_text()
+    if len(re.findall(r"(?m)^HOOKS=\([^\n]*\bmemdisk\b[^\n]*\)$",text))!=1:
+        fail("Unexpected Archiso 92 initramfs hook configuration.")
+    put(hooks,re.sub(r"(?m)^(HOOKS=\([^\n]*)\bmemdisk[ \t]+",r"\1",text))
     put(out/"efiboot/loader/loader.conf","timeout 10\ndefault 01-archiso-linux.conf\neditor no\n")
     # The live profile is a verified subset of the desktop; no network Git plugins,
     # checkout references, privileged controller, private records or credentials.
@@ -226,6 +242,17 @@ Server = {repo}/$repo/os/$arch
     if marker not in s:fail("Unexpected desktop dispatcher.")
     s=s.replace(marker,marker+'''
  network|wifi) exec python3 -B "$c/live-wifi.py" ;;
+ bluetooth)
+  if ! systemctl is-active --quiet bluetooth.service; then
+   # Official D-Bus activation can start BlueZ on a hotplugged adapter.
+   bluetoothctl --timeout 5 show >/dev/null 2>&1 || :
+  fi
+  if ! systemctl is-active --quiet bluetooth.service; then
+   notify-send 'Bluetooth' 'No active BlueZ service or Bluetooth adapter detected.' || :
+   exit 1
+  fi
+  exec blueman-manager ;;
+
  alpha-status|maintenance|maintenance-update|maintenance-health|maintenance-logs|firewall|snapshots|toolkits|toolkit|toolkit-plan|toolkit-install|virtualization|virtualbox|virt-install|virt-plan|vpn|obsidian|lock)
   exec /usr/local/bin/noxark-install-alpha-status ;;
 ''',1)
@@ -424,7 +451,7 @@ def cache_source(previous,workspace,mode,user,snapshot):
     rc=result.get("returncode")
     valid_result=type(rc) is int and ((rc!=0 and result.get("iso_built") is False) or (rc==0 and result.get("iso_built") is True))
     if (cmd.get("build_mode")!=mode or cmd.get("cache_dir")!=str(previous/"cache") or cmd.get("SOURCE_DATE_EPOCH")!=epoch or
-        source.get("snapshot")!=snapshot or source.get("archiso")!=ARCHISO_VERSION or source.get("iso") not in {"1.0.0-alpha.1","1.0.0-alpha.2","1.0.0-alpha.3",ALPHA} or not valid_result):
+        source.get("snapshot")!=snapshot or source.get("archiso")!=ARCHISO_VERSION or source.get("iso") not in {"1.0.0-alpha.1","1.0.0-alpha.2","1.0.0-alpha.3","1.0.0-alpha.4",ALPHA} or not valid_result):
         fail("Previous workspace must record a completed or failed native build of a supported Alpha revision, same pinned snapshot and Archiso version.")
     return previous/"cache"
 

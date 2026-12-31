@@ -25,6 +25,13 @@ local function run(k, layout, variant, override)
  io.open=real_open
  assert(configuration.input.kb_layout==layout and configuration.input.kb_variant==variant)
  for key,action in pairs({W="nx-ui wallpaper-toggle",Q="nx-ui term",E="nx-ui files",F="nx-ui web",C="close",A="nx-ui menu",L="nx-ui lock",M="nx-ui maintenance",P="nx-ui privacy",G="nx-ui guard",N="nx-ui edit",X="nx-ui session"}) do assert(bindings["SUPER + "..key].action==action,key) end
+ for key,action in pairs({XF86AudioRaiseVolume="volume-up",XF86AudioLowerVolume="volume-down",XF86MonBrightnessUp="brightness-up",XF86MonBrightnessDown="brightness-down",XF86KbdBrightnessUp="kbd-up",XF86KbdBrightnessDown="kbd-down"}) do
+  assert(bindings[key].action=="nx-ui media "..action and bindings[key].flags.repeating,key)
+ end
+ for key,action in pairs({XF86AudioMute="volume-mute",XF86AudioMicMute="mic-mute",XF86AudioPlay="play",XF86AudioPause="pause",XF86AudioStop="stop",XF86AudioNext="next",XF86AudioPrev="previous",XF86WLAN="wifi-toggle",XF86Bluetooth="bluetooth-toggle",XF86RFKill="radio-menu"}) do
+  assert(bindings[key].action=="nx-ui media "..action,key)
+ end
+ for i=1,12 do assert(not bindings["F"..i]) end
  assert(bindings["Print"].action=="nx-ui screenshot")
  assert(bindings["SUPER + Print"].action=="nx-ui screenshot-full")
  assert(bindings["SUPER + SHIFT + R"].action=="nx-ui recording")

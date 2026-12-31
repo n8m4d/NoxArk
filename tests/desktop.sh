@@ -25,7 +25,7 @@ bash noxark.sh desktop-plan >/dev/null
 [[ ! -e $store ]]
 desktop_install
 first=$(readlink "$store/current")
-[[ -x "$first/config/nx-ui" && -s "$first/config/zsh/.zshrc" && -x "$first/config/nx-keyboard" && -f "$first/config/share/applications/noxark-keyboard.desktop" ]]
+[[ -x "$first/config/nx-ui" && -s "$first/config/zsh/.zshrc" && -x "$first/config/nx-media" && -x "$first/config/nx-keyboard" && -f "$first/config/share/applications/noxark-keyboard.desktop" ]]
 [[ -f "$first/config/yazi/plugins/diff.yazi/main.lua" && ! -e "$first/config/yazi/plugins/mactag.yazi" ]]
 desktop_install
 [[ $(readlink "$store/current") == "$first" && ! -L $store/previous ]]

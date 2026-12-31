@@ -1,4 +1,4 @@
-# NON-EXECUTABLE design candidate. Never copy to /etc/calamares on Alpha.4.
+# NON-EXECUTABLE design candidate. Never copy to /etc/calamares on Alpha.5.
 # Review against the exact verified upstream Calamares version before activation.
 modules-search: [ local ]
 instances: []

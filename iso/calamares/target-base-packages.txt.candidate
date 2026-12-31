@@ -1,0 +1,23 @@
+# Independently installed target base; never clone the Live root or home.
+base
+archlinux-keyring
+linux
+linux-firmware
+amd-ucode
+intel-ucode
+mkinitcpio
+systemd
+systemd-resolvconf
+e2fsprogs
+dosfstools
+efibootmgr
+mesa
+vulkan-radeon
+vulkan-intel
+sof-firmware
+wireless-regdb
+wpa_supplicant
+alsa-utils
+sudo
+sddm
+xdg-user-dirs

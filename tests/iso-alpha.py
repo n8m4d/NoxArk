@@ -21,10 +21,11 @@ def run(*args,check=True):return subprocess.run(["python3",str(R/"iso/alpha.py")
 def fake_releng(d):
     for name,text in {
         "profiledef.sh":"# fixture only\n","packages.x86_64":"base\n","pacman.conf":"[options]\n",
+        "airootfs/etc/mkinitcpio.conf.d/archiso.conf":"HOOKS=(base udev microcode modconf memdisk archiso archiso_loop_mnt archiso_pxe_common archiso_pxe_nbd archiso_pxe_http archiso_pxe_nfs block filesystems keyboard)\n",
         "airootfs/etc/passwd":"root:x:0:0:root:/root:/usr/bin/zsh\n","airootfs/etc/shadow":"root::1::::::\n",
         "airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf":"ExecStart=agetty --autologin root\n",
         "airootfs/root/.zlogin":"malicious fixture placeholder\n",
-        "efiboot/loader/entries/01-archiso-linux.conf":"title Arch Linux install medium\nlinux /%INSTALL_DIR%/boot/%ARCH%/vmlinuz-linux\n",
+        "efiboot/loader/entries/01-archiso-linux.conf":"title Arch Linux install medium\nlinux /%INSTALL_DIR%/boot/%ARCH%/vmlinuz-linux\noptions archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID% %KERNEL_PARAMS%\n",
     }.items():
         f=d/name;f.parent.mkdir(parents=True,exist_ok=True);f.write_text(text)
     w=d/"airootfs/etc/systemd/system/multi-user.target.wants";w.mkdir()
@@ -70,10 +71,10 @@ assert list(choices.values())==["AA:BB:CC:DD:EE:FF"]
 assert wifi.connect_command(list(choices.values())[0])[-3:]==["AA:BB:CC:DD:EE:FF","private","yes"]
 assert not wifi.candidates("Fake:bad:100:WPA2")
 plan=json.loads(run("plan").stdout)
-assert plan["desktop"]=="0.9.9-preview.13" and plan["iso"]=="1.0.0-alpha.4"
+assert plan["desktop"]=="0.9.9-preview.14" and plan["iso"]=="1.0.0-alpha.5"
 assert plan["repo"].endswith("/2026/12/29") and "disabled" in plan["installer"]
 packages=set(plan["packages"])
-assert {"base","linux","mkinitcpio-archiso","hyprland","kitty","networkmanager"}<=packages
+assert {"base","linux","mkinitcpio-archiso","hyprland","kitty","networkmanager","bluez","bluez-utils","blueman","brightnessctl","playerctl"}<=packages
 assert not packages&{"obsidian","mullvad-vpn","archinstall","calamares","nmap","tcpdump","openssh","cloud-init","virtualbox","grub"}
 if a.core_db and a.extra_db:
     available=set()
@@ -84,6 +85,15 @@ if a.core_db and a.extra_db:
                     text=tf.extractfile(m).read().decode()
                     if "%NAME%\n" in text:available.add(text.split("%NAME%\n",1)[1].splitlines()[0])
     assert packages<=available, packages-available
+    target_result=subprocess.run(["python3",str(R/"iso/calamares/target-plan.py"),"--core-db",str(a.core_db),"--extra-db",str(a.extra_db)],capture_output=True,text=True,check=True)
+    target=json.loads(target_result.stdout)
+    target_names={x["package"] for x in target["packages"]}
+    assert {"base","sudo","sddm","networkmanager","brightnessctl","playerctl"}<=target_names
+    assert target_names<=available
+    assert not target_names & {"mkinitcpio-archiso","calamares","obsidian","mullvad-vpn","virtualbox","grub"}
+    assert target["target_policy"]["separate_root_required"] and not target["target_policy"]["installer_enabled"]
+    assert not target["target_policy"]["clone_live_root"] and not target["target_policy"]["live_account"]
+
 with tempfile.TemporaryDirectory() as tmp:
     d=Path(tmp);ref=a.releng.resolve(strict=True) if a.releng else None
     if ref is None:
@@ -93,7 +103,15 @@ with tempfile.TemporaryDirectory() as tmp:
     assert result.returncode==0
     prefix=out/"airootfs";sysd=prefix/"etc/systemd/system"
     assert "uefi.systemd-boot" in (out/"profiledef.sh").read_text() and "bios.syslinux" not in (out/"profiledef.sh").read_text()
-    assert "NoxArk Alpha.4 Live" in (out/"efiboot/loader/entries/01-archiso-linux.conf").read_text()
+    assert "NoxArk Alpha.5 Live" in (out/"efiboot/loader/entries/01-archiso-linux.conf").read_text()
+    entry=(out/"efiboot/loader/entries/01-archiso-linux.conf").read_text()
+    assert entry.count("cow_spacesize=2G")==1 and "cow_device=" not in entry
+    hooks=(prefix/"etc/mkinitcpio.conf.d/archiso.conf").read_text()
+    assert "memdisk" not in hooks and "modconf archiso archiso_loop_mnt" in hooks
+    assert os.readlink(sysd/"bluetooth.target.wants/bluetooth.service")=="/usr/lib/systemd/system/bluetooth.service"
+    assert os.readlink(sysd/"dbus-org.bluez.service")=="/usr/lib/systemd/system/bluetooth.service"
+    assert not (prefix/"etc/polkit-1/rules.d/99-noxark-bluetooth.rules").exists()
+
     assert "SigLevel = Required DatabaseOptional" in (out/"pacman.conf").read_text()
     assert "TrustAll" not in (out/"pacman.conf").read_text()
     assert "ParallelDownloads = 2" in (out/"pacman.conf").read_text() and "DisableDownloadTimeout" in (out/"pacman.conf").read_text()
@@ -123,11 +141,13 @@ with tempfile.TemporaryDirectory() as tmp:
     assert len(list((profile/"assets").glob("wallpaper*.png")))==12
     welcome=(profile/"config/welcome.py").read_text()
     compile(welcome,"welcome.py","exec")
-    assert '1.0.0-alpha.4 LIVE' in welcome and 'Calamares is not enabled' in welcome
+    assert '1.0.0-alpha.5 LIVE' in welcome and 'Calamares is not enabled' in welcome
     assert 'sudo pacman' not in welcome and "Super+M opens" not in welcome
     assert "Temporary Live preview" in welcome
     assert (profile/"config/live-wifi.py").is_file()
     assert 'network|wifi) exec python3' in (profile/"config/nx-ui").read_text()
+    assert 'exec blueman-manager' in (profile/"config/nx-ui").read_text()
+    assert (profile/"config/nx-media").read_bytes()==(R/"config/nx-media").read_bytes()
     assert "Name=NoxArk Live Wi-Fi" in (profile/"config/share/applications/noxark-network.desktop").read_text()
     live_launcher=(prefix/"usr/local/bin/noxark-live").read_text()
     subprocess.run(["bash","-n",str(prefix/"usr/local/bin/noxark-live")],check=True)
@@ -278,6 +298,8 @@ with tempfile.TemporaryDirectory() as tmp:
         (previous/"profile/SOURCE.json").write_text(json.dumps({"snapshot":alpha.SNAPSHOT,"archiso":alpha.ARCHISO_VERSION,"iso":"1.0.0-alpha.2"}))
         assert alpha.reuse_cache(previous,retry,"native",user,alpha.SNAPSHOT)==2
         (previous/"profile/SOURCE.json").write_text(json.dumps({"snapshot":alpha.SNAPSHOT,"archiso":alpha.ARCHISO_VERSION,"iso":"1.0.0-alpha.3"}))
+        assert alpha.reuse_cache(previous,retry,"native",user,alpha.SNAPSHOT)==2
+        (previous/"profile/SOURCE.json").write_text(json.dumps({"snapshot":alpha.SNAPSHOT,"archiso":alpha.ARCHISO_VERSION,"iso":"1.0.0-alpha.4"}))
         assert alpha.reuse_cache(previous,retry,"native",user,alpha.SNAPSHOT)==2
         (previous/"build-result.json").write_text(json.dumps({"returncode":0,"iso_built":False}))
         rejected(lambda:alpha.reuse_cache(previous,retry,"native",user,alpha.SNAPSHOT))

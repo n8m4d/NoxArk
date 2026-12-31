@@ -39,6 +39,7 @@ case "$1" in
  files) terminal --class noxark-yazi env EDITOR=nvim VISUAL=nvim YAZI_CONFIG_HOME="$c/yazi" yazi "${2:-$HOME}" ;;
  web) exec firefox ;;
  audio) exec pavucontrol ;;
+ media) [[ $# == 2 ]] || exit 2; exec bash "$c/nx-media" "$2" ;;
  bluetooth) exec bash "$c/nx-auth" launch blueman-manager ;;
  vpn) exec mullvad-vpn ;;
  guard) exec python -B "$c/nx-guard" ;;

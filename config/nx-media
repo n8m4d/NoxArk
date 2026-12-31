@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Native multimedia events, run solely in the regular user's desktop session.
+# Never elevate privileges, change policy, unblock RFKill, or force a VPN off.
+set -eu
+export LC_ALL=C
+(( EUID != 0 )) || { echo 'Run multimedia controls as the desktop user.' >&2; exit 1; }
+[[ $# == 1 ]] || exit 2
+message() { notify-send 'NoxArk · Multimedia' "$1" >/dev/null 2>&1 || :; }
+apply() {
+  if ! "$@"; then message 'Action unavailable or denied by the current session/hardware.'; return 1; fi
+}
+wifi_state() { nmcli -w 5 radio wifi; }
+wifi_set() {
+  apply nmcli -w 5 radio wifi "$1" || return 1
+  local expected=disabled
+  [[ $1 != on ]] || expected=enabled
+  if [[ $(wifi_state || :) != "$expected" ]]; then message "Wi-Fi state did not change; check hardware switch or authorization."; return 1; fi
+  message "Wi-Fi: $1"
+}
+bt_state() {
+  local state
+  state=$(bluetoothctl --timeout 5 show) || return 1
+  printf '%s\n' "$state" | awk '$1=="Powered:"{print $2;exit}'
+}
+bt_set() {
+  # BlueZ uses its standard D-Bus authorization; do not unblock radio hardware.
+  apply bluetoothctl --timeout 5 power "$1" || return 1
+  local expected=no
+  [[ $1 != on ]] || expected=yes
+  if [[ $(bt_state || :) != "$expected" ]]; then message "Bluetooth state did not change; check hardware switch or authorization."; return 1; fi
+  message "Bluetooth: $1"
+}
+case "$1" in
+ volume-up) apply wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+ ;;
+ volume-down) apply wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%- ;;
+ volume-mute) apply wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+ mic-mute) apply wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle ;;
+ brightness-up) apply brightnessctl --class=backlight --min-value=1 set +5% ;;
+ brightness-down) apply brightnessctl --class=backlight --min-value=1 set 5%- ;;
+ kbd-up) apply brightnessctl --class=leds --device='*::kbd_backlight' --min-value=0 set +1 ;;
+ kbd-down) apply brightnessctl --class=leds --device='*::kbd_backlight' --min-value=0 set 1- ;;
+ play) apply playerctl play-pause ;;
+ pause) apply playerctl pause ;;
+ stop) apply playerctl stop ;;
+ next) apply playerctl next ;;
+ previous) apply playerctl previous ;;
+ wifi-toggle)
+  case "$(wifi_state || :)" in
+   enabled) wifi_set off ;;
+   disabled) wifi_set on ;;
+   *) message 'Wi-Fi state unavailable.'; exit 1 ;;
+  esac ;;
+ bluetooth-toggle)
+  case "$(bt_state || :)" in
+   yes) bt_set off ;;
+   no) bt_set on ;;
+   *) message 'No accessible Bluetooth controller.'; exit 1 ;;
+  esac ;;
+ radio-menu)
+  # Some laptops already toggle hardware via firmware on the plane/RFKill key.
+  # Offer explicit radio choices instead of toggling all radios again.
+  choice=$(printf 'Wi-Fi on\nWi-Fi off\nBluetooth on\nBluetooth off\nCancel\n' | wofi --dmenu --prompt 'Radio controls' --style "$NOXARK_HOME/config/wofi/style.css" --width 460 --height 280) || exit 0
+  case "$choice" in
+   'Wi-Fi on') wifi_set on ;;
+   'Wi-Fi off') wifi_set off ;;
+   'Bluetooth on') bt_set on ;;
+   'Bluetooth off') bt_set off ;;
+   *) exit 0 ;;
+  esac ;;
+ *) exit 2 ;;
+esac

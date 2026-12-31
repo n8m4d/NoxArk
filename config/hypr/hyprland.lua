@@ -23,6 +23,18 @@ end)
 for key,cmd in pairs({W="wallpaper-toggle",Q="term",E="files",A="menu",N="edit",F="web",X="session",M="maintenance",L="lock",P="privacy"}) do
  hl.bind("SUPER + "..key,hl.dsp.exec_cmd("nx-ui "..cmd))
 end
+-- Bind the hardware's XF86 events, never the plain F1-F12 keys or Fn itself.
+for key,cmd in pairs({XF86AudioRaiseVolume="volume-up",XF86AudioLowerVolume="volume-down",
+  XF86MonBrightnessUp="brightness-up",XF86MonBrightnessDown="brightness-down",
+  XF86KbdBrightnessUp="kbd-up",XF86KbdBrightnessDown="kbd-down"}) do
+ hl.bind(key,hl.dsp.exec_cmd("nx-ui media "..cmd),{repeating=true})
+end
+for key,cmd in pairs({XF86AudioMute="volume-mute",XF86AudioMicMute="mic-mute",
+  XF86AudioPlay="play",XF86AudioPause="pause",XF86AudioStop="stop",
+  XF86AudioNext="next",XF86AudioPrev="previous",XF86WLAN="wifi-toggle",
+  XF86Bluetooth="bluetooth-toggle",XF86RFKill="radio-menu"}) do
+ hl.bind(key,hl.dsp.exec_cmd("nx-ui media "..cmd))
+end
 hl.bind("Print",hl.dsp.exec_cmd("nx-ui screenshot"))
 hl.bind("SUPER + Print",hl.dsp.exec_cmd("nx-ui screenshot-full"))
 hl.bind("SUPER + SHIFT + R",hl.dsp.exec_cmd("nx-ui recording"))

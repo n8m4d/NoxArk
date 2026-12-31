@@ -1,6 +1,6 @@
 # NoxArk
 
-**NoxArk · Arch-based Hyprland desktop · 0.9.9-preview.13 “Nox-chan Collection”**
+**NoxArk · Arch-based Hyprland desktop · 0.9.9-preview.14 “Hardware Controls”**
 
 NoxArk is a cyan and violet cybersecurity workstation built on Arch Linux. It includes a legible terminal, graphical maintenance, optional lab toolkits, recovery tools and a bilingual first-run guide. This preview is an additive desktop installation, not a standalone ISO or a certified security product.
 
@@ -13,17 +13,17 @@ Use an updated x86_64 Arch installation with systemd, an ordinary user with sudo
 ```bash
 git clone --depth 1 https://github.com/n8m4d/NoxArk.git ~/NoxArk-src
 cd ~/NoxArk-src
-grep -Fxq "0.9.9-preview.13" VERSION
+grep -Fxq "0.9.9-preview.14" VERSION
 sha256sum -c --quiet --strict SHA256SUMS
 bash install.sh
 ```
 
-For an existing NoxArk checkout, update the source and verify it, then deploy the profile. The wallpaper manager uses the official Arch `python-pillow` package for image normalization; preview.13 changes artwork only relative to preview.12. Review the full dependency transaction and recovery before confirming:
+For an existing NoxArk checkout, update the source and verify it, then deploy the profile. The wallpaper manager uses the official Arch `python-pillow` package for image normalization; preview.14 adds native multimedia controls and the official brightnessctl/playerctl dependencies, preserving preview.13 artwork. Review the full dependency transaction and recovery before confirming:
 
 ```bash
 cd ~/NoxArk
 git pull --ff-only
-grep -Fxq "0.9.9-preview.13" VERSION
+grep -Fxq "0.9.9-preview.14" VERSION
 sha256sum -c --quiet --strict SHA256SUMS
 bash noxark.sh desktop-deps
 bash noxark.sh desktop-update
@@ -35,7 +35,7 @@ NoxArk keeps release directories, an independent controller and rollback in the 
 
 ## Getting started
 
-Open **Super+A → NoxArk Welcome** for an offline English/Spanish guide with shortcuts, package management, maintenance, recovery, network privacy, capture and virtualization. The guide opens at login until you check **Don’t show at startup**. It can always be reopened from Wofi, and the preference can be unchecked there. The default interface is English, with an explicit EN/ES language switch. US International remains the default keyboard, with other layouts selectable from Wofi.
+Open **Super+A → NoxArk Welcome** for an offline English/Spanish guide with shortcuts, package management, maintenance, recovery, network privacy, capture and virtualization. The guide opens at login until you check **Don’t show at startup**. It can always be reopened from Wofi, and the preference can be unchecked there. The default interface is English, with an explicit EN/ES language switch. US International remains the default keyboard, with other layouts selectable from Wofi. Laptop Fn keys emitting standard XF86 media events control volume, mute, microphone, screen/keyboard backlight, playback and Wi-Fi/Bluetooth. The RFKill/airplane key opens explicit radio choices when reported to the compositor; firmware-handled keys remain firmware-controlled. No ordinary F1–F12 bindings, sudo, or blanket authorization.
 
 | Shortcut | Action |
 |---|---|
@@ -88,9 +88,9 @@ On a system currently booted with systemd-boot, inspect the real entries using `
 
 Raven Eclipse adds the NoxArk identity to an existing conventional Arch GRUB installation. The normal desktop update never changes the boot configuration. Back up the system and separate boot/EFI partitions, verify rescue media, then review [GRUB appearance](docs/grub.md). Apply only on a supported GRUB installation with `sudo python3 grub/appearance.py apply`; restore with `sudo python3 grub/appearance.py restore`. No GRUB installation, EFI/partition changes or automatic reboot.
 
-## NoxArk ISO Alpha.4 (live build source)
+## NoxArk ISO Alpha.5 (live build source)
 
-The desktop remains **0.9.9-preview.13**. `iso/VERSION` tracks the independent ISO milestone **1.0.0-alpha.4**. This fourth source candidate uses Archiso 92-1, the official completed Arch Linux Archive snapshot (2026-12-29), and a conservative UEFI live session. Alpha.1 booted on a ThinkPad T14s and reached Hyprland via a temporary live-launch correction. Alpha.2 incorporated that correction, private Wi-Fi selector, font-cache initialization and a Live-specific welcome. Alpha.3 preserves all of those fixes and includes the twelve-image Nox-chan collection. Alpha.4 adds bounded archive connectivity retries and explicit DNS/TLS/HTTP diagnostics without modifying the host resolver or weakening verification; this rebuilt ISO is not yet physically qualified. It is not a finished installer. Calamares and target-disk writes stay disabled until verified upstream source, package/module review, and disposable-VM installation tests pass.
+The desktop is now **0.9.9-preview.14**. `iso/VERSION` tracks the independent ISO milestone **1.0.0-alpha.5**. This fifth source candidate uses Archiso 92-1, the official completed Arch Linux Archive snapshot (2026-12-29), and a conservative UEFI live session. Alpha.1 booted on a ThinkPad T14s and reached Hyprland via a temporary live-launch correction. Alpha.2 incorporated that correction, private Wi-Fi selector, font-cache initialization and a Live-specific welcome. Alpha.3 preserves all of those fixes and includes the twelve-image Nox-chan collection. Alpha.4 adds bounded archive connectivity retries and explicit DNS/TLS/HTTP diagnostics without modifying the host resolver or weakening verification. Alpha.4 booted and passed desktop, Wi-Fi, audio, microphone and isolation checks on a ThinkPad. Alpha.5 adds BlueZ vendor activation, native multimedia keys, and a 2 GiB temporary write layer; the new image needs physical validation. It is not a finished installer. Calamares and target-disk writes stay disabled until verified upstream source, package/module review, and disposable-VM installation tests pass.
 
 Read [ISO build instructions](iso/README.md) and the [qualification checklist](docs/iso-testing.md) first. On the verified source checkout, inspect a build plan on any host without privilege:
 

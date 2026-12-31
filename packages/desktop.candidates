@@ -18,6 +18,8 @@ gtk-layer-shell
 librsvg
 papirus-icon-theme
 pavucontrol
+brightnessctl
+playerctl
 firefox
 file
 7zip
