@@ -1,8 +1,9 @@
 [Desktop Entry]
-Name=NoxArk Code - OSS
-Comment=Code editor with the Obsidian theme
-Exec=nx-ui code
-Icon=code-oss
-Terminal=false
 Type=Application
-Categories=Development;IDE;
+Name=Code - OSS
+Exec=nx-ui code
+TryExec=code
+Icon=com.visualstudio.code.oss
+Terminal=false
+NoDisplay=true
+Hidden=true

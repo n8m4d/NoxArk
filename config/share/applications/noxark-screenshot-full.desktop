@@ -2,7 +2,7 @@
 Name=NoxArk Screenshot Full
 Comment=Full screenshot and annotation editor
 Exec=nx-ui screenshot-full
-Icon=camera-photo
+Icon=noxark-screenshot-full
 Terminal=false
 Type=Application
 Categories=Graphics;

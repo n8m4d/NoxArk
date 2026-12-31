@@ -1,8 +1,9 @@
 [Desktop Entry]
-Name=NoxArk CherryTree
-Comment=Local notebook
+Type=Application
+Name=CherryTree
 Exec=nx-ui cherrytree
+TryExec=cherrytree
 Icon=cherrytree
 Terminal=false
-Type=Application
-Categories=Office;
+NoDisplay=true
+Hidden=true

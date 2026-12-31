@@ -2,7 +2,7 @@
 Name=NoxArk Evidence
 Comment=Local audit evidence folder
 Exec=nx-ui evidencias
-Icon=folder-documents
+Icon=noxark-evidence
 Terminal=false
 Type=Application
 Categories=Utility;

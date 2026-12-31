@@ -1,8 +1,9 @@
 [Desktop Entry]
-Name=NoxArk Obsidian
-Comment=Obsidian · Markdown vaults
+Type=Application
+Name=Obsidian
 Exec=nx-ui obsidian
+TryExec=obsidian
 Icon=obsidian
 Terminal=false
-Type=Application
-Categories=Office;
+NoDisplay=true
+Hidden=true

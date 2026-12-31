@@ -52,7 +52,7 @@ case "$1" in
   logs=${XDG_STATE_HOME:-$HOME/.local/state}/noxark/maintenance
   umask 077; mkdir -p "$logs"
   exec nx-ui files "$logs" ;;
- code) exec bash "$c/nx-code" ;;
+ code) shift; exec bash "$c/nx-code" "$@" ;;
  obsidian) exec obsidian ;;
  cherrytree) exec cherrytree ;;
  screenshot) exec bash "$c/nx-capture" region ;;
@@ -71,8 +71,8 @@ case "$1" in
   exec VirtualBox ;;
  network) exec bash "$c/nx-auth" launch nm-connection-editor ;;
  wifi)
-  if ! systemctl is-active --quiet NetworkManager.service; then notify-send 'NoxArk Network' 'NetworkManager is not active. Your network will not be migrated automatically.' || true; exit 1; fi
-  if pgrep -xu "$UID" nm-applet >/dev/null; then notify-send 'NoxArk Network' 'The applet is already available in the tray.' || true; exit 0; fi
+  if ! systemctl is-active --quiet NetworkManager.service; then notify-send 'Network Configuration' 'NetworkManager is not active. Your network will not be migrated automatically.' || true; exit 1; fi
+  if pgrep -xu "$UID" nm-applet >/dev/null; then notify-send 'Network Configuration' 'The applet is already available in the tray.' || true; exit 0; fi
   exec nm-applet --indicator ;;
  snapshots)
   if [[ $(findmnt -n -o FSTYPE / 2>/dev/null) == btrfs ]]; then exec bash "$c/nx-auth" launch btrfs-assistant; fi
@@ -80,8 +80,8 @@ case "$1" in
  firewall)
   if ! systemctl is-active --quiet firewalld.service; then
     # Open a terminal for explicit consent and sudo authentication, from the local session.
-    [[ -x $store/noxarkctl ]] || { notify-send 'NoxArk Firewall' 'Update the NoxArk controller before activation.' || true; exit 1; }
-    terminal --title 'NoxArk Firewall · Optional activation' "$c/nx-firewall-setup"
+    [[ -x $store/noxarkctl ]] || { notify-send 'Firewall Setup' 'Update the NoxArk controller before activation.' || true; exit 1; }
+    terminal --title 'Firewall Setup · Optional activation' "$c/nx-firewall-setup"
   fi
   exec bash "$c/nx-auth" launch firewall-config ;;
  emergency) exec kitty --config NONE -o font_size=16 -o 'font_family=family="CaskaydiaMono Nerd Font Mono" style=SemiBold' -o allow_remote_control=no ;;
@@ -90,7 +90,7 @@ case "$1" in
     *":$c/share:"*) ;;
     *) export XDG_DATA_DIRS="$c/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" ;;
   esac
-  menu --show drun --prompt NoxArk ;;
+  exec wofi --conf "$c/wofi/apps.conf" --style "$c/wofi/style.css" --width 540 --height 480 --show drun --allow-images --prompt "Applications" ;;
  session)
   choice=$(printf 'Cancel\nLog out\nPower off\nRestart\n' | menu --dmenu --prompt Session)
   case "$choice" in

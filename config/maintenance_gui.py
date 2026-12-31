@@ -73,7 +73,7 @@ class Maintenance(Gtk.Window):
         self.pages["Recovery"].pack_start(label("A snapshot does not protect against disk failure. Configure Restic or an independent encrypted backup separately. No automatic restore or deletion.","muted"),False,False,0)
         self.section("Security","Advisories and services","security")
         self.pages["Security"].pack_start(button("Authentication diagnostics…",lambda:self.launch("auth")),False,False,0)
-        self.pages["Security"].pack_start(button("Open NoxArk Firewall",lambda:self.launch("firewall")),False,False,0)
+        self.pages["Security"].pack_start(button("Open Firewall Setup",lambda:self.launch("firewall")),False,False,0)
         self.pages["Security"].pack_start(button("Open Mullvad",lambda:self.launch("vpn")),False,False,0)
         self.pages["Security"].pack_start(button("Official Arch security tracker",lambda:self.open_link("https://security.archlinux.org/")),False,False,0)
         self.local={}

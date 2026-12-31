@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<title>NoxArk Virtualization</title>
+<defs><linearGradient id="border" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#29dfed"/><stop offset="1" stop-color="#9b61e5"/></linearGradient>
+<linearGradient id="surface" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#172339"/><stop offset="1" stop-color="#0b101c"/></linearGradient></defs>
+<rect x="3.5" y="3.5" width="57" height="57" rx="13" fill="url(#surface)" stroke="url(#border)" stroke-width="2.5"/>
+<g fill="none" stroke="#54e5f2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 19l16-8 16 8-16 9zM16 19v18l16 9 16-9V19M32 28v18"/></g>
+<g fill="none" stroke="#be98ff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M23 42v5l9 5 9-5v-5"/><path d="M32 13v8"/></g>
+</svg>

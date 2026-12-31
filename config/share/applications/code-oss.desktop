@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Code - OSS
+Comment=Code editor
+GenericName=Text Editor
+Exec=nx-ui code %F
+TryExec=code
+Icon=com.visualstudio.code.oss
+Terminal=false
+StartupWMClass=code-oss
+StartupNotify=false
+Categories=Development;IDE;TextEditor;
+MimeType=application/x-code-oss-workspace;
+Actions=new-empty-window;
+Keywords=vscode;code;
+[Desktop Action new-empty-window]
+Name=New Empty Window
+Exec=nx-ui code --new-window
+Icon=com.visualstudio.code.oss

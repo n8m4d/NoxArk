@@ -1,0 +1,34 @@
+/* Scoped to the Welcome window: no global theme changes. */
+#noxark-welcome { background: #090c14; color:#e6edf7; }
+#noxark-welcome box { background-color:transparent; }
+#noxark-welcome label,
+#noxark-welcome button,
+#noxark-welcome checkbutton { color:#e6edf7; font-family:"CaskaydiaMono Nerd Font Mono",monospace; font-size:14px; font-weight:600; text-shadow:none; }
+#noxark-welcome .hero { background:#121827; border:1px solid #37415d; border-radius:13px; padding:10px; }
+#noxark-welcome .eyebrow { color:#48ddea; font-size:11px; font-weight:800; letter-spacing:1.2px; }
+#noxark-welcome .headline { font-size:25px; color:#f5f7ff; font-weight:800; }
+#noxark-welcome .subline { color:#bca8eb; font-size:14px; }
+#noxark-welcome .version { color:#bfa3ff; font-size:12px; }
+#noxark-welcome .sidebar { background:#0f1522; border:1px solid #25364a; border-radius:10px; }
+#noxark-welcome .panel { background:#111827; border:1px solid #2e3a50; border-radius:11px; }
+#noxark-welcome .section-title { font-size:23px; font-weight:800; color:#eaf2fb; }
+#noxark-welcome .body-text { font-size:15px; color:#c5d1e5; font-weight:600; }
+#noxark-welcome .access-label { color:#baa0f3; font-size:11px; letter-spacing:1px; font-weight:800; }
+#noxark-welcome button { background:#18233a; border:1px solid #40506a; border-radius:8px; box-shadow:none; padding:7px 10px; }
+#noxark-welcome button:hover, #noxark-welcome button:focus { border-color:#53e4f1; }
+#noxark-welcome button.nav { background:transparent; border-color:transparent; padding:10px 8px; }
+#noxark-welcome button.nav label { font-size:13px; }
+#noxark-welcome button.nav.active { background:#26304b; border-color:#46c8db; }
+#noxark-welcome button.nav.active label { color:#73ebfa; }
+#noxark-welcome button.lang.active { background:#303554; border-color:#b78aff; }
+#noxark-welcome button.lang.active label { color:#ecdcff; }
+#noxark-welcome button.quick { background:#1d3045; border-color:#37627b; }
+#noxark-welcome button.quick label { color:#8eeaf3; font-size:13px; }
+#noxark-welcome button.primary { background:#36cce1; border-color:#65e8f5; }
+#noxark-welcome button.primary label { color:#081824; font-weight:800; }
+#noxark-welcome button:disabled { opacity:.45; }
+#noxark-welcome .footer { padding:5px 2px 0px 2px; border-top:1px solid #283348; }
+#noxark-welcome .footnote { color:#9aacbf; font-size:12px; }
+#noxark-welcome checkbutton check { background:#132036; border:1px solid #62728c; border-radius:4px; min-width:17px; min-height:17px; }
+#noxark-welcome checkbutton check:checked { background:#35d4e5; color:#081824; border-color:#35d4e5; }
+#noxark-welcome viewport, #noxark-welcome scrolledwindow { background:transparent; }

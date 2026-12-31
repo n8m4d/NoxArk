@@ -1,8 +1,9 @@
 [Desktop Entry]
-Name=NoxArk Recording (OBS)
-Comment=Open OBS Studio for manual recording
+Type=Application
+Name=OBS Studio
 Exec=nx-ui recording
+TryExec=obs
 Icon=com.obsproject.Studio
 Terminal=false
-Type=Application
-Categories=AudioVideo;
+NoDisplay=true
+Hidden=true

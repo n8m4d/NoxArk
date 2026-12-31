@@ -2,7 +2,7 @@
 Name=NoxArk Keyboard
 Comment=Change the keyboard layout without logging out
 Exec=nx-ui keyboard
-Icon=input-keyboard
+Icon=noxark-keyboard
 Terminal=false
 Type=Application
 Categories=Settings;DesktopSettings;

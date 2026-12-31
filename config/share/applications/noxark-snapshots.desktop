@@ -2,7 +2,7 @@
 Name=NoxArk Snapshots
 Comment=Open Btrfs Assistant or Timeshift depending on the filesystem
 Exec=nx-ui snapshots
-Icon=btrfs-assistant
+Icon=noxark-snapshots
 Terminal=false
 Type=Application
 Categories=System;

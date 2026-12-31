@@ -2,7 +2,7 @@
 Name=NoxArk Toolkits
 Comment=DarkArc module inventory and installation
 Exec=nx-ui toolkit
-Icon=applications-system
+Icon=noxark-toolkits
 Terminal=false
 Type=Application
 Categories=System;

@@ -2,7 +2,7 @@
 Name=NoxArk Screenshot
 Comment=Select and annotate a screen region
 Exec=nx-ui screenshot
-Icon=camera-photo
+Icon=noxark-screenshot
 Terminal=false
 Type=Application
 Categories=Graphics;

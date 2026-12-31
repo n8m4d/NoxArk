@@ -1,6 +1,6 @@
 # NoxArk
 
-**NoxArk · Arch-based Hyprland desktop · 0.9.9-preview.6 “Welcome”**
+**NoxArk · Arch-based Hyprland desktop · 0.9.9-preview.9 “App Identity”**
 
 NoxArk is a cyan and violet cybersecurity workstation built on Arch Linux. It includes a legible terminal, graphical maintenance, optional lab toolkits, recovery tools and a bilingual first-run guide. This preview is an additive desktop installation, not a standalone ISO or a certified security product.
 
@@ -13,17 +13,17 @@ Use an updated x86_64 Arch installation with systemd, an ordinary user with sudo
 ```bash
 git clone --depth 1 https://github.com/n8m4d/NoxArk.git ~/NoxArk-src
 cd ~/NoxArk-src
-grep -Fxq "0.9.9-preview.6" VERSION
+grep -Fxq "0.9.9-preview.9" VERSION
 sha256sum -c --quiet --strict SHA256SUMS
 bash install.sh
 ```
 
-For an existing NoxArk checkout at preview.5, update the source and verify it, then deploy the profile. No new system packages are required by preview.6:
+For an existing NoxArk checkout at preview.7, update the source and verify it, then deploy the profile. No new system packages are required by preview.9:
 
 ```bash
 cd ~/NoxArk
 git pull --ff-only
-grep -Fxq "0.9.9-preview.6" VERSION
+grep -Fxq "0.9.9-preview.9" VERSION
 sha256sum -c --quiet --strict SHA256SUMS
 bash noxark.sh desktop-update
 ```
@@ -34,7 +34,7 @@ NoxArk keeps release directories, an independent controller and rollback in the 
 
 ## Getting started
 
-Open **Super+A → NoxArk Welcome** for an offline English/Spanish guide with shortcuts, package management, maintenance, recovery, network privacy, capture and virtualization. It opens once on the first successful NoxArk desktop launch; it can always be reopened. The default interface is English. US International remains the default keyboard, with other layouts selectable from Wofi.
+Open **Super+A → NoxArk Welcome** for an offline English/Spanish guide with shortcuts, package management, maintenance, recovery, network privacy, capture and virtualization. The guide opens at login until you check **Don’t show at startup**. It can always be reopened from Wofi, and the preference can be unchecked there. The default interface is English, with an explicit EN/ES language switch. US International remains the default keyboard, with other layouts selectable from Wofi.
 
 | Shortcut | Action |
 |---|---|
@@ -57,6 +57,8 @@ Open **Super+A → NoxArk Welcome** for an offline English/Spanish guide with sh
 | Super+Shift+R | OBS Studio (manual recording) |
 | Super+Shift+Q | Emergency Kitty terminal |
 
+Wofi displays icons at 36 px. Native apps retain their own names and icon identifiers; only NoxArk utilities have custom cyan/violet icons. Duplicate legacy aliases are hidden without removing any installed app.
+
 Three-finger horizontal swipes switch workspaces; natural scrolling is enabled for the touchpad. Kitty uses CaskaydiaMono Nerd Font Mono SemiBold at 16 pt. Five interchangeable wallpapers, a consistent dark GTK/Qt theme, Code - OSS, Obsidian and CherryTree are included. Existing personal evidence, notes and screenshots are not renamed; fresh paths use English.
 
 ## Identity
@@ -76,3 +78,7 @@ NetworkManager, Blueman, Mullvad and Firewalld have dedicated launchers. Service
 This release was checked with simulated transactions and local regression tests. Hardware acceptance is still required; use a spare system or disk and test login, updates, snapshot recovery, audio, networking, lock/unlock, keyboard, VM startup and rollback. See [ISO readiness](docs/iso-readiness.md). Calamares and a bootable ISO are the next milestone, not included or validated here.
 
 Further historical implementation details are retained under [docs](docs/) (some reference guides are in Spanish).
+
+## Optional GRUB appearance
+
+Raven Eclipse adds the NoxArk identity to an existing conventional Arch GRUB installation. The normal desktop update never changes the boot configuration. Back up the system and separate boot/EFI partitions, verify rescue media, then review [GRUB appearance](docs/grub.md). Apply only on a supported GRUB installation with `sudo python3 grub/appearance.py apply`; restore with `sudo python3 grub/appearance.py restore`. No GRUB installation, EFI/partition changes or automatic reboot.

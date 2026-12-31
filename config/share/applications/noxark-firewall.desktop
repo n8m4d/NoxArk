@@ -1,9 +1,9 @@
 [Desktop Entry]
-Name=NoxArk Firewall
+Name=Firewall Setup
 Comment=Local firewall management and optional activation
 Keywords=Firewall;Firewalld;Security;Network;
 Exec=nx-ui firewall
-Icon=security-high
+Icon=noxark-firewall-setup
 Terminal=false
 Type=Application
 Categories=Settings;Security;

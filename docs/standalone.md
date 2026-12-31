@@ -41,6 +41,6 @@ Estos comandos son ejemplos independientes, no una secuencia. El rollback restau
 
 ## Firewall
 
-Super+A abre Wofi; busca **NoxArk Firewall** o cortafuegos. Con firewalld activo abre firewall-config directamente. Si está inactivo, abre Kitty, explica el impacto y solicita confirmación y sudo. Cancelar no activa servicios. Si hay otro firewall conocido o SSH, se detiene. No se reemplazan reglas ni se modifica otro firewall. Comprueba las zonas, Mullvad y conectividad de laboratorio. No se detectan todas las reglas manuales existentes.
+Super+A abre Wofi; busca **Firewall Setup** o cortafuegos. Con firewalld activo abre firewall-config directamente. Si está inactivo, abre Kitty, explica el impacto y solicita confirmación y sudo. Cancelar no activa servicios. Si hay otro firewall conocido o SSH, se detiene. No se reemplazan reglas ni se modifica otro firewall. Comprueba las zonas, Mullvad y conectividad de laboratorio. No se detectan todas las reglas manuales existentes.
 
 La prueba automatizada renombra la copia de origen, arranca Hyprland simulado desde una carpeta distinta y verifica mantenimiento, módulos, rollback y desactivación/reactivación. Se comprobó también la migración de 0.9.8-preview.1 a 0.9.8-preview.2 con el paquete original. Si vuelves a una versión anterior, sus acciones de notas/evidencias conservan el comportamiento histórico; evita usarlas hasta regresar a la versión nueva. No sustituye el ensayo físico de Wofi, SDDM, Firewalld o GPU.

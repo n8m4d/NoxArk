@@ -1,8 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=Yazi · NoxArk
+Name=Yazi File Manager
+Comment=Terminal file manager
 Exec=nx-ui files %f
-Icon=folder
+TryExec=yazi
+Icon=yazi
 Terminal=false
 MimeType=inode/directory;
-Categories=System;FileManager;
+Categories=System;FileManager;FileTools;
+Keywords=File;Manager;Explorer;

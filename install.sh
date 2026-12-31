@@ -33,6 +33,10 @@ bash tests/creative-tools.sh
 bash tests/virtualization.sh
 PYTHONDONTWRITEBYTECODE=1 python tests/branding.py
 PYTHONDONTWRITEBYTECODE=1 python tests/welcome.py
+PYTHONDONTWRITEBYTECODE=1 python tests/welcome-state.py
+PYTHONDONTWRITEBYTECODE=1 python tests/greeter-translate.py
+PYTHONDONTWRITEBYTECODE=1 python tests/grub-theme.py
+PYTHONDONTWRITEBYTECODE=1 python tests/menu.py
 PYTHONDONTWRITEBYTECODE=1 python tests/maintenance-core.py
 bash tests/keyboard.sh
 PYTHONDONTWRITEBYTECODE=1 python tests/keyboard-manager.py

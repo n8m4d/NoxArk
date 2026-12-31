@@ -2,7 +2,7 @@
 Name=NoxArk Guard
 Comment=System recovery and isolated workspaces
 Exec=nx-ui guard
-Icon=security-high
+Icon=noxark-guard
 Terminal=false
 Type=Application
 Categories=System;Security;

@@ -2,7 +2,7 @@
 Name=NoxArk Virtualization
 Comment=Local lab virtualization
 Exec=nx-ui virtualization
-Icon=applications-system
+Icon=noxark-virtualization
 Terminal=false
 Type=Application
 Categories=System;

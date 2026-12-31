@@ -36,7 +36,7 @@ Pruebas de desarrollo: estados sintéticos de Bluetooth, daemon VPN, interfaz, c
 El panel prioriza IP, VPN y Bluetooth y deja los indicadores detallados de CPU/RAM disponibles en btop (perfil Defensa), para reducir el riesgo de saturar pantallas de 1366 px. El tooltip contiene la fecha y la IP completa. La distribución visual en hardware real sigue pendiente.
 
 
-## NoxArk Network y Firewall (0.9.8)
+## Advanced Network Configuration y Firewall (0.9.8)
 Waybar muestra un icono de red sin SSID ni IP adicional. Clic abre `nm-connection-editor`; clic derecho inicia `nm-applet --indicator` sólo si NetworkManager ya está activo, no se encuentra abierto. El interruptor de IP no oculta el applet; ciérralo antes de compartir pantalla si sus menús revelan información de red. No se activa ni migra un gestor de redes existente. En instalación limpia futura, configurar NetworkManager de manera deliberada en Calamares. 
 
-`firewall-setup` es independiente del instalador: si firewalld ya está activo, conserva su configuración; si detecta otro firewall de systemd activo o habilitado, se detiene. No detecta todas las configuraciones manuales nftables. Confirma sólo desde TTY local después de revisar el sistema y las conexiones VPN. Después, NoxArk Firewall (Wofi) abre firewall-config. No se cambian zonas, reglas o políticas automáticamente. Verifica VPN y redes de laboratorio antes de usar como sistema principal.
+`firewall-setup` es independiente del instalador: si firewalld ya está activo, conserva su configuración; si detecta otro firewall de systemd activo o habilitado, se detiene. No detecta todas las configuraciones manuales nftables. Confirma sólo desde TTY local después de revisar el sistema y las conexiones VPN. Después, Firewall Setup (Wofi) abre firewall-config. No se cambian zonas, reglas o políticas automáticamente. Verifica VPN y redes de laboratorio antes de usar como sistema principal.

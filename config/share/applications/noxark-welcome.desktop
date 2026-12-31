@@ -2,7 +2,7 @@
 Name=NoxArk Welcome
 Comment=Getting started in English and Spanish
 Exec=nx-ui welcome
-Icon=help-about
+Icon=noxark-welcome
 Terminal=false
 Type=Application
 Categories=System;

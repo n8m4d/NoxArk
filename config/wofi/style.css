@@ -1,3 +1,9 @@
 window {background:#090c14; border:2px solid #00e5ff;border-radius:15px;color:#e6edf7;font-family:"CaskaydiaMono Nerd Font",monospace; font-size:16px; font-weight:600;}
 #input,#entry {background:#121626;color:#e6edf7;margin:5px;padding:8px;border-radius:9px;}
 #entry:selected {background:#34234d;color:#00e5ff;}
+
+/* Larger visual targets with recognizable native icons. */
+#img { margin: 0 12px 0 3px; }
+#entry { min-height: 35px; padding: 5px 10px; margin:3px 5px; }
+#text { font-size:16px; font-weight:600; }
+#entry:selected #text { color:#00e5ff; }

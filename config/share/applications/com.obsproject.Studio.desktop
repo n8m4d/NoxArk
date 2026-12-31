@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OBS Studio
+Comment=Recording and streaming studio
+Exec=nx-ui recording
+TryExec=obs
+Icon=com.obsproject.Studio
+Terminal=false
+Categories=AudioVideo;Recorder;
