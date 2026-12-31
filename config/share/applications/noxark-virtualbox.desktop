@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=NoxArk VirtualBox
+Comment=Virtualización local de laboratorio
+Exec=nx-ui virtualbox
+Icon=virtualbox
+Terminal=false
+Type=Application
+Categories=System;

@@ -17,3 +17,8 @@ recovery-btrfs	extra	snapper	Snapshots de subvolúmenes Btrfs
 recovery-btrfs	extra	btrfs-assistant	Interfaz gráfica de Snapper y Btrfs
 greeter	extra	sddm	Gestor de inicio gráfico opcional (no se activa automáticamente)
 backup	extra	restic	Copias independientes cifradas; configuración manual
+virtualization-vbox	extra	virtualbox	Hypervisor oficial en Arch
+virtualization-vbox	extra	virtualbox-host-dkms	Modulos de host con reconstruccion DKMS
+virtualization-vbox	extra	virtualbox-guest-iso	ISO oficial Guest Additions
+virtualization-vbox	extra	dkms	Construccion de modulos por kernel
+virtualization-vbox	core	base-devel	Compilador y herramientas para DKMS

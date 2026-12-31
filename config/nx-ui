@@ -60,6 +60,13 @@ case "$1" in
  toolkit-plan|toolkit-install)
   [[ ${2:-} =~ ^(audit30|audit70|darkarc-network|darkarc-audit|darkarc-wireless|darkarc-forensics)$ ]] || exit 2
   terminal --title "NoxArk Toolkits" "$c/nx-toolkit-terminal" "${1#toolkit-}" "$2" ;;
+ virtualization) exec python3 -B "$c/virtualization_gui.py" ;;
+ virt-terminal)
+  [[ ${2:-} =~ ^(vbox-plan|vbox-install|vbox-usb)$ ]] || exit 2
+  terminal --title "NoxArk Virtualization" "$c/nx-virt-terminal" "$2" ;;
+ virtualbox)
+  command -v VirtualBox >/dev/null || { notify-send 'NoxArk Virtualization' 'Instala primero el módulo de VirtualBox.' || true; exec nx-ui virtualization; }
+  exec VirtualBox ;;
  network) exec bash "$c/nx-auth" launch nm-connection-editor ;;
  wifi)
   if ! systemctl is-active --quiet NetworkManager.service; then notify-send 'NoxArk Network' 'NetworkManager no está activo. No se migrará tu red automáticamente.' || true; exit 1; fi

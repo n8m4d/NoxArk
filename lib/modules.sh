@@ -12,13 +12,14 @@ module_catalog() {
     printf '%-14s %-8s %-23s DarkArc / %s\n' "$suite" "$repo" "$package" "$category"
   done < "$root/packages/darkarc.tsv"
   echo 'Subconjuntos: darkarc-network, darkarc-audit, darkarc-wireless, darkarc-forensics.'
+  echo 'Virtualización: los módulos agregan headers de los kernels oficiales instalados.'
 }
 module_targets() {
   local selected=$1 module repo package purpose found=0
   if [[ $selected =~ ^(audit30|audit70|darkarc-network|darkarc-audit|darkarc-wireless|darkarc-forensics)$ ]]; then
     darkarc_targets "$selected"; return $?
   fi
-  [[ $selected =~ ^(defense|productivity|training|privacy|connectivity|recovery-btrfs|greeter|backup)$ ]] || {
+  [[ $selected =~ ^(defense|productivity|training|privacy|connectivity|recovery-btrfs|greeter|backup|virtualization-vbox)$ ]] || {
     echo 'Módulo inválido; usa modules para consultar el catálogo.' >&2; return 2; }
   while IFS=$'\t' read -r module repo package purpose; do
     [[ $module == "$selected" ]] || continue
@@ -28,6 +29,10 @@ module_targets() {
     found=1
   done < "$root/packages/modules.tsv"
   ((found)) || return 2
+  if [[ $selected == virtualization-vbox ]]; then
+    virt_headers || return 1
+  fi
+  return 0
 }
 darkarc_targets() {
   local selected=$1 suite category repo package version found=0
@@ -65,6 +70,12 @@ module_install() {
   local -a targets=()
   entries=$(module_targets "$selected") || return $?
   module_plan "$selected" || return $?
+  if [[ $selected == virtualization-vbox ]]; then
+    virt_preflight || return 1
+    echo 'Los paquetes oficiales pueden instalar hooks DKMS y archivos de carga de módulos. No se habilitan servicios manualmente.'
+  elif declare -F virt_no_guests >/dev/null; then
+    virt_no_guests || return 1
+  fi
   while IFS= read -r target; do targets+=("$target"); done <<< "$entries"
   echo 'Se realizará una actualización normal de Arch y se instalarán los paquetes oficiales del módulo.'
   echo 'Revisa los conflictos y cambios propuestos por pacman. No se activan servicios ni se realizan capturas, auditorías o conexiones.'

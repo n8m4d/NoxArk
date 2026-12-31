@@ -123,7 +123,7 @@ desktop_install_inner() {
   dest=$(mktemp -d "$store/$ver.XXXXXX") || return 1
   printf "%s\n" "$fingerprint" > "$dest/source.id" || return 1
   cp -R "$root"/{assets,config,VERSION} "$dest/" || return 1
-  chmod 700 "$dest/config/nx-ui" "$dest/config/nx-net" "$dest/config/nx-sandbox" "$dest/config/nx-guard" "$dest/config/nx-keyboard" "$dest/config/nx-code" "$dest/config/nx-guard-run" "$dest/config/nx-firewall-setup" "$dest/config/nx-maintenance" "$dest/config/nx-maintenance-terminal" "$dest/config/nx-auth" "$dest/config/nx-auth-terminal" "$dest/config/nx-capture" "$dest/config/nx-toolkit-terminal" || return 1
+  chmod 700 "$dest/config/nx-ui" "$dest/config/nx-net" "$dest/config/nx-sandbox" "$dest/config/nx-guard" "$dest/config/nx-keyboard" "$dest/config/nx-code" "$dest/config/nx-guard-run" "$dest/config/nx-firewall-setup" "$dest/config/nx-maintenance" "$dest/config/nx-maintenance-terminal" "$dest/config/nx-auth" "$dest/config/nx-auth-terminal" "$dest/config/nx-capture" "$dest/config/nx-toolkit-terminal" "$dest/config/nx-virt-terminal" || return 1
   cp "$root/packages/darkarc.tsv" "$dest/config/toolkit.tsv" || return 1
   printf "%s\n" "${keyboard:-us-intl}" > "$dest/keyboard" || return 1
   cp "$dest/config/zsh/zshrc" "$dest/config/zsh/.zshrc" || return 1
@@ -179,6 +179,7 @@ desktop_packages() {
   done
   # Only a full system upgrade is supported on Arch; never refresh selected packages alone.
   desktop_preflight || return 1
+  if declare -F virt_no_guests >/dev/null; then virt_no_guests || return 1; fi
   local audit_state transaction rc=0
   umask 077
   audit_state=${XDG_STATE_HOME:-$HOME/.local/state}/noxark/package-transactions

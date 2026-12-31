@@ -7,6 +7,7 @@ source "$root/lib/inspect.sh"
 source "$root/lib/modules.sh"
 source "$root/lib/connectivity.sh"
 source "$root/lib/maintenance.sh"
+source "$root/lib/virtualization.sh"
 sub=${1:---help}
 if (($#)); then shift; fi
 keyboard=
@@ -24,7 +25,7 @@ if [[ -z $keyboard && $sub =~ ^(plan|desktop-plan|install|desktop-install|deskto
 fi
 case $sub in
   --version) printf 'NoxArk %s\n' "$(<"$root/VERSION")" ;;
-  --help|-h) echo "NoxArk $(cat "$root/VERSION") · plan | install [--kb latam|es|us|us-intl] | doctor | baseline | desktop-plan | desktop-deps | desktop-install | desktop-start | desktop-verify | desktop-restore | rollback | desktop-update | desktop-deactivate | desktop-reactivate | connectivity-setup | firewall-setup | maintenance-check | maintenance-status | maintenance-update | maintenance-health | auth-status | modules | module-plan <módulo> | module-install <módulo>" ;;
+  --help|-h) echo "NoxArk $(cat "$root/VERSION") · plan | install [--kb latam|es|us|us-intl] | doctor | baseline | desktop-plan | desktop-deps | desktop-install | desktop-start | desktop-verify | desktop-restore | rollback | desktop-update | desktop-deactivate | desktop-reactivate | connectivity-setup | firewall-setup | maintenance-check | maintenance-status | maintenance-update | maintenance-health | auth-status | virtualization-status | virtualbox-usb | modules | module-plan <módulo> | module-install <módulo>" ;;
   connectivity-setup) baseline >/dev/null; connectivity_setup ;;
   firewall-setup) baseline >/dev/null; firewall_setup ;;
   maintenance-check) exec python3 -B "$root/config/maintenance_core.py" check ;;
@@ -32,6 +33,8 @@ case $sub in
   maintenance-update) baseline >/dev/null; maintenance_update ;;
   maintenance-health) baseline >/dev/null; maintenance_health ;;
   auth-status) exec bash "$root/config/nx-auth" status ;;
+  virtualization-status) virt_status ;;
+  virtualbox-usb) baseline >/dev/null; virt_usb ;;
   modules) module_catalog ;;
   module-plan) baseline >/dev/null; module_plan "$module_selected" ;;
   module-install) baseline >/dev/null; module_install "$module_selected" ;;

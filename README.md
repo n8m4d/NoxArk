@@ -1,6 +1,6 @@
 # NoxArk
 
-**Arch Linux · Hyprland · Desktop Preview 0.9.9-preview.3**
+**Arch Linux · Hyprland · Desktop Preview 0.9.9-preview.5**
 
 NoxArk convierte una instalación mínima de Arch Linux en un escritorio para trabajar en ciberseguridad. Integra un entorno gráfico en tonos cian y violeta, terminal, editor y explorador de archivos. La instalación conserva el arranque de Arch y guarda el perfil por separado.
 
@@ -22,7 +22,7 @@ US International (`us-intl`) es el predeterminado de instalaciones nuevas. Tambi
 Copia y pega esta línea completa. Descarga la rama principal de [n8m4d/NoxArk](https://github.com/n8m4d/NoxArk) en una carpeta nueva.
 
 ```bash
-sudo pacman -S --needed git && git clone --depth 1 https://github.com/n8m4d/NoxArk.git ~/NoxArk-src && cd ~/NoxArk-src && grep -Fxq "0.9.9-preview.3" VERSION && bash install.sh
+sudo pacman -S --needed git && git clone --depth 1 https://github.com/n8m4d/NoxArk.git ~/NoxArk-src && cd ~/NoxArk-src && grep -Fxq "0.9.9-preview.5" VERSION && bash install.sh
 ```
 
 Pacman puede pedirte la contraseña y confirmación. Revisa la lista de paquetes antes de aceptar. El instalador verifica los archivos contra `SHA256SUMS`, comprueba el sistema, actualiza Arch completamente e instala las dependencias oficiales, prueba el perfil en una carpeta temporal, lo activa y arranca Hyprland. Las sumas detectan cambios respecto del manifiesto incluido en el repositorio. No autentican al autor.
@@ -30,7 +30,7 @@ Pacman puede pedirte la contraseña y confirmación. Revisa la lista de paquetes
 Si ya tienes esta versión en `~/NoxArk-src` y se interrumpió la instalación, reanúdala sin volver a clonar.
 
 ```bash
-cd ~/NoxArk-src && grep -Fxq "0.9.9-preview.3" VERSION && bash install.sh
+cd ~/NoxArk-src && grep -Fxq "0.9.9-preview.5" VERSION && bash install.sh
 ```
 
 ## Volver a iniciar el escritorio
@@ -247,3 +247,6 @@ NoxArk importa la sesión local verificada de logind (incluido XDG_SESSION_ID) y
 
 ### Preview.3 · Creative Tools y Toolkits
 Tema GTK3/GTK4 y paleta Qt5/Qt6 Obsidian, notas Obsidian/CherryTree, capturas Grim/Slurp/Swappy y grabación local mediante OBS Studio. **Super+A → NoxArk Toolkits** muestra inventario y permite la instalación voluntaria de Audit30/Audit70. Consulta [Apariencia, utilidades y perfiles](docs/creative-tools.md).
+
+### Preview.5 · Virtualization
+Wofi → NoxArk Virtualization: diagnóstico, instalación de VirtualBox oficial con DKMS y headers automáticos según kernels instalados, ISO Guest Additions y USB opcional. VMware queda deliberadamente excluido por compatibilidad con Arch rolling. No AUR, no ajustes de kernel/firmware automáticos. [Guía de virtualización](docs/virtualization.md).

@@ -1,0 +1,5 @@
+# kernel	repo	headers
+linux	core	linux-headers
+linux-lts	core	linux-lts-headers
+linux-zen	extra	linux-zen-headers
+linux-hardened	extra	linux-hardened-headers

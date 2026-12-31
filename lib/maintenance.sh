@@ -5,6 +5,7 @@ maintenance_update() (
     echo 'Usa una terminal interactiva local. No se actualiza desde SSH o en segundo plano.' >&2; return 1; }
   umask 077
   desktop_preflight || return 1
+  if declare -F virt_no_guests >/dev/null; then virt_no_guests || return 1; fi
   state=${XDG_STATE_HOME:-$HOME/.local/state}/noxark/maintenance
   [[ ! -L $state && ! -L ${state%/*} ]] || return 1
   mkdir -p "$state/transactions" || return 1
@@ -76,6 +77,7 @@ maintenance_update() (
     systemctl --failed --no-pager | tee "$log/failed-services" || true
     desktop_verify_config && printf 'hyprland_config=ok\n' >> "$log/status" || {
       printf 'hyprland_config=review\n' >> "$log/status"; echo 'Revisa la configuración de Hyprland antes de reiniciar.'; }
+    if command -v VirtualBox >/dev/null; then echo 'Después de reiniciar, verifica vboxdrv y DKMS en NoxArk Virtualization.'; fi
     echo 'Revisa cambios de kernel, red y servicios. Reinicia voluntariamente cuando hayas guardado tu trabajo; no se reinicia automáticamente.'
   else
     echo 'Pacman no completó la operación. Lee los errores y no reinicies o fuerces otra actualización sin evaluar la recuperación.'

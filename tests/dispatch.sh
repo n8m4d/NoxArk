@@ -6,7 +6,7 @@ fixture=$(mktemp -d)
 trap 'rm -rf -- "$fixture"' EXIT
 mkdir -p "$fixture/lib" "$fixture/packages" "$fixture/bin"
 cp noxark.sh "$fixture/"
-cp lib/inspect.sh lib/desktop.sh lib/modules.sh lib/connectivity.sh lib/maintenance.sh "$fixture/lib/"
+cp lib/inspect.sh lib/desktop.sh lib/modules.sh lib/connectivity.sh lib/maintenance.sh lib/virtualization.sh "$fixture/lib/"
 printf 'baseline() { return 0; }\n' > "$fixture/lib/base.sh"
 printf 'kitty\nyazi\n' > "$fixture/packages/desktop.candidates"
 printf '#!/bin/bash\ncase "$1" in -Si) [[ $2 == extra/* ]];; -Q|-Qq) echo mock;; *) exit 1;; esac\n' > "$fixture/bin/pacman"

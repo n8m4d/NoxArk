@@ -23,6 +23,7 @@ modules = [line.split("\t") for line in (root / "packages/modules.tsv").read_tex
            if line and not line.startswith("#")]
 legacy = [line.split("\t") for line in (root / "packages/darkarc.tsv").read_text().splitlines()
           if line and not line.startswith("#")]
+headers = [line.split("\t") for line in (root/"packages/virtualization-kernels.tsv").read_text().splitlines() if line and not line.startswith("#")]
 missing = []
 print("module\trepo\tpackage\tversion")
 for pkg in base:
@@ -41,6 +42,9 @@ for suite, category, repo, pkg, old_version in legacy:
         missing.append(f"{repo}/{pkg}")
     else:
         print(f"{suite}\t{repo}\t{pkg}\t{db[repo][pkg]}")
+for kernel, repo, pkg in headers:
+    if pkg not in db[repo]: missing.append(f"{repo}/{pkg}")
+    else: print(f"virtualization-kernel\t{repo}\t{pkg}\t{db[repo][pkg]}")
 if missing:
     raise SystemExit(f"Missing packages: {missing}")
-print(f"# OK: {len(base)} desktop + {len(modules)} module entries + {len(legacy)} legacy entries; no missing packages.")
+print(f"# OK: {len(base)} desktop + {len(modules)} module entries + {len(legacy)} legacy entries + {len(headers)} kernel header alternatives; no missing packages.")

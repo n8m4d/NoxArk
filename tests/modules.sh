@@ -20,8 +20,8 @@ sudo() {
  [[ ${FAIL:-0} == 0 ]] || return 8
  touch "$temp/installed"
 }
-awk -F '\t' '!/^#/ {if (NF!=4 || seen[$1 SUBSEP $3]++) exit 1; n[$1]++} END {if(length(n)!=8)exit 1}' packages/modules.tsv
-[[ $(module_catalog | wc -l) == 119 ]]
+awk -F '\t' '!/^#/ {if (NF!=4 || seen[$1 SUBSEP $3]++) exit 1; n[$1]++} END {if(length(n)!=9)exit 1}' packages/modules.tsv
+[[ $(module_catalog | wc -l) == 125 ]]
 [[ $(module_targets audit30 | wc -l) == 30 ]]
 [[ $(module_targets audit70 | wc -l) == 70 ]]
 [[ $(module_targets darkarc-network | wc -l) == 35 ]]

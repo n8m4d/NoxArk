@@ -30,6 +30,7 @@ bash tests/standalone.sh
 bash tests/maintenance.sh
 bash tests/auth.sh
 bash tests/creative-tools.sh
+bash tests/virtualization.sh
 PYTHONDONTWRITEBYTECODE=1 python tests/maintenance-core.py
 bash tests/keyboard.sh
 PYTHONDONTWRITEBYTECODE=1 python tests/keyboard-manager.py

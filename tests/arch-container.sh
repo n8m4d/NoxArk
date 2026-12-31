@@ -7,11 +7,15 @@ cd "$(dirname "$0")/.."
 grep -Fxq 'ID=arch' /etc/os-release
 sha256sum -c --quiet --strict SHA256SUMS
 mapfile -t desktop < packages/desktop.candidates
-mapfile -t optional < <(awk -F '\t' 'NR==FNR {seen[$1]=1; next} !/^#/ && !seen[$3]++ {print $2"/"$3}' packages/desktop.candidates packages/modules.tsv)
+mapfile -t optional < <(awk -F '\t' 'NR==FNR {seen[$1]=1; next} !/^#/ && $1 !~ /^virtualization-/ && !seen[$3]++ {print $2"/"$3}' packages/desktop.candidates packages/modules.tsv)
 pacman -Syu --noconfirm --needed "${desktop[@]}" "${optional[@]}" lua sudo pyside6 xorg-server-xvfb xorg-xauth
 # Confirm that both legacy suites resolve together without installing them by default.
 mapfile -t legacy < <(awk -F '\t' '!/^#/{print $3"/"$4}' packages/darkarc.tsv)
 pacman -Sup --needed --noconfirm --print-format '%n %v' "${legacy[@]}" > /tmp/noxark-darkarc-resolve.txt
+# Resolve host virtualization packages but do not install DKMS drivers or headers in this container.
+mapfile -t virt < <(awk -F '\t' '$1 ~ /^virtualization-/ && !seen[$3]++ {print $2"/"$3}' packages/modules.tsv)
+mapfile -t headers < <(awk -F '\t' '!/^#/{print $2"/"$3}' packages/virtualization-kernels.tsv)
+pacman -Sup --needed --noconfirm --print-format '%n %v' "${virt[@]}" "${headers[@]}" > /tmp/noxark-virtualization-resolve.txt
 pacman -Q > /tmp/noxark-packages-installed.txt
 for pkg in "${desktop[@]}" "${optional[@]}"; do pacman -Qq "${pkg#*/}" >/dev/null; done
 useradd -m -s /bin/bash noxark-ci
@@ -22,7 +26,7 @@ tar --exclude=.git -cf - . | tar -xf - -C "$sandbox/project"
 chown -R noxark-ci:noxark-ci "$sandbox/project"
 runuser -u noxark-ci -- env HOME=/home/noxark-ci XDG_DATA_HOME=/home/noxark-ci/.local/share XDG_STATE_HOME=/home/noxark-ci/.local/state bash -euc '
   cd "$1"
-  for t in check dispatch desktop shortcuts wallpaper greeter keyboard flow modules connectivity obsidian standalone maintenance auth creative-tools; do bash "tests/$t.sh"; done
+  for t in check dispatch desktop shortcuts wallpaper greeter keyboard flow modules connectivity obsidian standalone maintenance auth creative-tools virtualization; do bash "tests/$t.sh"; done
   PYTHONDONTWRITEBYTECODE=1 python tests/network-status.py
   PYTHONDONTWRITEBYTECODE=1 python tests/maintenance-core.py
   bash tests/maintenance-transaction.sh
