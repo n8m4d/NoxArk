@@ -43,7 +43,7 @@ doctor() {
       (cd "$store/current" && sha256sum --quiet -c managed.sha256) || { echo 'Hay cambios locales en el perfil'; ((failures+=1)); }
     fi
   else echo 'Sin perfil activo'; ((failures+=1)); fi
-  for cmd in start-hyprland hyprctl kitty zsh fastfetch yazi wofi waybar hyprlock hypridle makoctl wpctl firefox btop foot swaybg bluetoothctl mullvad bwrap timeshift; do
+  for cmd in start-hyprland hyprctl kitty zsh fastfetch yazi wofi waybar hyprlock hypridle makoctl wpctl firefox btop code nm-connection-editor firewall-config fwupdmgr smartctl checkupdates arch-audit pacdiff swaybg bluetoothctl mullvad bwrap timeshift btrfs-assistant; do
     if ! command -v "$cmd" >/dev/null; then echo "Falta: $cmd"; ((failures+=1)); fi
   done
   if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then

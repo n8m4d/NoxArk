@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=NoxArk Firewall
+Comment=Administración gráfica del firewall local y activación voluntaria
+Keywords=Firewall;Firewalld;Cortafuegos;Seguridad;Network;
+Exec=nx-ui firewall
+Icon=security-high
+Terminal=false
+Type=Application
+Categories=Settings;Security;

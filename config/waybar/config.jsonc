@@ -1,6 +1,6 @@
 {
   "layer": "top",
-  "height": 42,
+  "height": 46,
   "margin": "12 16 0 16",
   "spacing": 5,
   "modules-left": [
@@ -12,7 +12,10 @@
     "clock"
   ],
   "modules-right": [
+    "network",
+    "tray",
     "custom/vpn",
+    "custom/maintenance",
     "custom/bluetooth",
     "pulseaudio",
     "battery",
@@ -75,5 +78,25 @@
     "format": "{}",
     "escape": true,
     "on-click": "nx-ui bluetooth"
+  },
+  "network": {
+    "format-wifi": "󰤨",
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰤭",
+    "tooltip": false,
+    "on-click": "nx-ui network",
+    "on-click-right": "nx-ui wifi"
+  },
+  "tray": {
+    "icon-size": 16,
+    "spacing": 5
+  },
+  "custom/maintenance": {
+    "exec": "nx-maintenance indicator",
+    "return-type": "json",
+    "interval": 30,
+    "format": "{}",
+    "escape": true,
+    "on-click": "nx-ui maintenance"
   }
 }

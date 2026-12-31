@@ -2,3 +2,5 @@ window, .view, treeview, iconview {background-color:#090c14;color:#e6edf7;}
 toolbar, headerbar, .sidebar, menubar, statusbar {background:#121626;color:#e6edf7;}
 .view:selected, treeview:selected, iconview:selected {background:#34234d;color:#e6edf7;}
 .sidebar row:selected {background:#133747;color:#00e5ff;}
+
+* {font-family:"CaskaydiaMono Nerd Font",monospace; font-weight:600;}

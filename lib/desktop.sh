@@ -61,6 +61,42 @@ desktop_link() {
   ln -s "$target" "$tmp/link" && mv -Tf "$tmp/link" "$store/$name" || { rmdir "$tmp" 2>/dev/null || :; return 1; }
   rmdir "$tmp"
 }
+# A verified, self-contained copy of the release supplies the installed controller.
+desktop_stage_controller() {
+  local dest=$1 entry file
+  mkdir -p "$dest/control" || return 1
+  (cd "$root" && sha256sum -c --quiet --strict SHA256SUMS) || return 1
+  # Copy only the checksummed source, never .git or untracked personal files.
+  (
+    cd "$root" || exit 1
+    while IFS= read -r entry; do
+      file=${entry:66}
+      [[ ${entry:0:64} =~ ^[a-f0-9]{64}$ && ${entry:64:2} == '  ' && -n $file && $file != /* && "/$file/" != */../* && -f $file && ! -L $file ]] || exit 1
+      cp --parents -- "$file" "$dest/control/" || exit 1
+    done < SHA256SUMS
+    cp SHA256SUMS "$dest/control/"
+  ) || return 1
+  (cd "$dest/control" && sha256sum -c --quiet --strict SHA256SUMS) || return 1
+}
+desktop_install_launcher() {
+  local launcher="$store/noxarkctl" bin="$HOME/.local/bin" tmp
+  if [[ -e $launcher || -L $launcher ]]; then
+    [[ -f $launcher && ! -L $launcher ]] && cmp -s "$root/bin/noxarkctl-installed" "$launcher" || {
+      echo "Lanzador NoxArk no reconocido: $launcher. No se sobrescribe." >&2; return 1; }
+  else
+    tmp=$(mktemp "$store/.launcher.XXXXXX") || return 1
+    install -m 700 "$root/bin/noxarkctl-installed" "$tmp" && mv -T "$tmp" "$launcher" || return 1
+  fi
+  if [[ -L $bin || ( -e $bin && ! -d $bin ) ]]; then
+    echo "Usa directamente: $launcher" >&2; return 0
+  fi
+  mkdir -p "$bin" || return 1
+  if [[ ! -e $bin/noxarkctl && ! -L $bin/noxarkctl ]]; then
+    ln -s "$launcher" "$bin/noxarkctl" || return 1
+  elif [[ ! -L $bin/noxarkctl || $(readlink "$bin/noxarkctl") != "$launcher" ]]; then
+    echo "Se conserva el comando existente; usa $launcher" >&2
+  fi
+}
 desktop_install() { desktop_locked desktop_install_inner; }
 desktop_install_inner() {
   local dest fingerprint current='' ver rc=0
@@ -76,15 +112,18 @@ desktop_install_inner() {
   [[ ${keyboard:-us-intl} =~ ^(latam|es|us|us-intl)$ ]] || return 1
   ver=$(<"$root/VERSION")
   [[ $ver =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$ ]] || return 1
-  fingerprint=$(cd "$root" && { find config assets profiles VERSION packages/yazi-plugins.rev -type f -print0 | sort -z | xargs -0 sha256sum; echo "${keyboard:-us-intl}"; } | sha256sum) || return 1
-  if [[ -n $current && -f $current/source.id && $(cat "$current/source.id") == "$fingerprint" && $(desktop_selected_keyboard) == "${keyboard:-us-intl}" ]]; then
+  fingerprint=$(cd "$root" && { sha256sum SHA256SUMS; echo "${keyboard:-us-intl}"; } | sha256sum) || return 1
+  if [[ -n $current && -f $current/source.id && $(cat "$current/source.id") == "$fingerprint" && $(desktop_selected_keyboard) == "${keyboard:-us-intl}" && -d $current/control && -L $store/controller && -x $store/noxarkctl ]]; then
+    desktop_install_launcher || return 1
+    (cd "$current/control" && sha256sum -c --quiet --strict SHA256SUMS) || return 1
+    desktop_link controller "$current" || return 1
     echo 'El perfil ya está actualizado. Se conserva el despliegue anterior.'
     return 0
   fi
   dest=$(mktemp -d "$store/$ver.XXXXXX") || return 1
   printf "%s\n" "$fingerprint" > "$dest/source.id" || return 1
   cp -R "$root"/{assets,config,VERSION} "$dest/" || return 1
-  chmod 700 "$dest/config/nx-ui" "$dest/config/nx-profile" "$dest/config/nx-net" "$dest/config/nx-sandbox" "$dest/config/nx-guard" "$dest/config/nx-keyboard" || return 1
+  chmod 700 "$dest/config/nx-ui" "$dest/config/nx-profile" "$dest/config/nx-net" "$dest/config/nx-sandbox" "$dest/config/nx-guard" "$dest/config/nx-keyboard" "$dest/config/nx-code" "$dest/config/nx-guard-run" "$dest/config/nx-firewall-setup" "$dest/config/nx-maintenance" "$dest/config/nx-maintenance-terminal" || return 1
   cp "$root/profiles/catalog.tsv" "$dest/config/catalog.tsv" || return 1
   printf "%s\n" "${keyboard:-us-intl}" > "$dest/keyboard" || return 1
   cp "$dest/config/zsh/zshrc" "$dest/config/zsh/.zshrc" || return 1
@@ -92,6 +131,10 @@ desktop_install_inner() {
   (cd "$dest" && desktop_paths > managed.paths) || return 1
   (cd "$dest" && { find config assets upstream -name .git -prune -o -type f -print0; printf "%s\0" VERSION keyboard plugins.rev source.id managed.paths; } | sort -z | xargs -0 sha256sum > managed.sha256) || return 1
   desktop_verify_release "$dest" || return 1
+  desktop_stage_controller "$dest" || return 1
+  desktop_install_launcher || return 1
+  # Keep the controller independent of the profile pointer, including rollback to legacy releases.
+  desktop_link controller "$dest" || return 1
   if [[ -n $current ]]; then desktop_link previous "$current" || return 1; fi
   desktop_link current "$dest" || return 1
   echo "Perfil listo en $dest"
@@ -164,8 +207,8 @@ desktop_prepare_session() {
   export NOXARK_HOME NOXARK_KB
   export YAZI_CONFIG_HOME="$NOXARK_HOME/config/yazi"
   export XDG_DATA_DIRS="$NOXARK_HOME/config/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
-  export XDG_CONFIG_DIRS="$NOXARK_HOME/config/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}"
-  export PATH="$NOXARK_HOME/config:$PATH"
+  export XDG_CONFIG_DIRS="$NOXARK_HOME/config:$NOXARK_HOME/config/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}"
+  export PATH="$NOXARK_HOME/config:$store:$PATH"
 }
 desktop_verify_config() (
   desktop_prepare_session || exit 1
@@ -175,7 +218,7 @@ desktop_verify_config() (
 desktop_start() {
   [[ -z ${WAYLAND_DISPLAY:-} && -z ${DISPLAY:-} && -z ${SSH_CONNECTION:-} ]] || { echo 'Inicia desde una TTY local libre.'; return 1; }
   local cmd
-  for cmd in start-hyprland hyprctl kitty waybar swaybg fastfetch zsh python wofi yazi mako nvim firefox hyprlock hypridle foot; do
+  for cmd in start-hyprland hyprctl kitty waybar swaybg fastfetch zsh python wofi yazi mako nvim firefox hyprlock hypridle code nm-connection-editor; do
     command -v "$cmd" >/dev/null || { echo "Falta $cmd. Comprueba desktop-deps." >&2; return 1; }
   done
   desktop_prepare_session || return 1

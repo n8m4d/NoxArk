@@ -1,6 +1,6 @@
 # Bluetooth, Mullvad y estado de red en NoxArk 0.9 preview
 
-La base incorpora BlueZ, BlueZ-utils, Blueman, Mullvad VPN, WireGuard, iproute2, curl y Foot. Mullvad VPN 2026.6-1 está en Extra de Arch y depende del paquete mullvad-vpn-daemon (incluye CLI mullvad y mullvad-daemon.service). Mullvad advierte que su aplicación distribuida por Arch no es mantenida ni soportada por ellos. No requiere AUR. Consulta https://mullvad.net/en/help/install-mullvad-app-linux y https://archlinux.org/packages/extra/x86_64/mullvad-vpn/.
+La base incorpora BlueZ, BlueZ-utils, Blueman, Mullvad VPN, WireGuard, iproute2 y curl. Mullvad VPN 2026.6-1 está en Extra de Arch y depende del paquete mullvad-vpn-daemon (incluye CLI mullvad y mullvad-daemon.service). Mullvad advierte que su aplicación distribuida por Arch no es mantenida ni soportada por ellos. No requiere AUR. Consulta https://mullvad.net/en/help/install-mullvad-app-linux y https://archlinux.org/packages/extra/x86_64/mullvad-vpn/.
 
 ## Activación
 Al instalar, NoxArk pregunta por separado si quieres habilitar e iniciar Bluetooth y el daemon de Mullvad. No empareja dispositivos, no crea cuentas, no inicia sesión, no modifica kill switch/lockdown, no activa conexiones VPN a propósito. Si ya hay configuración de Mullvad, el daemon puede ejecutar sus ajustes previos; revisa el aviso. Si declinas o falta el servicio, puedes hacerlo más tarde mediante:
@@ -29,8 +29,14 @@ nx-net auto-on
 
 Para desactivarla: `nx-net auto-off`. El perfil Clase oculta direcciones y no consulta el servicio en segundo plano ni por clic derecho. La comprobación es una sola salida HTTP; para pruebas IPv4/IPv6, DNS/WebRTC y fugas usa https://mullvad.net/check y configura la aplicación según tus necesidades. No confíes solo en el color.
 
-Super+Shift+Q abre Foot como terminal de emergencia. Kitty sigue siendo la principal; no se fuerza renderizado por software en todo el escritorio.
+Super+Shift+Q abre Kitty sin la configuración NoxArk como respaldo gráfico. Si la GPU falla, usa Ctrl+Alt+F3 y la TTY. No se fuerza renderizado por software. No se desinstala Foot de instalaciones anteriores automáticamente.
 
 Pruebas de desarrollo: estados sintéticos de Bluetooth, daemon VPN, interfaz, caché y privacidad; confirmación de servicios con mocks. Ningún dispositivo físico ni cuenta VPN real fue conectado en estas pruebas. 
 
 El panel prioriza IP, VPN y Bluetooth y deja los indicadores detallados de CPU/RAM disponibles en btop (perfil Defensa), para reducir el riesgo de saturar pantallas de 1366 px. El tooltip contiene la fecha y la IP completa. La distribución visual en hardware real sigue pendiente.
+
+
+## NoxArk Network y Firewall (0.9.8)
+Waybar muestra un icono de red sin SSID ni IP adicional. Clic abre `nm-connection-editor`; clic derecho inicia `nm-applet --indicator` sólo si NetworkManager ya está activo, no se encuentra abierto, y no estás en Clase. El applet permanece abierto si después cambias de perfil; ciérralo antes de compartir pantalla si sus menús revelan información de red. No se activa ni migra un gestor de redes existente. En instalación limpia futura, configurar NetworkManager de manera deliberada en Calamares. 
+
+`firewall-setup` es independiente del instalador: si firewalld ya está activo, conserva su configuración; si detecta otro firewall de systemd activo o habilitado, se detiene. No detecta todas las configuraciones manuales nftables. Confirma sólo desde TTY local después de revisar el sistema y las conexiones VPN. Después, NoxArk Firewall (Wofi) abre firewall-config. No se cambian zonas, reglas o políticas automáticamente. Verifica VPN y redes de laboratorio antes de usar como sistema principal.

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Independent user-local launcher. The controller remains available after rollback/deactivation.
+set -euo pipefail
+store=${XDG_DATA_HOME:-$HOME/.local/share}/noxark
+[[ ! -L $store && -L $store/controller ]] || { echo 'No hay controlador NoxArk instalado.' >&2; exit 1; }
+base=$(realpath -e -- "$store")
+release=$(realpath -e -- "$store/controller")
+[[ $(dirname -- "$release") == "$base" && -d $release/control && ! -L $release/control ]] || exit 1
+[[ -f $release/control/SHA256SUMS && ! -L $release/control/SHA256SUMS && -f $release/control/noxark.sh && ! -L $release/control/noxark.sh ]] || exit 1
+(cd -- "$release/control" && sha256sum -c --quiet --strict SHA256SUMS) || { echo 'Controlador dañado. Usa un paquete NoxArk verificado para recuperar.' >&2; exit 1; }
+exec bash "$release/control/noxark.sh" "$@"

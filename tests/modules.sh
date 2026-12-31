@@ -20,7 +20,7 @@ sudo() {
  [[ ${FAIL:-0} == 0 ]] || return 8
  touch "$temp/installed"
 }
-awk -F '\t' '!/^#/ {if (NF!=4 || seen[$1 SUBSEP $3]++) exit 1; n[$1]++} END {if(length(n)!=7)exit 1}' packages/modules.tsv
+awk -F '\t' '!/^#/ {if (NF!=4 || seen[$1 SUBSEP $3]++) exit 1; n[$1]++} END {if(length(n)!=8)exit 1}' packages/modules.tsv
 [[ $(module_catalog | wc -l) == 119 ]]
 [[ $(module_targets audit30 | wc -l) == 30 ]]
 [[ $(module_targets audit70 | wc -l) == 70 ]]
@@ -31,6 +31,7 @@ awk -F '\t' '!/^#/ {if (NF!=4 || seen[$1 SUBSEP $3]++) exit 1; n[$1]++} END {if(
 [[ $( (module_targets audit30; module_targets audit70) | sort -u | wc -l ) == 100 ]]
 [[ $(module_targets defense | wc -l) == 5 ]]
 [[ $(module_targets greeter) == extra/sddm ]]
+[[ $(module_targets backup) == extra/restic ]]
 if module_targets 'defense;evil' >/dev/null 2>&1; then exit 1; fi
 if MISS=yara module_plan defense >/dev/null; then exit 1; fi
 if MISS=yara module_install defense <<< s >/dev/null; then exit 1; fi

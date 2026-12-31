@@ -1,11 +1,11 @@
 window, viewport, scrolledwindow {background:#090c14; color:#e6edf7;}
-label, button, entry {font-family:"Noto Sans",sans-serif; font-size:13px; color:#edf3ff; text-shadow:none;}
+label, button, entry {font-family:"CaskaydiaMono Nerd Font",monospace; font-size:14px; font-weight:600; color:#edf3ff; text-shadow:none;}
 .title {font-size:23px; font-weight:800; letter-spacing:-.5px;}
-.muted, .small {color:#a3b0c9; font-size:12px;}
-.small {font-size:11px;}
-.name {font-size:14px; font-weight:700;}
-.badge {background:#0b262f; border:1px solid #165363; color:#58ecff; border-radius:16px; padding:6px 12px; font-weight:600; font-size:12px;}
-.caption {color:#b799ff; font-size:11px; font-weight:800; letter-spacing:1.2px;}
+.muted, .small {color:#a3b0c9; font-size:13px;}
+.small {font-size:13px;}
+.name {font-size:15px; font-weight:700;}
+.badge {background:#0b262f; border:1px solid #165363; color:#58ecff; border-radius:16px; padding:6px 12px; font-weight:600; font-size:13px;}
+.caption {color:#b799ff; font-size:13px; font-weight:800; letter-spacing:1.2px;}
 separator {background:#242b42; min-height:1px;}
 button, entry {background:#141a2a; border:1px solid #303951; border-radius:9px; padding:8px 16px; box-shadow:none; min-height:20px; transition:none;}
 button:hover,button:focus,entry:focus {border-color:#ad83ff;}
@@ -16,14 +16,14 @@ button.card:hover {background:#1d2036;}
 button:checked {background:#0c2934; border-color:#00e5ff;}
 button:checked .mark, button:checked .name,button.shift:checked label {color:#4aeeff;}
 button.shift {padding:3px 10px; min-height:18px; border-radius:7px;}
-button.shift label {font-size:11px; font-weight:600;}
+button.shift label {font-size:13px; font-weight:600;}
 .board {background:#101422; border:1px solid #262e46; padding:10px; border-radius:12px;}
-.key {font-family:"JetBrainsMono Nerd Font",monospace; font-size:13px; font-weight:600; min-width:28px; min-height:28px; color:#e4eaf9; background:#1d2538; border:1px solid #303b55; border-radius:6px;}
-.special {font-size:11px;color:#abbad7;background:#171d30;}
+.key {font-family:"CaskaydiaMono Nerd Font Mono",monospace; font-size:14px; font-weight:600; min-width:28px; min-height:28px; color:#e4eaf9; background:#1d2538; border:1px solid #303b55; border-radius:6px;}
+.special {font-size:13px;color:#abbad7;background:#171d30;}
 .key.dead {color:#d3adff;background:#302148;border-color:#7752a7;}
 .key.accent,.key.pressed {color:#07131c;background:#4eeaff;border-color:#4eeaff;}
-.hint {color:#c3abff; font-size:12px;}
-entry {background:#101522; font-size:15px; padding:8px 12px; caret-color:#00e5ff;}
+.hint {color:#c3abff; font-size:13px;}
+entry {background:#101522; font-size:16px; padding:8px 12px; caret-color:#00e5ff;}
 entry:focus {border-color:#00e5ff;}
 entry selection {background:#604490;color:white;}
 button.primary {background:#38e6fa;border-color:#38e6fa;}

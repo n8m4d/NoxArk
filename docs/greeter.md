@@ -9,7 +9,7 @@
 
 ## Activación por etapas (Arch Linux)
 
-Primero instala/actualiza el perfil NoxArk con tu usuario normal. Comprueba que abre desde TTY y que Kitty, Foot y el lock funcionan; conserva otra TTY disponible. Desde el ZIP de esta versión, descomprimido en una carpeta de confianza:
+Primero instala/actualiza el perfil NoxArk con tu usuario normal. Comprueba que abre desde TTY y que Kitty y el lock funcionan; conserva otra TTY disponible. Desde el ZIP de esta versión, descomprimido en una carpeta de confianza:
 
 ```bash
 sha256sum -c --quiet --strict SHA256SUMS
@@ -49,3 +49,7 @@ El diseño se entrega como código de previsualización. El arranque real, la au
 Referencias oficiales: [SDDM Theming](https://github.com/sddm/sddm/blob/develop/docs/THEMING.md), [paquete Arch SDDM](https://archlinux.org/packages/extra/x86_64/sddm/), [Hyprlock](https://wiki.hypr.land/hypr-ecosystem/user/hyprlock/), [Hypridle](https://wiki.hypr.land/hypr-ecosystem/user/hypridle/).
 
 **Pruebas de 0.9.4:** el tema QML se cargó y renderizó realmente en Qt 6.10.2 de manera aislada a 1366×768 y 1920×1080, con objetos ficticios que implementan la interfaz de SDDM. Se comprobó que el formulario no envía usuario vacío, delega la sesión y credenciales al objeto de prueba, borra el campo contraseña al enviar, evita doble envío y vuelve a permitir entrada al simular un rechazo. No se conectó PAM ni se intentó autenticar una cuenta. El script `tests/greeter-qt.py` reproduce la prueba con PySide6; el workflow Arch lo incluye como dependencia de pruebas, no como requisito del escritorio. El catálogo oficial confirmó SDDM 0.21.0-7 y las dependencias; `pacman` real resolvió en modo sólo impresión 457 entradas para escritorio + SDDM (782,969,058 bytes). No hubo instalación de paquetes de sistema ni arranque real de SDDM. Las pruebas de los cinco fondos y regresiones del instalador también pasaron. Las limitaciones de Hyprlock y de suspensión siguen pendientes.
+
+La nueva tipografía del tema 0.9.8 se incluye en el origen. Si ya instalaste el tema opcional de SDDM, el perfil de usuario no reemplaza sus archivos del sistema. Revisa el tema en modo prueba y actualiza manualmente sólo si quieres, haciendo copia de seguridad; no reinicies SDDM mientras hay una sesión activa.
+
+Para actualizar sólo la tipografía del tema ya instalado (si tienes SDDM con el tema de 0.9.7-preview.2), comprueba primero que el archivo existente coincide con la edición anterior: `sha256sum /usr/share/sddm/themes/noxark/Main.qml` debe devolver `4f22e39aecc0dafe8426bf9733595b93be8e36e732324d7a7dad1386a1cbc504`. Si no coincide, conserva tus cambios y revisa antes de sustituir. Haz una copia local del archivo original y prueba el tema nuevo en modo prueba; sólo entonces puedes copiar manualmente `greeter/noxark/Main.qml` de esta versión sobre el propio archivo de NoxArk con `sudo install -m 0644 greeter/noxark/Main.qml /usr/share/sddm/themes/noxark/Main.qml`. No reinicies SDDM durante una sesión activa; los cambios aparecen al siguiente ingreso. No se modifica PAM.

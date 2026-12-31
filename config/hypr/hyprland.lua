@@ -19,9 +19,10 @@ hl.config({
 hl.on("hyprland.start", function()
  for _,cmd in ipairs({"wall","bar","dock","notify","services"}) do hl.exec_cmd("nx-ui "..cmd) end
 end)
-for key,cmd in pairs({W="wallpaper-toggle",Q="term",E="files",A="menu",N="edit",F="web",X="session",M="profile",L="lock",P="action"}) do
+for key,cmd in pairs({W="wallpaper-toggle",Q="term",E="files",A="menu",N="edit",F="web",X="session",M="maintenance",L="lock",P="action"}) do
  hl.bind("SUPER + "..key,hl.dsp.exec_cmd("nx-ui "..cmd))
 end
+hl.bind("SUPER + SHIFT + M",hl.dsp.exec_cmd("nx-ui profile"))
 hl.bind("SUPER + G",hl.dsp.exec_cmd("nx-ui guard"))
 hl.bind("SUPER + SHIFT + Q",hl.dsp.exec_cmd("nx-ui emergency"))
 hl.bind("SUPER + C",hl.dsp.window.close())

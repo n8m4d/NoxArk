@@ -17,7 +17,8 @@ local function run(k, layout, variant, override)
  dofile("config/hypr/hyprland.lua")
  io.open=real_open
  assert(configuration.input.kb_layout==layout and configuration.input.kb_variant==variant)
- for key,action in pairs({W="nx-ui wallpaper-toggle",Q="nx-ui term",E="nx-ui files",F="nx-ui web",C="close",A="nx-ui menu",L="nx-ui lock",M="nx-ui profile",P="nx-ui action",G="nx-ui guard",N="nx-ui edit",X="nx-ui session"}) do assert(bindings["SUPER + "..key].action==action,key) end
+ for key,action in pairs({W="nx-ui wallpaper-toggle",Q="nx-ui term",E="nx-ui files",F="nx-ui web",C="close",A="nx-ui menu",L="nx-ui lock",M="nx-ui maintenance",P="nx-ui action",G="nx-ui guard",N="nx-ui edit",X="nx-ui session"}) do assert(bindings["SUPER + "..key].action==action,key) end
+ assert(bindings["SUPER + SHIFT + M"].action=="nx-ui profile")
  assert(bindings["SUPER + SHIFT + Q"].action=="nx-ui emergency")
  assert(bindings["SUPER + mouse:272"].flags.mouse and bindings["SUPER + mouse:272"].action=="drag")
  assert(bindings["SUPER + mouse:273"].flags.mouse and bindings["SUPER + mouse:273"].action=="resize")

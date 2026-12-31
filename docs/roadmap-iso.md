@@ -11,7 +11,7 @@ La primera versión estable 1.0 seguirá siendo una capa de configuración y her
 
 Fuentes: https://wiki.archlinux.org/title/Archiso y https://calamares.io/about/.
 
-## Qué falta para la distribución final (estado de 0.9.5)
+## Qué falta para la distribución final (estado de 0.9.8)
 
 | Hito | Estado | Criterio para darlo por terminado |
 |---|---|---|
@@ -24,3 +24,5 @@ Fuentes: https://wiki.archlinux.org/title/Archiso y https://calamares.io/about/.
 | Publicación y mantenimiento | Pendiente | Hash/firma, release documentada, proceso de actualizaciones y regresiones de Arch rolling, canal de reporte de errores y seguridad. |
 
 La ISO se desarrolla después de cerrar la base estable. La capa 1.0 y la ISO final son entregables distintos; no se trata de cambiar sólo el instalador. No hay aún ISO compilada ni fecha garantizada.
+
+0.9.8 integra Code - OSS, Caskaydia, GUI de red/firewall/snapshots y mantenimiento. Antes de construir la ISO Alpha, validar estas funciones en metal y congelar 1.0 RC. La ISO deberá configurar NetworkManager, firmware y kernel LTS de respaldo de forma explícita, no replicar automáticamente servicios personales ni copias de evidencia.

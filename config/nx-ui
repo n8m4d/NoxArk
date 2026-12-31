@@ -3,10 +3,19 @@ set -eu
 c=$NOXARK_HOME/config
 a=$NOXARK_HOME/assets
 mode=$(bash "$c/nx-profile" get)
+store=${XDG_DATA_HOME:-$HOME/.local/share}/noxark
+workspace="$HOME/Documents/NoxArk"
+if command -v xdg-user-dir >/dev/null; then
+  documents=$(xdg-user-dir DOCUMENTS 2>/dev/null || :)
+  # Avoid using HOME itself as a fallback; that would recreate the checkout path.
+  if [[ $documents == /* && $documents != "$HOME" && $documents != "$HOME/" && $documents != "$HOME/NoxArk" && $documents != "$HOME/NoxArk/"* ]]; then
+    workspace="$documents/NoxArk"
+  fi
+fi
 terminal() {
   local -a opts=()
   case $mode in
-    teaching) opts=(-o font_size=16 -o background_opacity=1) ;;
+    teaching) opts=(-o font_size=18 -o background_opacity=1) ;;
     audit) opts=(-o cursor=#ffc66b) ;;
     defense) opts=(-o cursor=#67e9b4) ;;
   esac
@@ -28,7 +37,7 @@ case "$1" in
  action)
   case $mode in
     work) exec nx-ui notes ;;
-    audit) umask 077; mkdir -p "$HOME/NoxArk/Evidencias"; exec nx-ui files "$HOME/NoxArk/Evidencias" ;;
+    audit) umask 077; mkdir -p "$workspace/Evidencias"; exec nx-ui files "$workspace/Evidencias" ;;
     defense) terminal btop ;;
     teaching) exec nx-ui term ;;
   esac ;;
@@ -41,16 +50,45 @@ case "$1" in
   fi ;;
  term) terminal env NX_FETCH=1 ZDOTDIR="$c/zsh" zsh -i ;;
  edit) terminal nvim -u "$c/nvim/init.lua" ;;
- notes) mkdir -p "$HOME/NoxArk"; terminal nvim -u "$c/nvim/init.lua" "$HOME/NoxArk/Notas.md" ;;
+ notes) umask 077; mkdir -p "$workspace"; terminal nvim -u "$c/nvim/init.lua" "$workspace/Notas.md" ;;
  files) terminal --class noxark-yazi env EDITOR=nvim VISUAL=nvim YAZI_CONFIG_HOME="$c/yazi" yazi "${2:-$HOME}" ;;
  web) exec firefox ;;
  audio) exec pavucontrol ;;
  bluetooth) exec blueman-manager ;;
  vpn) exec mullvad-vpn ;;
- guard) exec python "$c/nx-guard" ;;
+ guard) exec python -B "$c/nx-guard" ;;
  keyboard) exec python -B "$c/nx-keyboard" ;;
- emergency) exec foot --config="$c/foot/foot.ini" ;;
- menu) menu --show drun --prompt NoxArk ;;
+ maintenance) exec python3 -B "$c/maintenance_gui.py" ;;
+ maintenance-update) terminal --title "NoxArk Maintenance · Actualización" "$c/nx-maintenance-terminal" update ;;
+ maintenance-health) terminal --title "NoxArk Maintenance · Salud" "$c/nx-maintenance-terminal" health ;;
+ maintenance-logs)
+  logs=${XDG_STATE_HOME:-$HOME/.local/state}/noxark/maintenance
+  umask 077; mkdir -p "$logs"
+  exec nx-ui files "$logs" ;;
+ code) exec bash "$c/nx-code" ;;
+ network) exec nm-connection-editor ;;
+ wifi)
+  if [[ $mode == teaching ]]; then notify-send 'NoxArk Network' 'El applet puede mostrar redes; usa el perfil Trabajo.' || true; exit 1; fi
+  if ! systemctl is-active --quiet NetworkManager.service; then notify-send 'NoxArk Network' 'NetworkManager no está activo. No se migrará tu red automáticamente.' || true; exit 1; fi
+  if pgrep -xu "$UID" nm-applet >/dev/null; then notify-send 'NoxArk Network' 'El applet ya está disponible en la bandeja.' || true; exit 0; fi
+  exec nm-applet --indicator ;;
+ snapshots)
+  if [[ $(findmnt -n -o FSTYPE / 2>/dev/null) == btrfs ]]; then exec btrfs-assistant; fi
+  exec timeshift-launcher ;;
+ firewall)
+  if ! systemctl is-active --quiet firewalld.service; then
+    # Open a terminal for explicit consent and sudo authentication, from the local session.
+    [[ -x $store/noxarkctl ]] || { notify-send 'NoxArk Firewall' 'Actualiza el controlador NoxArk antes de activar.' || true; exit 1; }
+    terminal --title 'NoxArk Firewall · Activación opcional' "$c/nx-firewall-setup"
+  fi
+  exec firewall-config ;;
+ emergency) exec kitty --config NONE -o font_size=16 -o 'font_family=family="CaskaydiaMono Nerd Font Mono" style=SemiBold' -o allow_remote_control=no ;;
+ menu)
+  case ":${XDG_DATA_DIRS:-/usr/local/share:/usr/share}:" in
+    *":$c/share:"*) ;;
+    *) export XDG_DATA_DIRS="$c/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" ;;
+  esac
+  menu --show drun --prompt NoxArk ;;
  session)
   choice=$(printf 'Cancelar\nCerrar sesión\nApagar\nReiniciar\n' | menu --dmenu --prompt Sesión)
   case "$choice" in

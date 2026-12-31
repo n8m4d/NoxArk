@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Never use kitty --hold: it opens an unsandboxed shell when the child exits.
+set -u
+[[ $# == 1 || ( $# == 2 && ${2:-} == --write ) ]] || exit 2
+rc=0
+"${NOXARK_HOME:?}/config/nx-sandbox" run "$@" || rc=$?
+if ((rc!=0)); then
+  printf '\nGuard terminó con error %s. No se abrirá ninguna shell fuera del aislamiento. Pulsa Intro para cerrar.\n' "$rc" >&2
+  if [[ -t 0 ]]; then read -r _ || :; fi
+fi
+exit "$rc"

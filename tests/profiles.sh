@@ -11,6 +11,7 @@ for app in nx-profile nx-ui; do cp "config/$app" "$tmp/"; chmod 700 "$tmp/$app";
 printf '#!/bin/bash\necho "$*" >> "$HOME/modes"\nexit "${FAIL:-0}"\n' > "$tmp/makoctl"
 printf '#!/bin/bash\necho "$*"\n' > "$tmp/kitty"
 chmod +x "$tmp/makoctl" "$tmp/kitty"
+printf '#!/bin/bash\necho "$HOME/Documents"\n' > "$tmp/xdg-user-dir"; chmod +x "$tmp/xdg-user-dir"
 [[ $(nx-profile get) == work ]]
 for i in {1..3}; do
  for mode in audit defense teaching work; do
@@ -18,9 +19,9 @@ for i in {1..3}; do
   [[ $(nx-profile get) == "$mode" ]]
   case $mode in
     work) [[ $(nx-ui action) == *Notas.md ]];;
-    audit) [[ $(nx-ui action) == *Evidencias && $(stat -c %a "$HOME/NoxArk/Evidencias") == 700 ]];;
+    audit) [[ $(nx-ui action) == *Evidencias && $(stat -c %a "$HOME/Documents/NoxArk/Evidencias") == 700 ]];;
     defense) [[ $(nx-ui action) == *btop ]];;
-    teaching) [[ $(nx-ui action) == *font_size=16* ]];;
+    teaching) [[ $(nx-ui action) == *font_size=18* ]];;
   esac
  done
 done

@@ -13,7 +13,7 @@ items = [
  ("terminal","term","Kitty · Fastfetch","#00e5ff"),
  ("folder","files","Yazi","#ffc66b"),
  ("globe","web","Firefox","#66aaff"),
- ("code-xml","edit","Neovim","#b78aff"),
+ ("code-xml","code","Code - OSS","#b78aff"),
  ("notebook-pen","notes","Notas","#67e9b4"),
  ("settings-2","audio","Audio","#93a1b9")]
 win = Gtk.Window()
@@ -33,6 +33,7 @@ css = """
 window {background:transparent;}
 #dock {background:rgba(9,12,20,.97);border:1px solid #343b50;border-radius:20px;padding:9px 13px;margin:0 0 14px;}
 button {background-image:none;min-width:46px;min-height:46px;padding:0;border-radius:13px;box-shadow:none;}
+tooltip {font-family:"CaskaydiaMono Nerd Font",monospace;font-size:14px;font-weight:600;color:#e6edf7;}
 button:hover {border-color:#00e5ff;background-color:#163440;}
 """
 for i,(icon,cmd,label,color) in enumerate(items):

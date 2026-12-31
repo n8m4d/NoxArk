@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 grep -Fxq 'ID=arch' /etc/os-release
 sha256sum -c --quiet --strict SHA256SUMS
 mapfile -t desktop < packages/desktop.candidates
-mapfile -t optional < <(awk -F '\t' '!/^#/{print $2"/"$3}' packages/modules.tsv)
+mapfile -t optional < <(awk -F '\t' 'NR==FNR {seen[$1]=1; next} !/^#/ && !seen[$3]++ {print $2"/"$3}' packages/desktop.candidates packages/modules.tsv)
 pacman -Syu --noconfirm --needed "${desktop[@]}" "${optional[@]}" lua sudo pyside6 xorg-server-xvfb xorg-xauth
 # Confirm that both legacy suites resolve together without installing them by default.
 mapfile -t legacy < <(awk -F '\t' '!/^#/{print $3"/"$4}' packages/darkarc.tsv)
@@ -22,8 +22,10 @@ tar --exclude=.git -cf - . | tar -xf - -C "$sandbox/project"
 chown -R noxark-ci:noxark-ci "$sandbox/project"
 runuser -u noxark-ci -- env HOME=/home/noxark-ci XDG_DATA_HOME=/home/noxark-ci/.local/share XDG_STATE_HOME=/home/noxark-ci/.local/state bash -euc '
   cd "$1"
-  for t in check dispatch desktop shortcuts profiles wallpaper greeter keyboard flow modules connectivity; do bash "tests/$t.sh"; done
+  for t in check dispatch desktop shortcuts profiles wallpaper greeter keyboard flow modules connectivity obsidian standalone maintenance; do bash "tests/$t.sh"; done
   PYTHONDONTWRITEBYTECODE=1 python tests/network-status.py
+  PYTHONDONTWRITEBYTECODE=1 python tests/maintenance-core.py
+  bash tests/maintenance-transaction.sh
   PYTHONDONTWRITEBYTECODE=1 python tests/sandbox.py
   lua tests/syntax.lua
   PYTHONDONTWRITEBYTECODE=1 python tests/keyboard-xkb.py
@@ -43,7 +45,7 @@ runuser -u noxark-ci -- env HOME=/home/noxark-ci XDG_DATA_HOME=/home/noxark-ci/.
   mkdir -m 700 -p "$XDG_RUNTIME_DIR"
   kitty --version
   yazi --version
-  foot --version
+  code --version
   mullvad --version
   bluetoothctl --version
   hyprland --version

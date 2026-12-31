@@ -8,7 +8,7 @@ from pathlib import Path
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("QT_QUICK_BACKEND", "software")
 from PySide6.QtCore import QObject, Property, Signal, Slot, QAbstractListModel, QModelIndex, Qt, QByteArray, QUrl, QMetaObject
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtGui import QGuiApplication, QFontDatabase
 from PySide6.QtQuick import QQuickView
 from PySide6.QtTest import QTest
 
@@ -39,6 +39,9 @@ class Login(QObject):
 
 base = Path(__file__).resolve().parents[1]
 app=QGuiApplication([])
+if os.environ.get("NOXARK_TEST_FONT_DIR"):
+    for font in Path(os.environ["NOXARK_TEST_FONT_DIR"]).glob("*.ttf"):
+        assert QFontDatabase.addApplicationFont(str(font)) >= 0
 with tempfile.TemporaryDirectory() as d:
     d=Path(d)
     shutil.copy(base/'greeter/noxark/Main.qml', d/'Main.qml')

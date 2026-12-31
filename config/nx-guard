@@ -13,6 +13,9 @@ CFG=Path(os.environ.get("NOXARK_HOME",str(Path(__file__).resolve().parents[1])))
 SANDBOX=str(CFG/"nx-sandbox")
 def call(*args):
     return subprocess.run([SANDBOX,*args],text=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+def call_fstype():
+    try:return subprocess.check_output(["findmnt","-n","-o","FSTYPE","/"],text=True,timeout=2).strip()
+    except (OSError,subprocess.SubprocessError):return "unknown"
 def button(title,fn):
     b=Gtk.Button(label=title);b.connect("clicked",fn);return b
 
@@ -25,9 +28,11 @@ class Guard(Gtk.Window):
         heading.set_xalign(0);box.pack_start(heading,False,False,0)
         desc=Gtk.Label(label="Recuperación del sistema y espacios de trabajo aislados");desc.set_xalign(0);box.pack_start(desc,False,False,0)
         b=Gtk.Box(spacing=8);box.pack_start(b,False,False,0)
-        b.pack_start(button("Snapshots · Timeshift",lambda _:self.launch("timeshift-launcher")),True,True,0)
-        b.pack_start(button("Btrfs Assistant",lambda _:self.launch("btrfs-assistant")),True,True,0)
-        label=Gtk.Label(label="Snapshots del sistema: configura el destino y prueba la recuperación. No se modifica el disco desde Guard.");label.set_line_wrap(True);label.set_xalign(0);box.pack_start(label,False,False,0)
+        btrfs=call_fstype()=="btrfs"
+        primary=("Btrfs Assistant · Snapper", "btrfs-assistant") if btrfs else ("Snapshots · Timeshift", "timeshift-launcher")
+        secondary=("Timeshift · alternativa", "timeshift-launcher") if btrfs else ("Btrfs Assistant (Btrfs)", "btrfs-assistant")
+        for title,app in (primary,secondary):b.pack_start(button(title,lambda _, app=app:self.launch(app)),True,True,0)
+        label=Gtk.Label(label="Snapshots: elige un solo gestor según el sistema de archivos. No se configura ni restaura automáticamente. Usa copias independientes cifradas.");label.set_line_wrap(True);label.set_xalign(0);box.pack_start(label,False,False,0)
         line=Gtk.Separator();box.pack_start(line,False,False,0)
         self.combo=Gtk.ComboBoxText();box.pack_start(self.combo,False,False,0)
         row=Gtk.Box(spacing=8);box.pack_start(row,False,False,0)
@@ -44,7 +49,7 @@ class Guard(Gtk.Window):
         if values:self.combo.set_active(values.index(name) if name in values else 0)
         self.status.set_text(f"{len(values)} espacios disponibles")
     def launch(self,app):
-        if not shutil.which(app):self.status.set_text(f"No está instalado {app}; el módulo opcional recovery-btrfs contiene Btrfs Assistant.");return
+        if not shutil.which(app):self.status.set_text(f"No está instalado {app}; comprueba desktop-deps o el módulo recovery-btrfs.");return
         try:subprocess.Popen([app],start_new_session=True)
         except OSError as e:self.status.set_text(str(e))
     def new(self,_):
@@ -70,13 +75,13 @@ class Guard(Gtk.Window):
             d=Gtk.MessageDialog(transient_for=self,modal=True,message_type=Gtk.MessageType.WARNING,buttons=Gtk.ButtonsType.OK_CANCEL,text="Permitir escritura en este espacio?")
             d.format_secondary_text("Los procesos podrán modificar sus archivos. El resto del sistema no se monta.");response=d.run();d.destroy()
             if response!=Gtk.ResponseType.OK:return
-        command=[SANDBOX,"run",name]+(["--write"] if write else [])
-        # Foot is used as a host-side terminal, never shared as a socket in the sandbox.
-        try:subprocess.Popen(["foot","--config="+str(CFG/"foot/foot.ini"),*command],start_new_session=True);self.status.set_text("Terminal solicitada. Si el aislamiento no puede crearse, termina sin ejecutar el shell.")
+        command=[str(CFG/"nx-guard-run"),name]+(["--write"] if write else [])
+        # Kitty runs on the host; only the validated bubblewrap command runs inside the workspace.
+        try:subprocess.Popen(["kitty","--config",str(CFG/"kitty/guard.conf"),"--class","noxark-guard",*command],start_new_session=True);self.status.set_text("Terminal solicitada. Si el aislamiento no puede crearse, termina sin ejecutar el shell.")
         except OSError as e:self.status.set_text(str(e))
 
 if __name__=="__main__":
     css=Gtk.CssProvider()
-    css.load_from_data(b"window {background:#090c14;color:#e6edf7;} button,combobox {background:#20192e;color:#e6edf7;border:1px solid #43365f;border-radius:8px;padding:7px;} button:hover {border-color:#00e5ff;color:#00e5ff;}")
+    css.load_from_data(b"window {background:#090c14;color:#e6edf7;} label,button,combobox {font-family: CaskaydiaMono Nerd Font; font-size:14px;font-weight:600;} button,combobox {background:#20192e;color:#e6edf7;border:1px solid #43365f;border-radius:8px;padding:7px;} button:hover {border-color:#00e5ff;color:#00e5ff;}")
     Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(),css,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
     Guard().show_all();Gtk.main()

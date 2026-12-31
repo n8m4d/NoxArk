@@ -26,6 +26,10 @@ bash tests/desktop.sh
 bash tests/shortcuts.sh
 bash tests/profiles.sh
 bash tests/connectivity.sh
+bash tests/obsidian.sh
+bash tests/standalone.sh
+bash tests/maintenance.sh
+PYTHONDONTWRITEBYTECODE=1 python tests/maintenance-core.py
 bash tests/keyboard.sh
 PYTHONDONTWRITEBYTECODE=1 python tests/keyboard-manager.py
 PYTHONDONTWRITEBYTECODE=1 python tests/network-status.py
@@ -33,5 +37,5 @@ PYTHONDONTWRITEBYTECODE=1 python tests/sandbox.py
 bash noxark.sh desktop-install "$@"
 echo "Servicios opcionales de conectividad; no se inicia sesión ni se conecta una VPN automáticamente."
 bash noxark.sh connectivity-setup || echo "Revisa los servicios opcionales con connectivity-setup."
-echo '4/4 · Iniciando Hyprland. Para volver a iniciar usa bash noxark.sh desktop-start desde esta carpeta.'
+echo '4/4 · Iniciando Hyprland. Para volver a iniciar usa ~/.local/bin/noxarkctl desktop-start (sin la carpeta del proyecto).'
 exec bash noxark.sh desktop-start

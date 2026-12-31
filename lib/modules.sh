@@ -18,7 +18,7 @@ module_targets() {
   if [[ $selected =~ ^(audit30|audit70|darkarc-network|darkarc-audit|darkarc-wireless|darkarc-forensics)$ ]]; then
     darkarc_targets "$selected"; return $?
   fi
-  [[ $selected =~ ^(defense|productivity|training|privacy|connectivity|recovery-btrfs|greeter)$ ]] || {
+  [[ $selected =~ ^(defense|productivity|training|privacy|connectivity|recovery-btrfs|greeter|backup)$ ]] || {
     echo 'Módulo inválido; usa modules para consultar el catálogo.' >&2; return 2; }
   while IFS=$'\t' read -r module repo package purpose; do
     [[ $module == "$selected" ]] || continue

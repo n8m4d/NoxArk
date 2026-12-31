@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -u
+store=${XDG_DATA_HOME:-$HOME/.local/share}/noxark
+case ${1:-} in
+ update) op=maintenance-update ;;
+ health) op=maintenance-health ;;
+ *) exit 2 ;;
+esac
+rc=0
+"$store/noxarkctl" "$op" || rc=$?
+printf '\nCódigo de salida: %s\n' "$rc"
+if [[ -t 0 ]]; then read -r -p 'Pulsa Enter para cerrar.' _ || :; fi
+exit "$rc"

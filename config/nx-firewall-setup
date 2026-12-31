@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# This is a terminal entry point, not an automatic service-start hook.
+set -u
+store=${XDG_DATA_HOME:-$HOME/.local/share}/noxark
+rc=0
+"$store/noxarkctl" firewall-setup || rc=$?
+if (( rc == 0 )) && systemctl is-active --quiet firewalld.service; then
+  exec firewall-config
+fi
+if (( rc != 0 )); then
+  printf '\nNo se pudo activar firewalld. No se abrirá la administración.\n'
+  if [[ -t 0 ]]; then read -r -p 'Pulsa Enter para cerrar.' _ || :; fi
+fi
+exit "$rc"

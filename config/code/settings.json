@@ -1,0 +1,142 @@
+{
+  "workbench.colorTheme": "Default Dark Modern",
+  "editor.fontFamily": "'CaskaydiaMono Nerd Font Mono', monospace",
+  "editor.fontSize": 16,
+  "editor.fontWeight": "600",
+  "editor.lineHeight": 24,
+  "editor.fontLigatures": false,
+  "terminal.integrated.fontFamily": "CaskaydiaMono Nerd Font Mono",
+  "terminal.integrated.fontSize": 16,
+  "terminal.integrated.fontWeight": "600",
+  "terminal.integrated.fontWeightBold": "bold",
+  "window.titleBarStyle": "custom",
+  "window.zoomLevel": 1,
+  "workbench.startupEditor": "none",
+  "telemetry.telemetryLevel": "off",
+  "security.workspace.trust.enabled": true,
+  "security.workspace.trust.startupPrompt": "always",
+  "workbench.colorCustomizations": {
+    "editor.background": "#090C14",
+    "editor.foreground": "#E6EDF7",
+    "editorCursor.foreground": "#00E5FF",
+    "editor.lineHighlightBackground": "#121626",
+    "editor.selectionBackground": "#553677",
+    "editorLineNumber.foreground": "#93A1B9",
+    "editorLineNumber.activeForeground": "#00E5FF",
+    "editorWhitespace.foreground": "#494663",
+    "editorBracketMatch.background": "#163440",
+    "editorBracketMatch.border": "#00E5FF",
+    "sideBar.background": "#0D101C",
+    "sideBar.foreground": "#E6EDF7",
+    "activityBar.background": "#090C14",
+    "activityBar.foreground": "#00E5FF",
+    "activityBar.inactiveForeground": "#A8B3CA",
+    "activityBarBadge.background": "#A855F7",
+    "activityBarBadge.foreground": "#FFFFFF",
+    "statusBar.background": "#20192E",
+    "statusBar.foreground": "#E6EDF7",
+    "titleBar.activeBackground": "#090C14",
+    "titleBar.activeForeground": "#E6EDF7",
+    "titleBar.inactiveBackground": "#121626",
+    "titleBar.inactiveForeground": "#C7B6E5",
+    "editorGroupHeader.tabsBackground": "#0D101C",
+    "tab.activeBackground": "#121626",
+    "tab.activeForeground": "#00E5FF",
+    "tab.inactiveBackground": "#20192E",
+    "tab.inactiveForeground": "#C7B6E5",
+    "tab.activeBorderTop": "#00E5FF",
+    "panel.background": "#0D101C",
+    "panel.border": "#43365F",
+    "terminal.background": "#090C14",
+    "terminal.foreground": "#E6EDF7",
+    "terminal.ansiCyan": "#00E5FF",
+    "terminal.ansiMagenta": "#C6A0F8",
+    "terminal.ansiGreen": "#67E9B4",
+    "terminal.ansiYellow": "#FFC66B",
+    "terminal.ansiRed": "#FF6383",
+    "terminal.ansiBlue": "#669AFF",
+    "focusBorder": "#00E5FF",
+    "button.background": "#00596B",
+    "button.foreground": "#E6EDF7",
+    "input.background": "#121626",
+    "input.foreground": "#E6EDF7",
+    "list.activeSelectionBackground": "#34234D",
+    "list.activeSelectionForeground": "#E6EDF7",
+    "list.hoverBackground": "#20192E",
+    "editorError.foreground": "#FF6383",
+    "editorWarning.foreground": "#FFC66B"
+  },
+  "editor.tokenColorCustomizations": {
+    "textMateRules": [
+      {
+        "scope": "comment",
+        "settings": {
+          "foreground": "#93A1B9",
+          "fontStyle": "italic"
+        }
+      },
+      {
+        "scope": [
+          "keyword",
+          "storage"
+        ],
+        "settings": {
+          "foreground": "#C6A0F8"
+        }
+      },
+      {
+        "scope": [
+          "string",
+          "constant.other.symbol"
+        ],
+        "settings": {
+          "foreground": "#67E9B4"
+        }
+      },
+      {
+        "scope": [
+          "constant.numeric",
+          "constant.language"
+        ],
+        "settings": {
+          "foreground": "#FFC66B"
+        }
+      },
+      {
+        "scope": [
+          "entity.name.function",
+          "support.function"
+        ],
+        "settings": {
+          "foreground": "#78DAFF"
+        }
+      },
+      {
+        "scope": [
+          "entity.name.type",
+          "support.type"
+        ],
+        "settings": {
+          "foreground": "#91B7FF"
+        }
+      },
+      {
+        "scope": [
+          "invalid"
+        ],
+        "settings": {
+          "foreground": "#FF6383"
+        }
+      },
+      {
+        "scope": [
+          "variable",
+          "meta.definition.variable"
+        ],
+        "settings": {
+          "foreground": "#E6EDF7"
+        }
+      }
+    ]
+  }
+}

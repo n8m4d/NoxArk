@@ -1,0 +1,18 @@
+window, box, notebook, stack, scrolledwindow, viewport {background:#090c14;color:#e6edf7;}
+label, button, switch, textview {font-family:"CaskaydiaMono Nerd Font Mono",monospace;font-size:15px;font-weight:600;color:#e6edf7;text-shadow:none;}
+.title {font-size:26px;font-weight:800;color:#49e8fa;}
+.subtitle {color:#b78aff;font-size:14px;}
+.caption {font-weight:800;color:#b78aff;font-size:16px;}
+.muted {color:#aebbd3;font-size:13px;}
+.card {background:#121928;border:1px solid #29354b;border-radius:12px;padding:14px;}
+button {background:#182238;border:1px solid #394866;border-radius:9px;padding:9px 14px;}
+button:hover,button:focus {border-color:#b78aff;}
+button.primary {background:#37d9eb;border-color:#37d9eb;}
+button.primary label {color:#081723;font-weight:800;}
+button:disabled {opacity:0.55;}
+notebook header {background:#121928;border:0;}
+notebook tab {padding:10px 12px;}
+notebook tab:checked {border-bottom:3px solid #00e5ff;background:#142332;}
+textview text {background:#111827;color:#e6edf7;}
+switch {background:#25314a;border-radius:14px;}
+switch:checked {background:#167f95;}
