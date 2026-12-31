@@ -2,7 +2,7 @@
 set -eu
 c=$NOXARK_HOME/config
 a=$NOXARK_HOME/assets
-mode=$(bash "$c/nx-profile" get)
+source "$c/session-theme.sh"
 store=${XDG_DATA_HOME:-$HOME/.local/share}/noxark
 workspace="$HOME/Documents/NoxArk"
 if command -v xdg-user-dir >/dev/null; then
@@ -13,34 +13,17 @@ if command -v xdg-user-dir >/dev/null; then
   fi
 fi
 terminal() {
-  local -a opts=()
-  case $mode in
-    teaching) opts=(-o font_size=18 -o background_opacity=1) ;;
-    audit) opts=(-o cursor=#ffc66b) ;;
-    defense) opts=(-o cursor=#67e9b4) ;;
-  esac
-  export ZDOTDIR="$c/zsh" NX_PROFILE="$mode"
-  exec kitty --config "$c/kitty/noxark.conf" "${opts[@]}" "$@"
+  export ZDOTDIR="$c/zsh"
+  exec kitty --config "$c/kitty/noxark.conf" "$@"
 }
 menu() { wofi --style "$c/wofi/style.css" --width 460 --height 330 "$@"; }
 case "$1" in
  wall|wallpaper-toggle) exec python3 "$c/wallpaper.py" "$1" ;;
  bar) exec waybar -c "$c/waybar/config.jsonc" -s "$c/waybar/style.css" ;;
  dock) exec python "$c/dock/dock.py" ;;
- notify)
-  if [[ $mode == teaching ]]; then
-    (for i in {1..30}; do sleep .2; makoctl mode -a noxark-class && exit 0; done
-     echo 'Revisa Mako antes de compartir pantalla' >&2) &
-  fi
-  exec mako -c "$c/mako/config" ;;
- profile) exec nx-profile menu ;;
- action)
-  case $mode in
-    work) exec nx-ui notes ;;
-    audit) umask 077; mkdir -p "$workspace/Evidencias"; exec nx-ui files "$workspace/Evidencias" ;;
-    defense) terminal btop ;;
-    teaching) exec nx-ui term ;;
-  esac ;;
+ notify) exec mako -c "$c/mako/config" ;;
+ privacy) exec "$c/nx-net" privacy-toggle ;;
+ evidencias) umask 077; mkdir -p "$workspace/Evidencias"; exec nx-ui files "$workspace/Evidencias" ;;
  lock) pgrep -xu "$UID" hyprlock >/dev/null || exec hyprlock --config "$c/hypr/hyprlock.conf" ;;
  services)
   if ! bash "$c/nx-auth" ensure; then
@@ -68,9 +51,17 @@ case "$1" in
   umask 077; mkdir -p "$logs"
   exec nx-ui files "$logs" ;;
  code) exec bash "$c/nx-code" ;;
+ obsidian) exec obsidian ;;
+ cherrytree) exec cherrytree ;;
+ screenshot) exec bash "$c/nx-capture" region ;;
+ screenshot-full) exec bash "$c/nx-capture" full ;;
+ recording) exec env QT_QPA_PLATFORM=wayland obs ;;
+ toolkit) exec python3 -B "$c/toolkit_gui.py" ;;
+ toolkit-plan|toolkit-install)
+  [[ ${2:-} =~ ^(audit30|audit70|darkarc-network|darkarc-audit|darkarc-wireless|darkarc-forensics)$ ]] || exit 2
+  terminal --title "NoxArk Toolkits" "$c/nx-toolkit-terminal" "${1#toolkit-}" "$2" ;;
  network) exec bash "$c/nx-auth" launch nm-connection-editor ;;
  wifi)
-  if [[ $mode == teaching ]]; then notify-send 'NoxArk Network' 'El applet puede mostrar redes; usa el perfil Trabajo.' || true; exit 1; fi
   if ! systemctl is-active --quiet NetworkManager.service; then notify-send 'NoxArk Network' 'NetworkManager no está activo. No se migrará tu red automáticamente.' || true; exit 1; fi
   if pgrep -xu "$UID" nm-applet >/dev/null; then notify-send 'NoxArk Network' 'El applet ya está disponible en la bandeja.' || true; exit 0; fi
   exec nm-applet --indicator ;;

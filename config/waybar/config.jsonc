@@ -5,8 +5,7 @@
   "spacing": 5,
   "modules-left": [
     "custom/logo",
-    "hyprland/workspaces",
-    "custom/profile"
+    "hyprland/workspaces"
   ],
   "modules-center": [
     "clock"
@@ -15,6 +14,7 @@
     "network",
     "tray",
     "custom/vpn",
+    "custom/privacy",
     "custom/maintenance",
     "custom/bluetooth",
     "pulseaudio",
@@ -31,12 +31,6 @@
     },
     "format": "0{id}",
     "on-click": "activate"
-  },
-  "custom/profile": {
-    "exec": "nx-profile label",
-    "interval": 2,
-    "on-click": "nx-profile menu",
-    "format": "<span foreground='#b78aff'></span>  {}"
   },
   "clock": {
     "format": "<span foreground='#b78aff'></span>  {:%H:%M}",
@@ -69,7 +63,8 @@
     "escape": true,
     "on-click": "nx-ui vpn",
     "on-click-right": "nx-net check",
-    "max-length": 36
+    "max-length": 36,
+    "signal": 9
   },
   "custom/bluetooth": {
     "exec": "nx-net bluetooth",
@@ -98,5 +93,14 @@
     "format": "{}",
     "escape": true,
     "on-click": "nx-ui maintenance"
+  },
+  "custom/privacy": {
+    "exec": "nx-net privacy-status",
+    "return-type": "json",
+    "interval": 2,
+    "signal": 9,
+    "format": "{}",
+    "escape": true,
+    "on-click": "nx-net privacy-toggle"
   }
 }

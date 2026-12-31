@@ -9,7 +9,8 @@ local keyboard = keyboards[os.getenv("NOXARK_KB") or "us-intl"]
 assert(keyboard, "NoxArk: opción de teclado inválida")
 hl.monitor({output="", mode="preferred", position="auto", scale=1})
 hl.config({
- input=keyboard,
+ input={kb_layout=keyboard.kb_layout,kb_variant=keyboard.kb_variant,touchpad={natural_scroll=true}},
+ gestures={workspace_swipe_create_new=false},
  general={layout="master", gaps_in=7, gaps_out=16, border_size=2,
           col={active_border="rgba(00e5ffff)", inactive_border="rgba(494663aa)"}},
  master={mfact=0.56},
@@ -19,10 +20,13 @@ hl.config({
 hl.on("hyprland.start", function()
  for _,cmd in ipairs({"wall","bar","dock","notify","services"}) do hl.exec_cmd("nx-ui "..cmd) end
 end)
-for key,cmd in pairs({W="wallpaper-toggle",Q="term",E="files",A="menu",N="edit",F="web",X="session",M="maintenance",L="lock",P="action"}) do
+for key,cmd in pairs({W="wallpaper-toggle",Q="term",E="files",A="menu",N="edit",F="web",X="session",M="maintenance",L="lock",P="privacy"}) do
  hl.bind("SUPER + "..key,hl.dsp.exec_cmd("nx-ui "..cmd))
 end
-hl.bind("SUPER + SHIFT + M",hl.dsp.exec_cmd("nx-ui profile"))
+hl.bind("Print",hl.dsp.exec_cmd("nx-ui screenshot"))
+hl.bind("SUPER + Print",hl.dsp.exec_cmd("nx-ui screenshot-full"))
+hl.bind("SUPER + SHIFT + R",hl.dsp.exec_cmd("nx-ui recording"))
+hl.gesture({fingers=3,direction="horizontal",action="workspace"})
 hl.bind("SUPER + G",hl.dsp.exec_cmd("nx-ui guard"))
 hl.bind("SUPER + SHIFT + Q",hl.dsp.exec_cmd("nx-ui emergency"))
 hl.bind("SUPER + C",hl.dsp.window.close())

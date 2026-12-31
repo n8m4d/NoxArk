@@ -1,0 +1,15 @@
+/* Optional vault snippet: NoxArk Obsidian identity. */
+.theme-dark {
+ --background-primary: #090c14;
+ --background-secondary: #111827;
+ --background-modifier-border: #303951;
+ --text-normal: #e6edf7;
+ --text-muted: #a3b0c9;
+ --text-accent: #b78aff;
+ --interactive-accent: #61448f;
+ --interactive-accent-hover: #7955b1;
+ --text-selection: #61448f;
+ --font-monospace: "CaskaydiaMono Nerd Font Mono", monospace;
+ --font-text-size: 16px;
+}
+.theme-dark .inline-title,.theme-dark h1,.theme-dark h2 {color:#48e8fa;}

@@ -24,12 +24,12 @@ bash noxark.sh desktop-deps
 echo '3/4 · Prueba y activación del perfil'
 bash tests/desktop.sh
 bash tests/shortcuts.sh
-bash tests/profiles.sh
 bash tests/connectivity.sh
 bash tests/obsidian.sh
 bash tests/standalone.sh
 bash tests/maintenance.sh
 bash tests/auth.sh
+bash tests/creative-tools.sh
 PYTHONDONTWRITEBYTECODE=1 python tests/maintenance-core.py
 bash tests/keyboard.sh
 PYTHONDONTWRITEBYTECODE=1 python tests/keyboard-manager.py

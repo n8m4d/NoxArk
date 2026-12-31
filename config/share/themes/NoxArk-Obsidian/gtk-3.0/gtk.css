@@ -1,0 +1,21 @@
+/* Build on GTK's maintained dark Adwaita widgets; override the Obsidian palette. */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+@define-color theme_bg_color #0e1422;
+@define-color theme_fg_color #e6edf7;
+@define-color theme_base_color #090c14;
+@define-color theme_text_color #e6edf7;
+@define-color theme_selected_bg_color #61448f;
+@define-color theme_selected_fg_color #ffffff;
+window, dialog, messagedialog, .background {background-color:#0e1422;color:#e6edf7;}
+headerbar, titlebar {background-image:none;background-color:#121a2b;color:#e6edf7;border-color:#303951;}
+menu, .menu, popover, .popover, .context-menu {background-color:#111827;color:#e6edf7;border:1px solid #3b4262;}
+menuitem, modelbutton {color:#e6edf7;}
+menuitem:hover, modelbutton:hover {background-color:#34234d;color:#e6edf7;}
+entry, searchentry, textview text, treeview.view, .view {background-color:#090c14;color:#e6edf7;}
+entry:focus {border-color:#00e5ff;}
+row:selected, treeview.view:selected, textview text selection, entry selection {background-color:#61448f;color:white;}
+button {background-image:none;background-color:#20283d;color:#e6edf7;border-color:#3b4262;}
+button:hover,button:focus {border-color:#b78aff;}
+button:disabled {color:#8492ac;background-color:#151a27;}
+tooltip {background-color:#121a2b;color:#e6edf7;}
+tooltip label {color:#e6edf7;}

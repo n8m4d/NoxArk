@@ -1,14 +1,7 @@
 # NoxArk Obsidian prompt. No network information or Git status lookups.
-case ${NX_PROFILE:-work} in
-  audit) nx_label=AUDITORIA; nx_color=yellow ;;
-  defense) nx_label=DEFENSA; nx_color=green ;;
-  teaching) nx_label=CLASE; nx_color=magenta ;;
-  *) nx_label=TRABAJO; nx_color=cyan ;;
-esac
-PROMPT="%F{cyan}╭─%f %F{magenta}NOXARK%f %F{$nx_color}[$nx_label]%f %F{blue}%~%f
+PROMPT="%F{cyan}╭─%f %F{magenta}NOXARK%f %F{blue}%~%f
 %F{cyan}╰─❯%f "
 RPROMPT='%(?..%F{red}exit %?%f)'
-unset nx_label nx_color
 alias nvim='command nvim -u "$NOXARK_HOME/config/nvim/init.lua"'
 fastfetch() {
   local width=$(( COLUMNS * 38 / 100 ))
@@ -18,7 +11,6 @@ fastfetch() {
   logo=(--logo "$NOXARK_HOME/assets/NoxArk.png" --logo-type kitty-direct --logo-width "$width" --logo-height "$((width / 2))")
   if (( COLUMNS < 78 || LINES < 21 )); then logo=(--logo none); fi
   local config="$NOXARK_HOME/config/fastfetch/config.jsonc"
-  [[ ${NX_PROFILE:-} == teaching ]] && config="$NOXARK_HOME/config/fastfetch/class.jsonc"
   command fastfetch --config "$config" "${logo[@]}" "$@"
 }
 if [[ ${NX_FETCH:-} == 1 ]]; then

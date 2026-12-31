@@ -17,7 +17,7 @@ case ${0##*/} in
  sudo) [[ $1 == pacman && $2 == -Syu && $3 == --needed ]]; [[ ${DENY:-0} == 0 ]] || exit 7; touch "$HOME/packages" ;;
  git) if [[ $1 == init ]]; then mkdir -p "$3"; elif [[ $3 == fetch ]]; then for n in compress mount vcs-files smart-filter chmod smart-paste diff; do mkdir -p "$2/$n.yazi"; touch "$2/$n.yazi/main.lua"; done; elif [[ $3 == rev-parse ]]; then echo 2e0d8cf9084bc007b835fcf7c492a32736aa2ff9; fi ;;
  hyprland) [[ $1 == --config && $3 == --verify-config && $NOXARK_KB == us-intl ]]; echo verified > "$HOME/verified";;
- start-hyprland) [[ $1 == -- && $2 == --config && -s $3 && -s $NOXARK_HOME/config/zsh/.zshrc && -x $NOXARK_HOME/config/nx-profile && -f $YAZI_CONFIG_HOME/plugins/diff.yazi/main.lua ]]; echo "$NOXARK_KB" > "$HOME/launched";;
+ start-hyprland) [[ $1 == -- && $2 == --config && -s $3 && -s $NOXARK_HOME/config/zsh/.zshrc && -x $NOXARK_HOME/config/nx-net && -f $YAZI_CONFIG_HOME/plugins/diff.yazi/main.lua ]]; echo "$NOXARK_KB" > "$HOME/launched";;
 esac
 SIM
 chmod +x "$d/bin/sim"

@@ -1,0 +1,11 @@
+[Default]
+save_dir=$NOXARK_CAPTURE_DIR
+save_filename_format=Captura-%Y%m%d-%H%M%S.png
+show_panel=true
+line_size=4
+text_size=20
+text_font=CaskaydiaMono Nerd Font Mono
+paint_mode=brush
+early_exit=false
+auto_save=false
+custom_color=#00e5ff

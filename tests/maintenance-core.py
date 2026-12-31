@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory() as tmp:
         m.indicator();assert launch.call_count==1 and launch.call_args.args[0][-1]=="check-auto"
     (m.STATE.parent/"profile").write_text("teaching\n")
     with patch.object(m.subprocess,"Popen") as launch:
-        assert m.indicator()["class"]=="private" and not launch.called
+        m.indicator(); assert launch.called # independent of retired profiles
     (m.STATE.parent/"profile").unlink()
     m.atomic("automatic.json",False)
     assert not m.automatic()
@@ -58,4 +58,4 @@ with tempfile.TemporaryDirectory() as tmp:
     assert m.read("results.json",{})=={}
     m.atomic("results.json",result)
     assert target.read_text()=="unknown" and not (m.STATE/"results.json").is_symlink()
-print("OK · Checkupdates aislado, fuentes oficiales simuladas, caché privada, errores, caducidad, opt-in y Clase")
+print("OK · Checkupdates aislado, fuentes oficiales simuladas, caché privada, errores, caducidad, opt-in")

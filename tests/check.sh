@@ -14,7 +14,7 @@ for cmd in uninstall update inválido; do
   bash noxark.sh "$cmd" 2>/dev/null || rc=$?
   [[ $rc == 2 ]]
 done
-[[ $(tail -n+2 profiles/catalog.tsv | cut -f1 |sort -u|wc -l) == 4 ]]
+[[ ! -e config/nx-profile && ! -e profiles/catalog.tsv ]]
 [[ -s assets/NoxArk.png ]]
 awk '!/^[a-z0-9-]+$/ || seen[$0]++ {exit 1}' packages/desktop.candidates
-echo 'OK · Sintaxis, compatibilidad simulada, versión, comandos bloqueados, perfiles, logo y lista de escritorio'
+echo 'OK · Sintaxis, compatibilidad simulada, versión, comandos bloqueados, privacidad, logo y lista de escritorio'

@@ -1,0 +1,13 @@
+/* GTK4's shipped Default dark theme: verified resource path in Arch gtk4. */
+@import url("resource:///org/gtk/libgtk/theme/Default/Default-dark.css");
+window, dialog, .background {background-color:#0e1422;color:#e6edf7;}
+headerbar, titlebar {background-color:#121a2b;color:#e6edf7;border-color:#303951;}
+popover contents, .menu {background-color:#111827;color:#e6edf7;border:1px solid #3b4262;}
+modelbutton:hover {background-color:#34234d;color:#e6edf7;}
+entry, textview text, listview {background-color:#090c14;color:#e6edf7;}
+entry:focus-within {outline-color:#00e5ff;}
+row:selected, textview text selection, entry selection {background-color:#61448f;color:#ffffff;}
+button {background-color:#20283d;color:#e6edf7;}
+button:hover {background-color:#34234d;}
+button:disabled {color:#8492ac;}
+tooltip {background-color:#121a2b;color:#e6edf7;}

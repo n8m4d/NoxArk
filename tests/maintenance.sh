@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 root=$PWD
 bash -n lib/maintenance.sh config/nx-maintenance config/nx-maintenance-terminal
 grep -Fq 'M="maintenance"' config/hypr/hyprland.lua
-grep -Fq 'SUPER + SHIFT + M",hl.dsp.exec_cmd("nx-ui profile")' config/hypr/hyprland.lua
+grep -Fq 'P="privacy"' config/hypr/hyprland.lua
 grep -Fxq 'Exec=nx-ui maintenance' config/share/applications/noxark-maintenance.desktop
 if command -v desktop-file-validate >/dev/null; then desktop-file-validate config/share/applications/noxark-maintenance.desktop; fi
 python3 - <<'PY'

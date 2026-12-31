@@ -11,5 +11,3 @@ padding=16
 border-color=#ff6383
 default-timeout=0
 
-[mode=noxark-class]
-invisible=1

@@ -27,7 +27,7 @@ Clic derecho en VPN hace una comprobación HTTPS a https://am.i.mullvad.net/json
 nx-net auto-on
 ```
 
-Para desactivarla: `nx-net auto-off`. El perfil Clase oculta direcciones y no consulta el servicio en segundo plano ni por clic derecho. La comprobación es una sola salida HTTP; para pruebas IPv4/IPv6, DNS/WebRTC y fugas usa https://mullvad.net/check y configura la aplicación según tus necesidades. No confíes solo en el color.
+Para desactivarla: `nx-net auto-off`. Super+P o el icono de ojo oculta direcciones y suspende la consulta externa en segundo plano y por clic derecho mientras estén ocultas. La comprobación es una sola salida HTTP; para pruebas IPv4/IPv6, DNS/WebRTC y fugas usa https://mullvad.net/check y configura la aplicación según tus necesidades. No confíes solo en el color.
 
 Super+Shift+Q abre Kitty sin la configuración NoxArk como respaldo gráfico. Si la GPU falla, usa Ctrl+Alt+F3 y la TTY. No se fuerza renderizado por software. No se desinstala Foot de instalaciones anteriores automáticamente.
 
@@ -37,6 +37,6 @@ El panel prioriza IP, VPN y Bluetooth y deja los indicadores detallados de CPU/R
 
 
 ## NoxArk Network y Firewall (0.9.8)
-Waybar muestra un icono de red sin SSID ni IP adicional. Clic abre `nm-connection-editor`; clic derecho inicia `nm-applet --indicator` sólo si NetworkManager ya está activo, no se encuentra abierto, y no estás en Clase. El applet permanece abierto si después cambias de perfil; ciérralo antes de compartir pantalla si sus menús revelan información de red. No se activa ni migra un gestor de redes existente. En instalación limpia futura, configurar NetworkManager de manera deliberada en Calamares. 
+Waybar muestra un icono de red sin SSID ni IP adicional. Clic abre `nm-connection-editor`; clic derecho inicia `nm-applet --indicator` sólo si NetworkManager ya está activo, no se encuentra abierto. El interruptor de IP no oculta el applet; ciérralo antes de compartir pantalla si sus menús revelan información de red. No se activa ni migra un gestor de redes existente. En instalación limpia futura, configurar NetworkManager de manera deliberada en Calamares. 
 
 `firewall-setup` es independiente del instalador: si firewalld ya está activo, conserva su configuración; si detecta otro firewall de systemd activo o habilitado, se detiene. No detecta todas las configuraciones manuales nftables. Confirma sólo desde TTY local después de revisar el sistema y las conexiones VPN. Después, NoxArk Firewall (Wofi) abre firewall-config. No se cambian zonas, reglas o políticas automáticamente. Verifica VPN y redes de laboratorio antes de usar como sistema principal.

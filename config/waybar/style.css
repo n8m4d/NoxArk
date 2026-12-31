@@ -3,7 +3,7 @@ window#waybar,tooltip {background:rgba(9,12,20,.95);color:#e6edf7;border:1px sol
 #custom-logo {background:url("../../assets/NoxArk.png") no-repeat left center; background-size:31px 31px; padding:0 17px 0 27px; margin:7px 0 7px 13px; border-right:1px solid #31364b; font-weight:bold;}
 #workspaces button {padding:0 8px;margin:8px 2px;border-radius:7px;color:#93a1b9;background:transparent;}
 #workspaces button.active,#workspaces button:hover {background:#07313e;color:#00e5ff;}
-#custom-profile,#custom-power,#network {border-left:1px solid #31364b;padding-left:10px;margin:8px 0;}
+#custom-power,#network {border-left:1px solid #31364b;padding-left:10px;margin:8px 0;}
 #cpu,#memory,#battery,#pulseaudio,#network {padding-right:8px;}
 #custom-power {padding-right:18px;color:#00e5ff;}
 
@@ -22,3 +22,7 @@ window#waybar,tooltip {background:rgba(9,12,20,.95);color:#e6edf7;border:1px sol
 #custom-maintenance.pending {color:#ffc66b;}
 #custom-maintenance.checked {color:#67e9b4;}
 #custom-maintenance.private {color:#b78aff;}
+
+#custom-privacy {padding:0 6px;font-size:15px;color:#93a1b9;}
+#custom-privacy.hidden {color:#b78aff;}
+#custom-privacy.visible {color:#00e5ff;}

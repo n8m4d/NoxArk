@@ -31,6 +31,21 @@ with tempfile.TemporaryDirectory() as td:
     p.write_text(json.dumps({"key":key,"time":time.monotonic()-100,"ip":"203.0.113.5","mullvad":True}))
     assert m.cache_read(key) is None
 m.run=lambda args,timeout=3: 'Powered: yes' if args[-1]=='show' else 'Device 00:00:00:00:00:01 ejemplo'
-m.teaching=lambda:False
 assert m.bt()["text"]=="BT 1"
+with tempfile.TemporaryDirectory() as td:
+    os.environ["XDG_STATE_HOME"]=td
+    os.environ["XDG_RUNTIME_DIR"]=td
+    state=Path(td)/"noxark";state.mkdir()
+    assert not m.privacy_hidden()
+    (state/"profile").write_text("teaching\n")
+    assert m.privacy_hidden() # migration only, not a profile selector
+    assert m.set_privacy(False,signal=False)==0 and not m.privacy_hidden()
+    assert m.set_privacy(True,signal=False)==0 and m.privacy_hidden()
+    assert m.privacy_indicator()["class"]=="hidden"
+    assert m.check()==0 # hidden never fetches external IP
+    assert "10.12.0.2" not in json.dumps(m.result(r,v,hidden=True))
+    assert "wg0" not in json.dumps(m.result(r,v,hidden=True))
+    assert m.set_privacy(False,signal=False)==0 and not m.privacy_hidden()
+    assert (state/"profile").read_text()=="teaching\n" # leave rollback data alone
+
 print("OK · VPN estado local, verificación separada, caché invalidada, IP privada, Bluetooth simulado")

@@ -3,6 +3,7 @@
 import ipaddress
 import fcntl
 import stat
+import signal as signals
 import json
 import os
 from pathlib import Path
@@ -33,12 +34,55 @@ def obj(s):
     except (TypeError, ValueError):
         return None
 
-def teaching():
-    state = Path(os.environ.get("XDG_STATE_HOME", str(Path.home()/".local/state"))) / "noxark/profile"
+def visibility_path():
+    return Path(os.environ.get("XDG_STATE_HOME",str(Path.home()/".local/state")))/"noxark/ip-visibility"
+
+def privacy_hidden():
+    p=visibility_path()
     try:
-        return state.read_text().strip() == "teaching"
+        if p.is_symlink() or (p.exists() and not p.is_file()): return True
+        if p.is_file(): return p.read_text().strip() != "visible"
+        # Preserve privacy of old teaching sessions on migration; no old profile is executed.
+        old=p.parent/"profile"
+        return not old.is_symlink() and old.is_file() and old.read_text().strip()=="teaching"
     except OSError:
-        return False
+        return True
+
+def set_privacy(hidden, signal=True):
+    p=visibility_path()
+    if p.parent.is_symlink(): return 1
+    p.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+    if p.is_symlink() or (p.exists() and not p.is_file()):return 1
+    fd,tmp=tempfile.mkstemp(prefix=".ip-visibility.",dir=p.parent)
+    try:
+        with os.fdopen(fd,"w") as f:f.write("hidden\n" if hidden else "visible\n")
+        os.replace(tmp,p)
+    finally:
+        if os.path.exists(tmp):os.unlink(tmp)
+    if hidden:
+        cache=cache_path()
+        if cache:
+            try:cache.unlink()
+            except OSError:pass
+    if signal:
+        # Refresh only a Waybar launched by this NoxArk deployment and display.
+        home=os.environ.get("NOXARK_HOME")
+        display=os.environ.get("WAYLAND_DISPLAY")
+        if home and display:
+            for pid in run(["pgrep","-u",str(os.getuid()),"-x","waybar"]).splitlines():
+                if not pid.isdecimal():continue
+                try:
+                    env=Path("/proc")/pid/"environ"
+                    pairs=env.read_bytes().split(b"\x00")
+                    if b"NOXARK_HOME="+os.fsencode(home) in pairs and b"WAYLAND_DISPLAY="+os.fsencode(display) in pairs:
+                        os.kill(int(pid),signals.SIGRTMIN+9)
+                except (OSError,ValueError):pass
+    return 0
+
+def privacy_indicator():
+    hidden=privacy_hidden()
+    return {"text":"󰈉" if hidden else "󰈈", "class":"hidden" if hidden else "visible",
+            "tooltip":"IP oculta · clic o Super+P para mostrar" if hidden else "IP visible · clic o Super+P para ocultar"}
 
 def route():
     # Kernel route lookup only. It sends no network packets.
@@ -119,7 +163,7 @@ def set_auto(on):
     return 0
 
 def check(force=True):
-    if teaching(): return 0
+    if privacy_hidden(): return 0
     path=cache_path()
     if not path: return 1
     try:
@@ -138,14 +182,14 @@ def check(force=True):
         return check_inner()
 
 def check_inner():
-    if teaching(): return 0
+    if privacy_hidden(): return 0
     path=cache_path()
     if not path: return 1
     before=fingerprint(route(),vpn_state())
     # Explicit user click only. Direct HTTPS, no proxy environment or redirects.
     data=response_data(run(["curl","--disable","--noproxy","*","--proto","=https",
         "--fail","--silent","--max-time","5","--max-filesize","65536","https://am.i.mullvad.net/json"],6))
-    if not data or before!=fingerprint(route(),vpn_state()):
+    if privacy_hidden() or not data or before!=fingerprint(route(),vpn_state()):
         try: path.unlink()
         except FileNotFoundError: pass
         return 1
@@ -161,7 +205,8 @@ def check_inner():
 def result(r,v,cache=None,hidden=False):
     dev,addr=r; daemon,links,nm=v
     if hidden:
-        return {"text":"VPN · IP oculta","tooltip":"Perfil Clase: dirección IP oculta.","class":"private"}
+        label="MULLVAD ? " if daemon=="connected" else "VPN ? " if links or nm else ""
+        return {"text":label+"IP oculta","tooltip":"Direcciones IP ocultas en Waybar. No se verifica salida pública mientras estén ocultas.","class":"private"}
     tip=f"Ruta local: {dev or 'sin ruta'} / {addr or '—'}\nMullvad daemon: {daemon}\n"
     tip+="Túneles locales: "+(", ".join(links) if links else "no detectados")
     tip+="\nClic: Mullvad. Clic derecho: verificar IP pública a través de Mullvad.\nUna comprobación de salida no demuestra ausencia de fugas DNS/IPv6."
@@ -185,7 +230,6 @@ def result(r,v,cache=None,hidden=False):
     return {"text":text,"tooltip":tip,"class":cls}
 
 def bt():
-    if teaching(): return {"text":"BT","tooltip":"Bluetooth (detalles ocultos en Clase)","class":"private"}
     raw=run(["bluetoothctl","show"])
     if not raw or not re.search(r"(?m)^\s*Powered:\s*(yes|no)\s*$",raw):
         return {"text":"BT —","tooltip":"Sin adaptador disponible o servicio Bluetooth inactivo","class":"offline"}
@@ -200,14 +244,19 @@ def main():
     if cmd=="auto-on": return set_auto(True)
     if cmd=="auto-off": return set_auto(False)
     if cmd=="bluetooth": print(json.dumps(bt()));return 0
+    if cmd=="privacy-status": print(json.dumps(privacy_indicator(),ensure_ascii=False));return 0
+    if cmd=="privacy-toggle": return set_privacy(not privacy_hidden())
     if cmd!="status":return 2
-    if teaching(): print(json.dumps(result(("", ""),("unknown",[],False),hidden=True)));return 0
+    if privacy_hidden():
+        raw=run(["mullvad","status"],timeout=0.7)
+        local="connected" if re.match(r"^connected(?:\b|:)",raw.lower().strip()) else "unknown"
+        print(json.dumps(result(("",""),(local,[],False),hidden=True)));return 0
     r,v=route(),vpn_state()
     # No periodic external request unless explicitly opted in, and only while a VPN is locally indicated.
     if auto_marker().is_file() and not auto_marker().is_symlink() and (v[0]=="connected" or v[1] or v[2]):
         check(force=False)
         r,v=route(),vpn_state()
-    print(json.dumps(result(r,v,cache_read(fingerprint(r,v)))))
+    print(json.dumps(result(r,v,cache_read(fingerprint(r,v)),hidden=privacy_hidden())))
     return 0
 
 if __name__=="__main__":

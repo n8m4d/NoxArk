@@ -125,11 +125,6 @@ def query_news(path):
 def automatic():
     return read("automatic.json") is True
 
-def profiles_teaching():
-    try:
-        return (STATE.parent/"profile").read_text().strip() == "teaching"
-    except OSError:
-        return False
 
 def due(now=None):
     last = read("results.json", {})
@@ -149,7 +144,7 @@ def check(auto=False):
         raise PermissionError("No ejecutar como root")
     try:
         with lock():
-            if auto and (not automatic() or profiles_teaching() or not due()):
+            if auto and (not automatic() or not due()):
                 return 0
             with tempfile.TemporaryDirectory(dir=state_dir(), prefix="query-") as tmp:
                 p = Path(tmp)
@@ -177,8 +172,6 @@ def items(r, name):
     return [v for v in x["items"] if isinstance(v, str)]
 
 def indicator(spawn=True):
-    if profiles_teaching():
-        return {"text":"󰒓", "class":"private", "tooltip":"NoxArk Maintenance"}
     if spawn and automatic() and due():
         # Child locks and rechecks consent before network; no privileged action.
         try:

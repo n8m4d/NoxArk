@@ -14,4 +14,5 @@ export YAZI_CONFIG_HOME="$NOXARK_HOME/config/yazi"
 export XDG_DATA_DIRS="$NOXARK_HOME/config/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 export XDG_CONFIG_DIRS="$NOXARK_HOME/config:$NOXARK_HOME/config/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}"
 export PATH="$NOXARK_HOME/config:$store:$PATH"
+if [[ -f "$NOXARK_HOME/config/session-theme.sh" ]]; then source "$NOXARK_HOME/config/session-theme.sh"; fi
 exec /usr/bin/start-hyprland -- --config "$NOXARK_HOME/config/hypr/hyprland.lua"

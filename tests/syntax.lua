@@ -1,10 +1,17 @@
 for _,f in ipairs({'config/hypr/hyprland.lua','config/nvim/init.lua'}) do assert(loadfile(f)) end
 local getenv=os.getenv
 local function run(k, layout, variant, override)
- local bindings, configuration, callbacks, executed = {}, nil, {}, {}
+ local bindings, configuration, callbacks, executed, gestures = {}, {}, {}, {}, {}
  local function stub() end
  local function value(x) return x end
- hl={monitor=stub,config=function(c) configuration=c end,on=function(name,cb) callbacks[name]=cb end,
+ hl={monitor=stub,config=function(c)
+    for k,v in pairs(c) do
+      if k=="input" then
+        configuration.input=configuration.input or {}
+        for ik,iv in pairs(v) do configuration.input[ik]=iv end
+      else configuration[k]=v end
+    end
+  end,gesture=function(g) gestures[#gestures+1]=g end,on=function(name,cb) callbacks[name]=cb end,
   exec_cmd=function(cmd) executed[#executed+1]=cmd end,
   bind=function(key,action,flags) assert(not bindings[key],key); bindings[key]={action=action,flags=flags} end,
   dsp={exec_cmd=value,focus=value,window={close=function()return "close" end,float=value,drag=function()return "drag"end,resize=function()return "resize"end,move=value}}}
@@ -17,8 +24,14 @@ local function run(k, layout, variant, override)
  dofile("config/hypr/hyprland.lua")
  io.open=real_open
  assert(configuration.input.kb_layout==layout and configuration.input.kb_variant==variant)
- for key,action in pairs({W="nx-ui wallpaper-toggle",Q="nx-ui term",E="nx-ui files",F="nx-ui web",C="close",A="nx-ui menu",L="nx-ui lock",M="nx-ui maintenance",P="nx-ui action",G="nx-ui guard",N="nx-ui edit",X="nx-ui session"}) do assert(bindings["SUPER + "..key].action==action,key) end
- assert(bindings["SUPER + SHIFT + M"].action=="nx-ui profile")
+ for key,action in pairs({W="nx-ui wallpaper-toggle",Q="nx-ui term",E="nx-ui files",F="nx-ui web",C="close",A="nx-ui menu",L="nx-ui lock",M="nx-ui maintenance",P="nx-ui privacy",G="nx-ui guard",N="nx-ui edit",X="nx-ui session"}) do assert(bindings["SUPER + "..key].action==action,key) end
+ assert(bindings["Print"].action=="nx-ui screenshot")
+ assert(bindings["SUPER + Print"].action=="nx-ui screenshot-full")
+ assert(bindings["SUPER + SHIFT + R"].action=="nx-ui recording")
+ assert(not bindings["SUPER + SHIFT + M"])
+ assert(configuration.input.touchpad.natural_scroll==true)
+ assert(configuration.gestures.workspace_swipe_create_new==false)
+ assert(#gestures==1 and gestures[1].fingers==3 and gestures[1].direction=="horizontal" and gestures[1].action=="workspace")
  assert(bindings["SUPER + SHIFT + Q"].action=="nx-ui emergency")
  assert(bindings["SUPER + mouse:272"].flags.mouse and bindings["SUPER + mouse:272"].action=="drag")
  assert(bindings["SUPER + mouse:273"].flags.mouse and bindings["SUPER + mouse:273"].action=="resize")

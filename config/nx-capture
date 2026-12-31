@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# User-initiated screenshot only. No clipboard/upload/recording implicitly.
+set -euo pipefail
+umask 077
+[[ -n ${WAYLAND_DISPLAY:-} && -z ${SSH_CONNECTION:-} ]] || { echo 'Se requiere Wayland local.' >&2; exit 1; }
+mode=${1:-region}
+[[ $# -le 1 && $mode =~ ^(region|full)$ ]] || exit 2
+pictures=$(xdg-user-dir PICTURES 2>/dev/null || :)
+if [[ $pictures != /* || $pictures == "$HOME" || $pictures == "$HOME/" ]]; then pictures="$HOME/Pictures"; fi
+dest="$pictures/NoxArk/Capturas"
+[[ ! -L $dest ]] || { echo 'Destino de capturas no válido.' >&2; exit 1; }
+mkdir -p "$dest"
+export NOXARK_CAPTURE_DIR="$dest"
+tmp=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/noxark-capture.XXXXXX")
+trap 'rm -rf -- "$tmp"' EXIT
+shot="$tmp/captura.png"
+if [[ $mode == region ]]; then
+  region=$(slurp -b '#090c14b0' -c '#00e5ffff' -s '#4533643a' </dev/null) || exit 0
+  [[ $region =~ ^-?[0-9]+,-?[0-9]+\ [1-9][0-9]*x[1-9][0-9]*$ ]] || exit 1
+  grim -g "$region" "$shot"
+else
+  grim "$shot"
+fi
+[[ -s $shot ]] || exit 1
+# Isolate only the editor's config; no existing user settings are overwritten.
+mkdir -p "$tmp/editor/swappy"
+cp "${NOXARK_HOME:?}/config/swappy/config" "$tmp/editor/swappy/config"
+# The editor saves only on user action (Ctrl+S); no output flag or automatic saving.
+XDG_CONFIG_HOME="$tmp/editor" swappy -f "$shot"

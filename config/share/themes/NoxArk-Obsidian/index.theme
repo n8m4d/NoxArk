@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=NoxArk Obsidian
+Comment=Dark cyan and violet desktop palette
+Encoding=UTF-8
+[X-GNOME-Metatheme]
+GtkTheme=NoxArk-Obsidian
+IconTheme=Papirus-Dark

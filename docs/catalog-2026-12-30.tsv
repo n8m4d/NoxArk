@@ -74,6 +74,16 @@ desktop	extra	snapper	0.13.2-3
 desktop	extra	btrfs-assistant	3.1.0-1
 desktop	extra	pacman-contrib	1.13.1-1
 desktop	extra	arch-audit	0.2.0-5
+desktop	extra	obsidian	1.16.2-1
+desktop	extra	cherrytree	1.7.4-1
+desktop	extra	obs-studio	33.0.3-1
+desktop	extra	grim	1.5.0-2
+desktop	extra	slurp	1.5.0-2
+desktop	extra	swappy	1.9.0-1
+desktop	extra	qt5ct	1.9-2
+desktop	extra	qt6ct	0.11-10
+desktop	extra	qt5-wayland	5.15.19+kde+r55-1
+desktop	extra	qt6-wayland	6.12.1-1
 defense	extra	wireshark-cli	5.0.1-1
 defense	extra	wireshark-qt	5.0.1-1
 defense	extra	tcpdump	4.99.7-2
@@ -192,4 +202,4 @@ audit70	extra	ropgadget	7.7-1
 audit70	extra	pwninit	3.3.2-2
 audit70	extra	jadx	1.5.7-1
 audit70	extra	mvt	2026.12.28-1
-# OK: 75 desktop + 18 module entries + 100 legacy entries; no missing packages.
+# OK: 85 desktop + 18 module entries + 100 legacy entries; no missing packages.
