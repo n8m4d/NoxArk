@@ -29,6 +29,8 @@ runuser -u noxark-ci -- env HOME=/home/noxark-ci XDG_DATA_HOME=/home/noxark-ci/.
   for t in check dispatch desktop shortcuts wallpaper greeter keyboard flow modules connectivity obsidian standalone maintenance auth creative-tools virtualization; do bash "tests/$t.sh"; done
   PYTHONDONTWRITEBYTECODE=1 python tests/systemd-boot-identity.py
   PYTHONDONTWRITEBYTECODE=1 python tests/wallpaper-manager.py
+  PYTHONDONTWRITEBYTECODE=1 python tests/greeter-wallpaper-graphical.py
+  PYTHONDONTWRITEBYTECODE=1 python tests/wallpaper-custom.py
   GDK_BACKEND=x11 PYTHONDONTWRITEBYTECODE=1 xvfb-run -s "-screen 0 1280x800x24 -nolisten tcp" python tests/wallpaper-gtk.py
   PYTHONDONTWRITEBYTECODE=1 python tests/menu-live.py
   PYTHONDONTWRITEBYTECODE=1 python tests/menu-gtk.py

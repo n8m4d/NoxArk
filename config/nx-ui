@@ -18,7 +18,7 @@ terminal() {
 }
 menu() { wofi --style "$c/wofi/style.css" --width 460 --height 330 "$@"; }
 case "$1" in
- wall|wallpaper-toggle|wallpaper-select) exec python3 "$c/wallpaper.py" "$@" ;;
+ wall|wallpaper-toggle|wallpaper-select) exec python3 -B "$c/wallpaper.py" "$@" ;;
  bar) exec waybar -c "$c/waybar/config.jsonc" -s "$c/waybar/style.css" ;;
  dock) exec python "$c/dock/dock.py" ;;
  notify) exec mako -c "$c/mako/config" ;;

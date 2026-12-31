@@ -38,6 +38,7 @@ PYTHONDONTWRITEBYTECODE=1 python tests/greeter-translate.py
 PYTHONDONTWRITEBYTECODE=1 python tests/grub-theme.py
 PYTHONDONTWRITEBYTECODE=1 python tests/systemd-boot-identity.py
 PYTHONDONTWRITEBYTECODE=1 python tests/wallpaper-manager.py
+PYTHONDONTWRITEBYTECODE=1 python tests/greeter-wallpaper-graphical.py
 PYTHONDONTWRITEBYTECODE=1 python tests/menu.py
 PYTHONDONTWRITEBYTECODE=1 python tests/maintenance-core.py
 bash tests/keyboard.sh

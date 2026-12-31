@@ -1,6 +1,6 @@
 # NoxArk
 
-**NoxArk · Arch-based Hyprland desktop · 0.9.9-preview.10 “Personalize”**
+**NoxArk · Arch-based Hyprland desktop · 0.9.9-preview.11 “Wallpaper Library”**
 
 NoxArk is a cyan and violet cybersecurity workstation built on Arch Linux. It includes a legible terminal, graphical maintenance, optional lab toolkits, recovery tools and a bilingual first-run guide. This preview is an additive desktop installation, not a standalone ISO or a certified security product.
 
@@ -13,18 +13,19 @@ Use an updated x86_64 Arch installation with systemd, an ordinary user with sudo
 ```bash
 git clone --depth 1 https://github.com/n8m4d/NoxArk.git ~/NoxArk-src
 cd ~/NoxArk-src
-grep -Fxq "0.9.9-preview.10" VERSION
+grep -Fxq "0.9.9-preview.11" VERSION
 sha256sum -c --quiet --strict SHA256SUMS
 bash install.sh
 ```
 
-For an existing NoxArk checkout at preview.9, update the source and verify it, then deploy the profile. No new system packages are required by preview.10:
+For an existing NoxArk checkout at preview.10, update the source and verify it, then deploy the profile. Preview.11 adds the official Arch `python-pillow` package for image normalization. Review the full dependency transaction and recovery before confirming:
 
 ```bash
 cd ~/NoxArk
 git pull --ff-only
-grep -Fxq "0.9.9-preview.10" VERSION
+grep -Fxq "0.9.9-preview.11" VERSION
 sha256sum -c --quiet --strict SHA256SUMS
+bash noxark.sh desktop-deps
 bash noxark.sh desktop-update
 ```
 
@@ -59,7 +60,7 @@ Open **Super+A → NoxArk Welcome** for an offline English/Spanish guide with sh
 
 Wofi displays graphical applications with 36 px icons, and refreshes the application list every time it opens. Terminal-only utilities are excluded from the list but remain available via Kitty or shortcuts. Yazi is the explicit exception and opens directly in Kitty. Native apps retain their own names and icon identifiers; only NoxArk utilities have custom cyan/violet icons. Duplicate legacy aliases are hidden without removing any installed app. See [application menu](docs/menu.md).
 
-Three-finger horizontal swipes switch workspaces; natural scrolling is enabled for the touchpad. Kitty uses CaskaydiaMono Nerd Font Mono SemiBold at 16 pt. Open **Super+A → NoxArk Wallpapers** to select any of the five included images independently for desktop, lock screen or optional SDDM sign-in (administrator confirmation only for sign-in). See [Wallpapers](docs/wallpapers.md). A consistent dark GTK/Qt theme, Code - OSS, Obsidian and CherryTree are included. Existing personal evidence, notes and screenshots are not renamed; fresh paths use English.
+Three-finger horizontal swipes switch workspaces; natural scrolling is enabled for the touchpad. Kitty uses CaskaydiaMono Nerd Font Mono SemiBold at 16 pt. Open **Super+A → NoxArk Wallpapers** to choose included or personal images independently for desktop, lock screen and optional SDDM sign-in. Choose image folders and see each surface’s saved source. The sign-in screen uses a graphical administrator authorization dialog; the application itself stays unprivileged. See [Wallpapers](docs/wallpapers.md). A consistent dark GTK/Qt theme, Code - OSS, Obsidian and CherryTree are included. Existing personal evidence, notes and screenshots are not renamed; fresh paths use English.
 
 ## Identity
 

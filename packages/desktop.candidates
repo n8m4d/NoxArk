@@ -13,6 +13,7 @@ wofi
 mako
 python
 python-gobject
+python-pillow
 gtk-layer-shell
 librsvg
 papirus-icon-theme

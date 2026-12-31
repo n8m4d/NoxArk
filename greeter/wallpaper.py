@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3 -I
 """Opt-in SDDM background-only installer. No changes to QML, auth or services."""
 import fcntl
 import hashlib
@@ -7,6 +7,8 @@ import os
 from pathlib import Path
 import re
 import stat
+import struct
+import zlib
 import sys
 import tempfile
 
@@ -18,20 +20,61 @@ ASSETS = {
     "eclipse": ("wallpaper-eclipse.png", "9bd5fe2f025cd06dec6160a260bc5b2c0acbc0b34354c79d7b60d3160a6dbe7d"),
 }
 MAX = 32 * 1024 * 1024
+MAX_GUI = 16 * 1024 * 1024
+MAX_PIXELS = 1920 * 1080
+INSTALLED = Path("/usr/local/libexec/noxark-greeter-wallpaper")
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+
+def validated_png(data):
+    """Check the bounded, metadata-free PNG wire format; never decode pixels as root."""
+    if not isinstance(data, bytes) or len(data) > MAX_GUI or not data.startswith(PNG_MAGIC):
+        raise ValueError("Expected bounded normalized PNG bytes (16 MiB maximum).")
+    position = 8
+    header = False
+    seen_data = False
+    chunks = 0
+    while position < len(data):
+        if position + 12 > len(data):
+            raise ValueError("Truncated PNG.")
+        length = struct.unpack_from(">I", data, position)[0]
+        tag = data[position+4:position+8]
+        end = position + 12 + length
+        if end > len(data):
+            raise ValueError("Truncated PNG chunk.")
+        body = data[position+8:position+8+length]
+        crc = struct.unpack_from(">I", data, end-4)[0]
+        if zlib.crc32(tag + body) & 0xffffffff != crc:
+            raise ValueError("Invalid PNG checksum.")
+        chunks += 1
+        if chunks > 4096:
+            raise ValueError("Too many PNG chunks.")
+        if tag == b"IHDR" and not header and position == 8 and length == 13:
+            w,h,depth,colour,compression,filter_method,interlace = struct.unpack(">IIBBBBB",body)
+            if not w or not h or max(w,h)>3840 or w*h>MAX_PIXELS or depth!=8 or colour not in (2,6) or compression or filter_method or interlace:
+                raise ValueError("PNG must be normalized RGB/RGBA, noninterlaced, at most 2,073,600 pixels.")
+            header = True
+        elif tag == b"IDAT" and header and length:
+            seen_data = True
+        elif tag == b"IEND" and header and seen_data and not length and end == len(data):
+            return data
+        else:
+            raise ValueError("Unexpected PNG chunk, metadata, animation or trailing data.")
+        position = end
+    raise ValueError("Missing PNG terminator.")
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
-def directory(path, private=False):
+def directory(path, private=False, owner=None):
     st = path.lstat()
-    if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.geteuid() or st.st_mode & (0o077 if private else 0o022):
+    if not stat.S_ISDIR(st.st_mode) or st.st_uid != (os.geteuid() if owner is None else owner) or st.st_mode & (0o077 if private else 0o022):
         raise ValueError(f"Unsafe installed directory: {path}")
 
-def read(path, own=True):
+def read(path, own=True, owner=None):
     # Refuse links and special files without following them; check opened descriptor.
     with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as handle:
         st = os.fstat(handle.fileno())
-        if not stat.S_ISREG(st.st_mode) or st.st_size > MAX or (own and (st.st_uid != os.geteuid() or st.st_mode & 0o022 or st.st_nlink != 1)):
+        if not stat.S_ISREG(st.st_mode) or st.st_size > MAX or (own and (st.st_uid != (os.geteuid() if owner is None else owner) or st.st_mode & 0o022 or st.st_nlink != 1)):
             raise ValueError(f"Unexpected file: {path}")
         data = handle.read(MAX + 1)
         if len(data) > MAX:
@@ -50,23 +93,30 @@ def atomic(path, data, mode):
     finally:
         Path(name).unlink(missing_ok=True)
 
-def verify_theme(root):
+def verify_theme(root, owner=None):
     theme = root / "usr/share/sddm/themes/noxark"
     for p in reversed((theme, theme.parent, theme.parent.parent, theme.parent.parent.parent, root/"usr")):
-        directory(p)
-    qml = read(theme/"Main.qml")[0]
-    metadata = read(theme/"metadata.desktop")[0]
+        directory(p, owner=owner)
+    qml = read(theme/"Main.qml", owner=owner)[0]
+    metadata = read(theme/"metadata.desktop", owner=owner)[0]
     if not re.search(rb"(?m)^Name=NoxArk(?:\s|$)", metadata) or b'sddm.login' not in qml or b'TextInput.Password' not in qml or b'Qt.resolvedUrl("background.png")' not in qml:
         raise ValueError("The installed SDDM theme is not a recognized NoxArk theme with background.png.")
     return theme
 
-def perform(root, source, action, confirm):
+def perform(root, source, action, confirm, normalized=None):
     theme = verify_theme(root)
     bg = theme / "background.png"
     current, mode = read(bg)
     if not current.startswith(b"\x89PNG\r\n\x1a\n"):
         raise ValueError("Unexpected installed background format.")
-    if action in ASSETS:
+    if action == "update":
+        new = validated_png(normalized)
+        if new == current:
+            print("That background is already installed; nothing changed.")
+            return
+    elif action in ASSETS:
+        if source is None:
+            raise ValueError("Built-in asset paths are not accepted by the graphical helper.")
         file, expected = ASSETS[action]
         new = read(source/file, own=False)[0]
         if digest(new) != expected:
@@ -139,12 +189,42 @@ def perform(root, source, action, confirm):
             raise
     print("Background updated. SDDM is unchanged and has not restarted; see it at your next sign-in.")
 
-if __name__ == "__main__":
-    if os.geteuid() != 0 or len(sys.argv) != 2 or sys.argv[1] not in {*ASSETS, "restore"}:
-        sys.exit("Run the regular-user greeter/wallpaper.sh ID helper.")
-    if not os.isatty(0) or not os.isatty(1) or os.environ.get("SSH_CONNECTION"):
-        sys.exit("Use a local interactive terminal.")
-    try:
-        perform(Path("/"), Path(__file__).resolve().parents[1]/"assets", sys.argv[1], lambda prompt: input(prompt).strip().lower() == "y")
-    except (OSError, ValueError, KeyError, EOFError) as error:
+def graphical(root, action, stream):
+    # Fixed root-owned system paths only, no paths or executable content supplied.
+    if action == "status":
+        theme = verify_theme(root)
+        print(json.dumps({"background_sha256":digest(read(theme/"background.png")[0])}))
+    elif action == "update":
+        normalized = validated_png(stream.read(MAX_GUI+1))
+        perform(root, None, "update", lambda _: True, normalized)
+    elif action == "restore":
+        perform(root, None, "restore", lambda _: True)
+    else:
+        raise ValueError("Use update, restore, or status only.")
+
+def main():
+    if len(sys.argv)!=2:
+        raise ValueError("Expected a single wallpaper action.")
+    action=sys.argv[1]
+    if Path(__file__).resolve()==INSTALLED:
+        # The installed path is root-owned; validate the directory and file before use.
+        directory(INSTALLED.parent, owner=0)
+        read(INSTALLED, owner=0)
+        if action=="status":
+            theme=verify_theme(Path("/"), owner=0)
+            print(json.dumps({"background_sha256":digest(read(theme/"background.png", owner=0)[0])}))
+            return
+        if os.geteuid()!=0 or not re.fullmatch(r"[1-9][0-9]*",os.environ.get("PKEXEC_UID","")):
+            raise ValueError("Use graphical administrator authentication (pkexec).")
+        graphical(Path("/"),action,sys.stdin.buffer)
+    else:
+        if os.geteuid()!=0 or action not in {*ASSETS,"restore"}:
+            raise ValueError("Run the regular-user greeter/wallpaper.sh ID helper.")
+        if not os.isatty(0) or not os.isatty(1) or os.environ.get("SSH_CONNECTION"):
+            raise ValueError("Use a local interactive terminal.")
+        perform(Path("/"),Path(__file__).resolve().parents[1]/"assets",action,lambda prompt: input(prompt).strip().lower()=="y")
+
+if __name__=="__main__":
+    try:main()
+    except (OSError,ValueError,KeyError,EOFError) as error:
         sys.exit(f"NoxArk greeter wallpaper: {error}")

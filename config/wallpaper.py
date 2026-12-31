@@ -7,19 +7,12 @@ import select
 import subprocess
 import sys
 import tempfile
+sys.dont_write_bytecode = True
+from wallpaper_manager import CATALOG, get_choice, get_folder, get_source, save_source, files_in, cache_image, image_path
 from pathlib import Path
 
 os.umask(0o077)
-base = Path(os.environ["NOXARK_HOME"]) / "assets"
-# Keep the original IDs so upgrades preserve the previously selected wallpaper.
-images = {
-    "obsidian": base / "wallpaper.png",
-    "noxchan": base / "wallpaper-noxchan.png",
-    "midnight": base / "wallpaper-midnight.png",
-    "skyline": base / "wallpaper-skyline.png",
-    "eclipse": base / "wallpaper-eclipse.png",
-}
-order = tuple(images)
+order = tuple(CATALOG)
 state = Path(os.environ.get("XDG_STATE_HOME") or Path.home()/".local/state") / "noxark/wallpaper"
 display = os.environ.get("WAYLAND_DISPLAY", "wayland-0")
 runtime = Path(os.environ.get("XDG_RUNTIME_DIR") or state.parent) / "noxark"
@@ -46,7 +39,7 @@ def stop(proc):
 
 
 def launch(name):
-    path = images[name]
+    path = image_path(name)
     if not path.is_file():
         raise FileNotFoundError(str(path))
     proc = subprocess.Popen(["swaybg", "-i", str(path), "-m", "fill"], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -63,7 +56,7 @@ def previous():
     try:
         pid, started, image = record.read_text().strip().split()
         pid = int(pid)
-        if pid <= 1 or image not in images:
+        if pid <= 1:
             return None
         fd = os.pidfd_open(pid)
         proc = Path("/proc") / str(pid)
@@ -72,7 +65,7 @@ def previous():
             args = args[1:]
         if (proc.stat().st_uid == os.getuid()
                 and (proc / "stat").read_text().split()[21] == started
-                and args[1:5] == [b"-i", os.fsencode(images[image]), b"-m", b"fill"]
+                and args[1:5] == [b"-i", os.fsencode(image_path(image)), b"-m", b"fill"]
                 and Path(os.fsdecode(args[0])).name == "swaybg"
                 and not select.select([fd], [], [], 0)[0]):
             return fd
@@ -83,30 +76,53 @@ def previous():
     return None
 
 
-def change(toggle, selection=None):
-    try:
-        current = state.read_text().strip()
-    except (OSError, UnicodeError):
-        current = "obsidian"
-    if current not in images:
-        current = "obsidian"
-    old = previous()
-    if old is not None and not toggle and selection is None:
-        os.close(old)
-        return
+def change(toggle, selection=None, source=""):
+    current = get_choice("desktop")
+    if selection is None and not toggle:
+        old = previous()
+        if old is not None:
+            os.close(old)
+            return
+    else:
+        old = None
     if selection is not None:
         current = selection
     elif toggle:
-        start = order.index(current)
-        for step in range(1, len(order) + 1):
-            candidate = order[(start + step) % len(order)]
-            if images[candidate].is_file():
-                current = candidate
-                break
+        folder = get_folder("desktop")
+        if folder is not None:
+            options = files_in(folder)
+            if not options:
+                raise OSError("No images in the selected directory.")
+            last = get_source("desktop")
+            names = [p.name for p in options]
+            index = names.index(last) if last in names else -1
+            for step in range(1, len(options) + 1):
+                candidate = options[(index + step) % len(options)]
+                try:
+                    current = cache_image(candidate)
+                    source = candidate.name
+                    break
+                except (OSError, ValueError):
+                    continue
+            else:
+                raise OSError("No supported wallpapers in the selected directory.")
         else:
-            raise OSError("No wallpapers available")
-    elif not images[current].is_file():
+            start = order.index(current) if current in order else -1
+            for step in range(1, len(order) + 1):
+                candidate = order[(start + step) % len(order)]
+                if image_path(candidate).is_file():
+                    current = candidate
+                    break
+            else:
+                raise OSError("No wallpapers available")
+    elif not image_path(current).is_file():
         current = "obsidian"
+    else:
+        source = get_source("desktop")
+    if source and (Path(source).name != source or "\n" in source or "\r" in source or len(source.encode()) > 1024):
+        raise ValueError("Invalid source name.")
+    if old is None:
+        old = previous()
     try:
         new = launch(current)
     except BaseException:
@@ -116,6 +132,7 @@ def change(toggle, selection=None):
     try:
         started = Path(f"/proc/{new.pid}/stat").read_text().split()[21]
         remember(current)
+        save_source("desktop", source)
         remember(f"{new.pid} {started} {current}", record)
     except Exception:
         stop(new)
@@ -133,12 +150,12 @@ def change(toggle, selection=None):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if args not in (["wall"], ["wallpaper-toggle"]) and not (len(args) == 2 and args[0] == "wallpaper-select" and args[1] in images):
+    if args not in (["wall"], ["wallpaper-toggle"]) and not (len(args) in (2, 3) and args[0] == "wallpaper-select"):
         sys.exit("Usage: wall | wallpaper-toggle | wallpaper-select ID")
     runtime.mkdir(parents=True, exist_ok=True)
     with (runtime / "wall.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         try:
-            change(args[0] == "wallpaper-toggle", args[1] if len(args) == 2 else None)
-        except OSError as error:
+            change(args[0] == "wallpaper-toggle", args[1] if len(args) >= 2 else None, args[2] if len(args) == 3 else "")
+        except (OSError, ValueError) as error:
             sys.exit(f"NoxArk: {error}")

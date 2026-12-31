@@ -1,17 +1,11 @@
 # NoxArk Wallpapers
 
-Open **Super+A → NoxArk Wallpapers**. Choose the Desktop, Lock screen or Sign-in screen tab, select one of the five bundled image previews and click Apply.
+Open **Super+A → NoxArk Wallpapers**. Choose Desktop, Lock screen or Sign-in screen. Select a thumbnail from the built-in NoxArk collection or click **Choose folder…** to browse an image directory. Click **Apply wallpaper** to save the image and its source directory for that surface. The panel shows the directory in use, the current image path and the folder you are browsing. Browsing by itself does not replace the current choice. Use **NoxArk collection** to return to bundled images, and **Refresh** to list newly added images.
 
-- Desktop: immediate selection, saved in your user state directory. **Super+W** continues cycling the same five images and updates the same preference.
-- Lock screen: independent selection used the next time Hyprlock starts, including idle/suspend lock. It uses a static bundled image, never a live screenshot. If the private runtime configuration fails, the original Raven Eclipse lock screen remains the fallback.
-- Sign-in screen: optional NoxArk SDDM theme only. Selection updates the installed theme's background.png after explicit confirmation and normal sudo authentication in Kitty. It is system-wide for that NoxArk theme; the active theme, QML, PAM, passwords and services remain unchanged. It may be seen at the next sign-in; SDDM is never restarted automatically. The original image is backed up privately and can be restored from the same tab. External edits after a managed change are detected and cause the helper to stop rather than overwrite.
+The non-recursive gallery recognizes still PNG, JPEG, WebP and BMP images, up to 240 entries per folder, with 12 per page. Images larger than 32 MiB or 24 megapixels and animated, corrupt or symlinked files are rejected. Wallpaper imports are decoded as the ordinary user and normalized into 8-bit RGB PNGs at up to 1920×1080, retaining aspect ratio and stripping metadata. Desktop and lock screen custom choices use private content-addressed copies (512 MiB cache limit), so a moved or disconnected source does not erase the current wallpaper. Original files are never edited or deleted.
 
-The gallery includes native built-in images, not arbitrary root-installed uploads. User state is outside checksummed managed releases and persists across desktop updates. Third-party greeter themes are not modified.
+- Desktop: immediate selection; **Super+W** rotates supported images in its active source folder, or the bundled NoxArk collection when no custom source was selected. If its folder is unavailable, the current cached image stays unchanged.
+- Lock screen: independent saved selection used by Hyprlock at the next lock, including idle/suspend lock. It uses a private temporary configuration with a static image, never the live desktop. Raven Eclipse remains the fallback if the configuration cannot be generated.
+- Sign-in screen: applies only to the installed NoxArk SDDM theme, with graphical administrator authentication. The first use offers to install a small root-owned helper via Polkit. No Kitty or other terminal opens; no automatic sudo or passwordless authorization. The helper receives only the normalized PNG, not an arbitrary filesystem path. Authentication cancellation leaves the applied selection and its displayed source unchanged. The original wallpaper is backed up privately and can be restored using **Restore original sign-in image**. External modifications are detected by the helper. It never changes theme QML, accounts, PAM, the active theme, or restarts SDDM.
 
-Optional terminal method (normal local user, from verified NoxArk checkout):
-```bash
-bash greeter/wallpaper.sh skyline
-bash greeter/wallpaper.sh restore
-```
-
-Native desktop/locker and privileged greeter must still be checked on real hardware. Fixture tests exercise simulated wallpaper renderer, actual state and mock locker invocation, native GTK parsing and an isolated fake SDDM filesystem. They do not reboot or modify the host.
+Wallpapers and their choices remain independent across desktop updates. Physical desktop, lock and Polkit sign-in testing are still required on real hardware; fixture tests cover safe image normalization, choice persistence, simulated applications and helper behavior.
