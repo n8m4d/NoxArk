@@ -29,7 +29,7 @@ if bash config/nx-ui wallpaper-toggle 2>/dev/null; then exit 1; fi
 [[ $(cat "$state") == noxchan ]]
 rm "$d/fail"
 for pass in 1 2; do
-  for id in midnight skyline eclipse obsidian noxchan; do
+  for id in midnight skyline eclipse idle hugin pulse drift turn after-hours obsidian-edition obsidian noxchan; do
     bash config/nx-ui wallpaper-toggle
     [[ $(cat "$state") == "$id" ]]
     file=wallpaper-$id.png
@@ -49,4 +49,4 @@ python3 -c 'import subprocess; subprocess.run(["bash","config/nx-ui","wallpaper-
 bash config/nx-ui wallpaper-toggle
 [[ $(cat "$state") == eclipse ]]
 if bash config/nx-ui wallpaper-select '../unsafe' 2>/dev/null; then exit 1; fi
-echo 'OK · Cinco fondos, dos ciclos, reinicios, conservación del estado y error simulado'
+echo 'OK · Doce fondos, dos ciclos, reinicios, conservación del estado y error simulado'

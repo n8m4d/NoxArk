@@ -29,7 +29,13 @@ with tempfile.TemporaryDirectory() as name:
     assert get_choice("desktop") == "obsidian"
     assert get_choice("locker") == "eclipse"
     for key, (_, file, expected) in CATALOG.items():
-        assert greeter.ASSETS[key] == (file, expected)
+        # The original five also have legacy CLI IDs. The UI sends normalized PNGs.
+        if key not in greeter.ASSETS:
+            from wallpaper_manager import normalize
+            png=normalize(root/"assets"/file)
+            assert greeter.validated_png(png)==png
+        else:
+            assert greeter.ASSETS[key] == (file, expected)
         assert greeter.digest((root/"assets"/file).read_bytes()) == expected
         set_locker(key)
         assert get_choice("locker") == key
@@ -75,6 +81,13 @@ with tempfile.TemporaryDirectory() as name:
     assert bg.read_bytes() == (root/"assets/wallpaper-midnight.png").read_bytes()
     assert stat.S_IMODE(bg.stat().st_mode) == 0o644
     assert (theme/"Main.qml").read_bytes() == qml and (theme/"metadata.desktop").read_bytes() == metadata
+    # Every new built-in image uses the existing, bounded graphical helper path.
+    from wallpaper_manager import normalize
+    for key,(_,file,_) in CATALOG.items():
+        if key in greeter.ASSETS:continue
+        png=normalize(root/"assets"/file)
+        greeter.perform(fake,None,"update",lambda _:True,normalized=png)
+        assert bg.read_bytes()==png
     apply("restore")
     assert bg.read_bytes() == original
     apply("skyline")

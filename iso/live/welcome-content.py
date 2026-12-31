@@ -1,0 +1,30 @@
+# Live-only bilingual content injected into the shared GTK welcome module at build time.
+SECTIONS = [
+ ("Desktop & shortcuts", "Escritorio y atajos",
+  "Super+A: graphical apps • Super+Q: Kitty • Super+E: Yazi • Super+F: Firefox • Super+C: close window.\nSuper+1–5: workspaces; Super+Shift+1–5: move windows. Three-finger horizontal swipe; natural scrolling. Super+W: change wallpaper; Super+X: session menu.\nSuper+Shift+Q: emergency terminal. US International keyboard is the default.",
+  "Super+A: aplicaciones gráficas • Super+Q: Kitty • Super+E: Yazi • Super+F: Firefox • Super+C: cerrar ventana.\nSuper+1–5: escritorios; Super+Shift+1–5: mover ventanas. Desliza tres dedos horizontalmente; desplazamiento natural. Super+W: cambiar fondo; Super+X: menú de sesión.\nSuper+Shift+Q: terminal de emergencia. US International es la distribución predeterminada.",
+  [('keyboard','Keyboard','Teclado')]),
+ ("Live session", "Sesión Live",
+  "This is a temporary preview from USB or RAM, using an ordinary live account. The base system is read-only; session changes disappear on reboot.\nDo not use this preview for client evidence or persistent work. No administrator access, package installs, maintenance, lockscreen or disk installer are provided.",
+  "Esta es una vista previa temporal desde USB o RAM con una cuenta Live sin privilegios. El sistema base es de solo lectura; los cambios desaparecen al reiniciar.\nNo uses esta vista previa para evidencias de clientes ni trabajo persistente. No cuenta con acceso administrativo, instalación de paquetes, mantenimiento, bloqueo ni instalador de discos.",
+  [('term','Terminal','Terminal')]),
+ ("Network & privacy", "Red y privacidad",
+  "Use the Wi-Fi icon in Waybar or the Network button below. Select a network in the menu; enter the password only in the private connection prompt. Super+P hides the IP display in Waybar; it does not anonymize traffic. VPN activation, firewall changes and privileged services are not available in this Live preview.",
+  "Usa el icono Wi-Fi de Waybar o el botón Red. Selecciona tu red en el menú e introduce la contraseña solo en la conexión privada. Super+P oculta la IP en Waybar; no anonimiza el tráfico. La activación de VPN, los cambios de firewall y servicios privilegiados no están disponibles en esta vista Live.",
+  [('network','Network','Red')]),
+ ("Hardware checks", "Pruebas de hardware",
+  "Test keyboard, touchpad, audio and external display; close the welcome window to inspect the desktop. Keep the existing disk untouched.\nThe installed edition's snapshots, recovery and firmware management are outside this preview.",
+  "Prueba teclado, panel táctil, audio y pantalla externa; cierra la bienvenida para inspeccionar el escritorio. No modifiques el disco existente.\nLos snapshots, la recuperación y la gestión de firmware de la edición instalada quedan fuera de esta vista previa.",
+  [('audio','Audio','Audio')]),
+ ("Work & lab", "Trabajo y laboratorio",
+  "Test the terminal, browser, Code - OSS and CherryTree. Print: region capture; Super+Print: full capture; save manually via Swappy.\nFiles saved in this session are temporary. Optional audit toolkits and virtual machine hosts are not included.",
+  "Prueba la terminal, el navegador, Code - OSS y CherryTree. Print: región; Super+Print: pantalla completa; guarda manualmente con Swappy.\nLos archivos de la sesión son temporales. Las herramientas opcionales de auditoría y los hosts de máquinas virtuales no están incluidos.",
+  [('term','Terminal','Terminal'),('web','Firefox','Firefox')]),
+ ("Installation status", "Estado de instalación",
+  "Calamares is not enabled in this Alpha. A verified installer and independent target image must be qualified before any installation. The current Live session cannot install NoxArk.",
+  "Calamares no está habilitado en esta Alpha. Debemos validar el instalador y una imagen independiente del sistema de destino antes de instalar. Esta sesión Live no instala NoxArk.",
+  [('alpha-status','Installer status','Estado del instalador')]),
+]
+ALLOWED = {a for _,_,_,_,buttons in SECTIONS for a,_,_ in buttons}
+NAV = (("Desktop","Escritorio"),("Live","Sesión Live"),("Network","Red"),
+       ("Hardware","Hardware"),("Work & lab","Trabajo y lab"),("Installation","Instalación"))

@@ -1,6 +1,6 @@
 # NoxArk
 
-**NoxArk · Arch-based Hyprland desktop · 0.9.9-preview.11 “Wallpaper Library”**
+**NoxArk · Arch-based Hyprland desktop · 0.9.9-preview.13 “Nox-chan Collection”**
 
 NoxArk is a cyan and violet cybersecurity workstation built on Arch Linux. It includes a legible terminal, graphical maintenance, optional lab toolkits, recovery tools and a bilingual first-run guide. This preview is an additive desktop installation, not a standalone ISO or a certified security product.
 
@@ -13,17 +13,17 @@ Use an updated x86_64 Arch installation with systemd, an ordinary user with sudo
 ```bash
 git clone --depth 1 https://github.com/n8m4d/NoxArk.git ~/NoxArk-src
 cd ~/NoxArk-src
-grep -Fxq "0.9.9-preview.11" VERSION
+grep -Fxq "0.9.9-preview.13" VERSION
 sha256sum -c --quiet --strict SHA256SUMS
 bash install.sh
 ```
 
-For an existing NoxArk checkout at preview.10, update the source and verify it, then deploy the profile. Preview.11 adds the official Arch `python-pillow` package for image normalization. Review the full dependency transaction and recovery before confirming:
+For an existing NoxArk checkout, update the source and verify it, then deploy the profile. The wallpaper manager uses the official Arch `python-pillow` package for image normalization; preview.13 changes artwork only relative to preview.12. Review the full dependency transaction and recovery before confirming:
 
 ```bash
 cd ~/NoxArk
 git pull --ff-only
-grep -Fxq "0.9.9-preview.11" VERSION
+grep -Fxq "0.9.9-preview.13" VERSION
 sha256sum -c --quiet --strict SHA256SUMS
 bash noxark.sh desktop-deps
 bash noxark.sh desktop-update
@@ -88,9 +88,9 @@ On a system currently booted with systemd-boot, inspect the real entries using `
 
 Raven Eclipse adds the NoxArk identity to an existing conventional Arch GRUB installation. The normal desktop update never changes the boot configuration. Back up the system and separate boot/EFI partitions, verify rescue media, then review [GRUB appearance](docs/grub.md). Apply only on a supported GRUB installation with `sudo python3 grub/appearance.py apply`; restore with `sudo python3 grub/appearance.py restore`. No GRUB installation, EFI/partition changes or automatic reboot.
 
-## NoxArk ISO Alpha.1 (live build source)
+## NoxArk ISO Alpha.3 (live build source)
 
-The desktop remains **0.9.9-preview.11**. `iso/VERSION` tracks the independent ISO milestone **1.0.0-alpha.1**. This first source candidate uses Archiso 92-1, the official completed Arch Linux Archive snapshot (2026-12-29), and a conservative UEFI live session. It is not a finished installer or a tested ISO. Calamares and target-disk writes stay disabled until verified upstream source, package/module review, and disposable-VM installation tests pass.
+The desktop remains **0.9.9-preview.13**. `iso/VERSION` tracks the independent ISO milestone **1.0.0-alpha.3**. This third source candidate uses Archiso 92-1, the official completed Arch Linux Archive snapshot (2026-12-29), and a conservative UEFI live session. Alpha.1 booted on a ThinkPad T14s and reached Hyprland via a temporary live-launch correction. Alpha.2 incorporated that correction, private Wi-Fi selector, font-cache initialization and a Live-specific welcome. Alpha.3 preserves all of those fixes and includes the twelve-image Nox-chan collection; this rebuilt ISO is not yet physically qualified. It is not a finished installer. Calamares and target-disk writes stay disabled until verified upstream source, package/module review, and disposable-VM installation tests pass.
 
 Read [ISO build instructions](iso/README.md) and the [qualification checklist](docs/iso-testing.md) first. On the verified source checkout, inspect a build plan on any host without privilege:
 

@@ -29,8 +29,48 @@ def fake_releng(d):
         f=d/name;f.parent.mkdir(parents=True,exist_ok=True);f.write_text(text)
     w=d/"airootfs/etc/systemd/system/multi-user.target.wants";w.mkdir()
     (w/"sshd.service").symlink_to("/usr/lib/systemd/system/sshd.service")
+# Exercise the exact live-root guard in the packaged launcher against the two
+# Archiso modes and failure cases (no real mounts or privilege changes).
+launcher=(R/"iso/live/live-start.sh").read_text()
+guard=launcher[launcher.index("live_root_is_ephemeral() {"):launcher.index("live_root_is_ephemeral ||")]
+fixture=r'''
+grep() { [[ $scenario != wrong_cmdline ]]; }
+findmnt() {
+    if [[ $scenario == ordinary_root ]]; then
+        echo "/ ext4 rw"
+    elif [[ $scenario == wrong_lower ]]; then
+        echo "/ overlay rw,lowerdir=/other,upperdir=/run/archiso/cowspace/upper"
+    else
+        echo "/ overlay rw,relatime,lowerdir=/run/archiso/airootfs,upperdir=/run/archiso/cowspace/persistent_/x86_64/upperdir,workdir=/run/archiso/cowspace/persistent_/x86_64/workdir"
+    fi
+    if [[ $scenario == wrong_root ]]; then
+        echo "/run/archiso/airootfs ext4 ro"
+    elif [[ $scenario == writable_image ]]; then
+        echo "/run/archiso/airootfs squashfs rw,relatime"
+    else
+        echo "/run/archiso/airootfs squashfs ro,relatime"
+    fi
+    [[ $scenario == persistent ]] && echo "/run/archiso/cowspace ext4 rw" || echo "/run/archiso/cowspace tmpfs rw"
+    if [[ $scenario == usb ]]; then
+        echo "/run/archiso/bootmnt iso9660 ro"
+    elif [[ $scenario != absent_media ]]; then
+        echo "/run/archiso/copytoram tmpfs rw"
+    fi
+    return 0
+}
+'''
+for scenario in ("usb","ram","wrong_cmdline","ordinary_root","wrong_root","writable_image","persistent","absent_media","wrong_lower"):
+    result=subprocess.run(["bash","-c",fixture+guard+"\nscenario=$1\nlive_root_is_ephemeral","fixture",scenario])
+    assert (result.returncode==0)==(scenario in ("usb","ram")), scenario
+wifi_spec=importlib.util.spec_from_file_location("live_wifi",R/"iso/live/wifi.py")
+wifi=importlib.util.module_from_spec(wifi_spec);wifi_spec.loader.exec_module(wifi)
+assert wifi.split_nmcli(r"Cafe\:Guest:AA\:BB\:CC\:DD\:EE\:FF:88:WPA2")==["Cafe:Guest","AA:BB:CC:DD:EE:FF","88","WPA2"]
+choices=wifi.candidates(r"Cafe\:Guest:AA\:BB\:CC\:DD\:EE\:FF:88:WPA2")
+assert list(choices.values())==["AA:BB:CC:DD:EE:FF"]
+assert wifi.connect_command(list(choices.values())[0])[-3:]==["AA:BB:CC:DD:EE:FF","private","yes"]
+assert not wifi.candidates("Fake:bad:100:WPA2")
 plan=json.loads(run("plan").stdout)
-assert plan["desktop"]=="0.9.9-preview.11" and plan["iso"]=="1.0.0-alpha.1"
+assert plan["desktop"]=="0.9.9-preview.13" and plan["iso"]=="1.0.0-alpha.3"
 assert plan["repo"].endswith("/2026/12/29") and "disabled" in plan["installer"]
 packages=set(plan["packages"])
 assert {"base","linux","mkinitcpio-archiso","hyprland","kitty","networkmanager"}<=packages
@@ -53,7 +93,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert result.returncode==0
     prefix=out/"airootfs";sysd=prefix/"etc/systemd/system"
     assert "uefi.systemd-boot" in (out/"profiledef.sh").read_text() and "bios.syslinux" not in (out/"profiledef.sh").read_text()
-    assert "NoxArk Alpha.1 Live" in (out/"efiboot/loader/entries/01-archiso-linux.conf").read_text()
+    assert "NoxArk Alpha.3 Live" in (out/"efiboot/loader/entries/01-archiso-linux.conf").read_text()
     assert "SigLevel = Required DatabaseOptional" in (out/"pacman.conf").read_text()
     assert "TrustAll" not in (out/"pacman.conf").read_text()
     assert "ParallelDownloads = 2" in (out/"pacman.conf").read_text() and "DisableDownloadTimeout" in (out/"pacman.conf").read_text()
@@ -74,10 +114,28 @@ with tempfile.TemporaryDirectory() as tmp:
     profile=prefix/"usr/share/noxark-live/profile"
     subprocess.run(["sha256sum","--check","--quiet",str(profile/"PROFILE.sha256")],cwd=profile,check=True)
     subprocess.run(["bash","-n",str(profile/"config/nx-ui")],check=True)
-    assert 'maintenance|maintenance-update' in (profile/"config/nx-ui").read_text()
+    assert 'alpha-status|maintenance|maintenance-update' in (profile/"config/nx-ui").read_text()
     assert 'L="lock"' not in (profile/"config/hypr/hyprland.lua").read_text()
     assert (profile/"config/share/applications/noxark-install-alpha-status.desktop").exists()
     assert not (profile/"config/share/applications/noxark-obsidian.desktop").exists()
+    for asset in ("idle","hugin","pulse","drift","turn","after-hours","obsidian-edition"):
+        assert (profile/f"assets/wallpaper-{asset}.png").read_bytes()==(R/f"assets/wallpaper-{asset}.png").read_bytes()
+    assert len(list((profile/"assets").glob("wallpaper*.png")))==12
+    welcome=(profile/"config/welcome.py").read_text()
+    compile(welcome,"welcome.py","exec")
+    assert '1.0.0-alpha.3 LIVE' in welcome and 'Calamares is not enabled' in welcome
+    assert 'sudo pacman' not in welcome and "Super+M opens" not in welcome
+    assert "Temporary Live preview" in welcome
+    assert (profile/"config/live-wifi.py").is_file()
+    assert 'network|wifi) exec python3' in (profile/"config/nx-ui").read_text()
+    assert "Name=NoxArk Live Wi-Fi" in (profile/"config/share/applications/noxark-network.desktop").read_text()
+    live_launcher=(prefix/"usr/local/bin/noxark-live").read_text()
+    subprocess.run(["bash","-n",str(prefix/"usr/local/bin/noxark-live")],check=True)
+    assert live_launcher.index("fc-cache -f")<live_launcher.index("exec start-hyprland")
+    assert '"custom/maintenance",' not in (profile/"config/waybar/config.jsonc").read_text()
+
+
+
     before=(out/"SOURCE.json").read_bytes()
     assert run("prepare","--releng",ref,"--output",out,check=False).returncode!=0
     assert (out/"SOURCE.json").read_bytes()==before
@@ -175,6 +233,12 @@ with tempfile.TemporaryDirectory() as tmp:
         rejected(lambda:alpha.reuse_cache(previous,retry,"native",user,"2026-12-28"))
         rejected(lambda:alpha.reuse_cache(previous,previous/"child","native",user,alpha.SNAPSHOT))
         (previous/"build-result.json").write_text(json.dumps({"returncode":0,"iso_built":True}))
+        assert alpha.reuse_cache(previous,retry,"native",user,alpha.SNAPSHOT)==2
+        (previous/"profile/SOURCE.json").write_text(json.dumps({"snapshot":alpha.SNAPSHOT,"archiso":alpha.ARCHISO_VERSION,"iso":"1.0.0-alpha.1"}))
+        assert alpha.reuse_cache(previous,retry,"native",user,alpha.SNAPSHOT)==2
+        (previous/"profile/SOURCE.json").write_text(json.dumps({"snapshot":alpha.SNAPSHOT,"archiso":alpha.ARCHISO_VERSION,"iso":"1.0.0-alpha.2"}))
+        assert alpha.reuse_cache(previous,retry,"native",user,alpha.SNAPSHOT)==2
+        (previous/"build-result.json").write_text(json.dumps({"returncode":0,"iso_built":False}))
         rejected(lambda:alpha.reuse_cache(previous,retry,"native",user,alpha.SNAPSHOT))
     finally:alpha.shutil.disk_usage=real
     # Exercise native build orchestration with fake tools and no actual package,

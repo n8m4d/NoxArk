@@ -15,7 +15,7 @@ Las comprobaciones locales simulan los servicios, el catálogo de paquetes y la 
 
 ### 0.9.4 — Identidad de entrada, bloqueo y fondos
 
-- Recorrer cinco fondos con Super + W, reinicio de sesión, monitor externo, sin procesos swaybg ajenos afectados.
+- Recorrer doce fondos con Super + W, reinicio de sesión, monitor externo, sin procesos swaybg ajenos afectados.
 - Hyprlock (Super + L): Raven Eclipse, hora, prueba de contraseña incorrecta y correcta, todos los monitores y teclado; verificar que no se muestre el escritorio. Con Hypridle habilitado, cerrar la tapa y reanudar; comprobar bloqueo antes de dejar el equipo sin vigilancia.
 - SDDM opcional: probar primero en modo prueba, después activar únicamente en instalación de laboratorio donde SDDM sea el gestor elegido. Comprobar inicio con NoxArk y otras sesiones, rechazo de credenciales erróneas, liberación del foco, teclado, ambos tamaños de pantalla y recuperación por TTY. No dar por probada la autenticación antes de realizar estos pasos.
 

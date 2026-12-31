@@ -18,8 +18,8 @@ ISO=RELEASE/"iso"
 RELENG=Path("/usr/share/archiso/configs/releng")
 ARCHISO_VERSION="92-1"
 MIN_FREE=40*1024**3
-BASE_VERSION="0.9.9-preview.11"
-ALPHA="1.0.0-alpha.1"
+BASE_VERSION="0.9.9-preview.13"
+ALPHA="1.0.0-alpha.3"
 SNAPSHOT="2026-12-29"
 PATH="/usr/sbin:/usr/bin:/sbin:/bin"
 _TERM=os.environ.get("TERM","dumb")
@@ -33,7 +33,7 @@ def sha(path):
     return h.hexdigest()
 def verify_source():
     if (RELEASE/"VERSION").read_text().strip()!=BASE_VERSION or (ISO/"VERSION").read_text().strip()!=ALPHA:
-        fail("Desktop/ISO version mismatch; use the reviewed p11 release.")
+        fail("Desktop/ISO version mismatch; use the reviewed p13 release.")
     mapping={}
     for line in (RELEASE/"SHA256SUMS").read_text().splitlines():
         m=re.fullmatch(r"([a-f0-9]{64})  ([^\r\n]+)",line)
@@ -45,7 +45,7 @@ def verify_source():
         mapping[name]=m[1]
     for mandatory in (
         "VERSION","LICENSE","packages/desktop.candidates","packages/darkarc.tsv","config/nx-ui","config/hypr/hyprland.lua","assets/NoxArk.png",
-        "iso/VERSION","iso/alpha.py","iso/live/base-packages.txt","iso/live/excluded-desktop.txt","iso/live/live-start.sh","iso/live/profile-login.sh",
+        "iso/VERSION","iso/alpha.py","iso/live/base-packages.txt","iso/live/excluded-desktop.txt","iso/live/live-start.sh","iso/live/profile-login.sh","iso/live/welcome-content.py","iso/live/wifi.py",
         "iso/live/installer-status.sh","iso/live/installer-status.desktop","iso/calamares/qualification.json","iso/calamares/verify-release.py",
         "iso/calamares/settings.conf.candidate","iso/calamares/partition.conf.candidate","iso/calamares/unpackfs.conf.candidate",
         "iso/calamares/bootloader.conf.systemd-boot.candidate","iso/calamares/bootloader.conf.grub.candidate","iso/calamares/users.conf.candidate",
@@ -123,9 +123,9 @@ def prepare(releng,out,snapshot,mapping=None):
     # Rebuild explicit profile rather than retain shell from source.
     put(out/"profiledef.sh",f'''#!/usr/bin/env bash
 iso_name="noxark-alpha"
-iso_label="NOXARK_A1"
+iso_label="NOXARK_A3"
 iso_publisher="NoxArk project"
-iso_application="NoxArk 1.0 Alpha.1 Live Preview"
+iso_application="NoxArk 1.0 Alpha.3 Live Preview"
 iso_version="{ALPHA}"
 install_dir="noxark"
 bootmodes=('uefi.systemd-boot')
@@ -185,19 +185,19 @@ Server = {repo}/$repo/os/$arch
     put(a/"etc/hostname","noxark-live\n")
     put(a/"etc/vconsole.conf","KEYMAP=us\n")
     put(a/"etc/locale.conf","LANG=en_US.UTF-8\n")
-    put(a/"etc/motd","NoxArk Alpha.1 live preview. No installation or disk changes. No root login. Changes are ephemeral.\n")
+    put(a/"etc/motd","NoxArk Alpha.3 live preview. No installation or disk changes. No root login. Changes are ephemeral.\n")
     put(a/"etc/NetworkManager/conf.d/10-noxark-live.conf","[main]\ndns=systemd-resolved\n")
     put(a/"etc/profile.d/noxark-live.sh",(ISO/"live/profile-login.sh").read_text())
     put(a/"usr/local/bin/noxark-live",(ISO/"live/live-start.sh").read_text(),0o755)
     put(a/"usr/local/bin/noxark-install-alpha-status",(ISO/"live/installer-status.sh").read_text(),0o755)
     # Branded display name in menu/session without altering Arch package identity.
-    put(a/"etc/os-release",'NAME="NoxArk"\nPRETTY_NAME="NoxArk 1.0 Alpha.1 (Live)"\nID=arch\nVARIANT="NoxArk Live Alpha"\nVARIANT_ID=noxark-live\n')
+    put(a/"etc/os-release",'NAME="NoxArk"\nPRETTY_NAME="NoxArk 1.0 Alpha.3 (Live)"\nID=arch\nVARIANT="NoxArk Live Alpha"\nVARIANT_ID=noxark-live\n')
     entries=out/"efiboot/loader/entries"
     for entry in entries.iterdir():
         if entry.name!="01-archiso-linux.conf":delete(entry)
     line=(entries/"01-archiso-linux.conf").read_text()
     if not re.search(r"(?m)^title\s+Arch Linux",line):fail("Unexpected releng boot entry.")
-    put(entries/"01-archiso-linux.conf",re.sub(r"(?m)^title\s+[^\n]+","title    NoxArk Alpha.1 Live (UEFI)",line))
+    put(entries/"01-archiso-linux.conf",re.sub(r"(?m)^title\s+[^\n]+","title    NoxArk Alpha.3 Live (UEFI)",line))
     put(out/"efiboot/loader/loader.conf","timeout 10\ndefault 01-archiso-linux.conf\neditor no\n")
     # The live profile is a verified subset of the desktop; no network Git plugins,
     # checkout references, privileged controller, private records or credentials.
@@ -224,10 +224,28 @@ Server = {repo}/$repo/os/$arch
     marker='case "$1" in'
     if marker not in s:fail("Unexpected desktop dispatcher.")
     s=s.replace(marker,marker+'''
- maintenance|maintenance-update|maintenance-health|maintenance-logs|firewall|snapshots|toolkits|toolkit|toolkit-plan|toolkit-install|virtualization|virtualbox|virt-install|virt-plan|vpn|obsidian|lock)
+ network|wifi) exec python3 -B "$c/live-wifi.py" ;;
+ alpha-status|maintenance|maintenance-update|maintenance-health|maintenance-logs|firewall|snapshots|toolkits|toolkit|toolkit-plan|toolkit-install|virtualization|virtualbox|virt-install|virt-plan|vpn|obsidian|lock)
   exec /usr/local/bin/noxark-install-alpha-status ;;
 ''',1)
     put(ui,s,0o755)
+    # Private connections are allowed to a local live user; never grant system profile or root privileges.
+    safe_copy(ISO/"live/wifi.py",profile/"config/live-wifi.py")
+    put(profile/"config/share/applications/noxark-network.desktop",
+        "[Desktop Entry]\nType=Application\nName=NoxArk Live Wi-Fi\nExec=nx-ui network\nTryExec=nmcli\nIcon=preferences-system-network\nTerminal=false\nCategories=Network;\n")
+    # The maintenance indicator refers to an installed-only feature.
+    bar=profile/"config/waybar/config.jsonc"
+    bar_text=bar.read_text().replace('    "custom/maintenance",\n',"")
+    put(bar,bar_text)
+    # Adapt the welcome guide only inside the live image; do not alter the installed desktop.
+    welcome=profile/"config/welcome.py"
+    welcome_text=welcome.read_text()
+    start=welcome_text.index("SECTIONS = [")
+    end=welcome_text.index("def make_label(")
+    welcome_text=welcome_text[:start]+(ISO/"live/welcome-content.py").read_text()+"\n"+welcome_text[end:]
+    welcome_text=welcome_text.replace('version=(CFG.parent/"VERSION").read_text().strip()',f'version="{ALPHA} LIVE"')
+    welcome_text=welcome_text.replace("Your cybersecurity workstation","Temporary Live preview").replace("Tu estación de ciberseguridad","Vista previa Live temporal")
+    put(welcome,welcome_text)
     # No user home from the builder. Root-owned immutable profile plus own checksums.
     files=sorted(p for p in profile.rglob("*") if p.is_file() and not p.is_symlink())
     put(profile/"PROFILE.sha256","".join(f"{sha(p)}  {p.relative_to(profile)}\n" for p in files))
@@ -366,10 +384,13 @@ def cache_source(previous,workspace,mode,user,snapshot):
             records[name]=json.load(f)
     cmd,result,source=(records[n] for n in ("build-command.json","build-result.json","profile/SOURCE.json"))
     epoch=snapshot_info(snapshot)[1]
+    # A later live launcher revision may reuse signed package files from Alpha.1.
+    # The previous image/root/profile is never copied or trusted as a target.
+    rc=result.get("returncode")
+    valid_result=type(rc) is int and ((rc!=0 and result.get("iso_built") is False) or (rc==0 and result.get("iso_built") is True))
     if (cmd.get("build_mode")!=mode or cmd.get("cache_dir")!=str(previous/"cache") or cmd.get("SOURCE_DATE_EPOCH")!=epoch or
-        source.get("snapshot")!=snapshot or source.get("archiso")!=ARCHISO_VERSION or source.get("iso")!=ALPHA or
-        result.get("iso_built") is not False or type(result.get("returncode")) is not int or result["returncode"]==0):
-        fail("Previous workspace must record a failed build of the same pinned snapshot, Archiso version and build mode.")
+        source.get("snapshot")!=snapshot or source.get("archiso")!=ARCHISO_VERSION or source.get("iso") not in {"1.0.0-alpha.1","1.0.0-alpha.2",ALPHA} or not valid_result):
+        fail("Previous workspace must record a completed or failed native build of a supported Alpha revision, same pinned snapshot and Archiso version.")
     return previous/"cache"
 
 def reuse_cache(previous,workspace,mode,user,snapshot,copy=False):

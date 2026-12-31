@@ -10,6 +10,11 @@ If a VM cannot build reliably, explicitly select the native x86_64 Arch/NoxArk b
 
 Verify the source manifest before running anything and read the ISO build guide. Keep the official Arch package signature checks enabled; a signed package is not a substitute for a pinned, reviewed build specification. Never use `SigLevel=Never`, skip upstream Calamares signature verification, or fetch a random third-party binary to unblock the build.
 
+## Recorded first physical boot — Alpha.1
+- Native build and SHA256 verified by the tester. The audited passwd/shadow and home/root contents contained the intended locked Live account and root, not the existing installed home.
+- ThinkPad T14s reached UEFI tty1, automatically logged in as noxark-live. Archiso's copy-to-RAM session had a read-only squashfs and temporary overlay; the original bootmnt guard failed. A temporary launcher using findmnt reached Hyprland, Waybar, dock and Welcome. No installation was attempted.
+- Alpha.1 Wi-Fi adapter detected, unlocked and associated successfully using an ordinary-user private connection; system-wide connection creation requested locked root authentication. Caskaydia Nerd Font was installed but only resolved correctly after user fc-cache -f. Alpha.2 source incorporates these fixes and corrects the mounted-root check without granting privileges. Alpha.3 preserves Alpha.2 fixes and adds the p13 collection. New-image boot, application/network/hardware checks, installer and release gates are still outstanding.
+
 ## Live ISO gate — a second VM, initially with no virtual disk
 
 | Check | Pass condition |

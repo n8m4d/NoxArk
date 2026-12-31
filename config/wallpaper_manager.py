@@ -16,6 +16,13 @@ CATALOG = {
     "midnight": ("Midnight", "wallpaper-midnight.png", "1b11aa528a8b77c982a48951e42a9e08fadcfba40aa5dad192349c45db385698"),
     "skyline": ("Neon Skyline", "wallpaper-skyline.png", "3324a25000e13d3e6ab03cc68bc165d47117020160bdb7c61a11ac8b5411a090"),
     "eclipse": ("Raven Eclipse", "wallpaper-eclipse.png", "9bd5fe2f025cd06dec6160a260bc5b2c0acbc0b34354c79d7b60d3160a6dbe7d"),
+    "idle": ("Nox-chan Idle V3", "wallpaper-idle.png", "77b6defe2deb8e052a45f9cc645173e52ffb04e995107ac3df0d69ae5049a50e"),
+    "hugin": ("Hugin", "wallpaper-hugin.png", "8ba8d84939cf629f85fc49d378ee28de9fa142140cc5ceeaa058b8b22035875d"),
+    "pulse": ("Pulse", "wallpaper-pulse.png", "6dc9860b8df95b392d48252c471593b29cbb9e01d9f3984e84530e99b13ac027"),
+    "drift": ("Drift", "wallpaper-drift.png", "c489dae06186d08f0d92565694bb035426ca7ddfceb5fe79659bbaee0ef03e43"),
+    "turn": ("Turn", "wallpaper-turn.png", "e7d4fddb2a1b9008d082eadeffc19288e652c594984738984c56a86c5c9efd06"),
+    "after-hours": ("After Hours", "wallpaper-after-hours.png", "d6c7a28e0f1d5d3e052694d7e1dffb3bc433bacf8589431004b547569eddb9d2"),
+    "obsidian-edition": ("Nox-chan Obsidian Edition V4", "wallpaper-obsidian-edition.png", "a4d96c6db9e44386261574cc8c6eac28af4ca464b05148d74e9c9d5d9625956a"),
 }
 GREETER = Path("/usr/share/sddm/themes/noxark/background.png")
 HOME = Path(__file__).resolve().parent.parent

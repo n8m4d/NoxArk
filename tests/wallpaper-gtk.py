@@ -16,10 +16,10 @@ if ok:
     configure_style()
     gallery=Gallery()
     gallery.show_all()
-    assert len(gallery.cards)==5 and len(gallery.target_buttons)==3
+    assert list(gallery.cards)==list(CATALOG) and len(CATALOG)==12 and len(gallery.target_buttons)==3
     gallery.select_target(None,"locker")
     assert gallery.target=="locker"
     gallery.destroy()
-    print("OK · Native GTK gallery rendered, 5 previews, 3 targets, CSS")
+    print("OK · Native GTK gallery rendered, 12 previews, 3 targets, CSS")
 else:
-    print("OK · GTK CSS and 5 GdkPixbuf previews parsed; display not available")
+    print("OK · GTK CSS and 12 GdkPixbuf previews parsed; display not available")
