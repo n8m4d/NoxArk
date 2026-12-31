@@ -16,6 +16,7 @@ icons={
 'snapshots':('<path d="M15 20l17-8 17 8-17 8zM15 30l17 8 17-8M15 40l17 8 9-4"/>','<path d="M46 37a7 7 0 11-3 12m3-12v6h6"/>'),
 'toolkits':('<rect x="11" y="22" width="42" height="29" rx="4"/><path d="M25 22v-7h14v7M11 33h42"/>','<rect x="27" y="29" width="10" height="9" rx="2"/><path d="M18 43h7m14 0h7"/>'),
 'virtualization':('<path d="M16 19l16-8 16 8-16 9zM16 19v18l16 9 16-9V19M32 28v18"/>','<path d="M23 42v5l9 5 9-5v-5"/><path d="M32 13v8"/>'),
+'wallpapers':('<rect x="11" y="15" width="42" height="34" rx="4"/><path d="M13 43l12-13 9 9 5-6 12 10"/>','<circle cx="40" cy="25" r="4"/><path d="M21 53h22"/>'),
 'welcome':('<path d="M17 47V20l15-9 15 9v27l-15-9z"/><path d="M17 20l15 10 15-10M32 30v8"/>','<path d="M25 21l7-6 7 6"/><path d="M28 49l4 4 4-4"/>'),
 }
 for name,(main,secondary) in icons.items():

@@ -43,4 +43,10 @@ for pass in 1 2; do
     fi
   done
 done
+python3 -c 'import subprocess; subprocess.run(["bash","config/nx-ui","wallpaper-select","skyline"], capture_output=True, timeout=4, check=True)'
+[[ $(cat "$state") == skyline ]]
+[[ $(tail -1 "$d/log") == "$PWD/assets/wallpaper-skyline.png" ]]
+bash config/nx-ui wallpaper-toggle
+[[ $(cat "$state") == eclipse ]]
+if bash config/nx-ui wallpaper-select '../unsafe' 2>/dev/null; then exit 1; fi
 echo 'OK · Cinco fondos, dos ciclos, reinicios, conservación del estado y error simulado'

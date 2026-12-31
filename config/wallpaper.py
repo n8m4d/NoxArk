@@ -49,7 +49,7 @@ def launch(name):
     path = images[name]
     if not path.is_file():
         raise FileNotFoundError(str(path))
-    proc = subprocess.Popen(["swaybg", "-i", str(path), "-m", "fill"], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+    proc = subprocess.Popen(["swaybg", "-i", str(path), "-m", "fill"], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         proc.wait(timeout=0.25)
     except subprocess.TimeoutExpired:
@@ -83,7 +83,7 @@ def previous():
     return None
 
 
-def change(toggle):
+def change(toggle, selection=None):
     try:
         current = state.read_text().strip()
     except (OSError, UnicodeError):
@@ -91,10 +91,12 @@ def change(toggle):
     if current not in images:
         current = "obsidian"
     old = previous()
-    if old is not None and not toggle:
+    if old is not None and not toggle and selection is None:
         os.close(old)
         return
-    if toggle:
+    if selection is not None:
+        current = selection
+    elif toggle:
         start = order.index(current)
         for step in range(1, len(order) + 1):
             candidate = order[(start + step) % len(order)]
@@ -105,13 +107,20 @@ def change(toggle):
             raise OSError("No wallpapers available")
     elif not images[current].is_file():
         current = "obsidian"
-    new = launch(current)
+    try:
+        new = launch(current)
+    except BaseException:
+        if old is not None:
+            os.close(old)
+        raise
     try:
         started = Path(f"/proc/{new.pid}/stat").read_text().split()[21]
         remember(current)
         remember(f"{new.pid} {started} {current}", record)
     except Exception:
         stop(new)
+        if old is not None:
+            os.close(old)
         raise
     if old is not None:
         try:
@@ -123,10 +132,13 @@ def change(toggle):
 
 
 if __name__ == "__main__":
+    args = sys.argv[1:]
+    if args not in (["wall"], ["wallpaper-toggle"]) and not (len(args) == 2 and args[0] == "wallpaper-select" and args[1] in images):
+        sys.exit("Usage: wall | wallpaper-toggle | wallpaper-select ID")
     runtime.mkdir(parents=True, exist_ok=True)
     with (runtime / "wall.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         try:
-            change(sys.argv[1] == "wallpaper-toggle")
+            change(args[0] == "wallpaper-toggle", args[1] if len(args) == 2 else None)
         except OSError as error:
             sys.exit(f"NoxArk: {error}")

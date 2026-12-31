@@ -27,6 +27,11 @@ chown -R noxark-ci:noxark-ci "$sandbox/project"
 runuser -u noxark-ci -- env HOME=/home/noxark-ci XDG_DATA_HOME=/home/noxark-ci/.local/share XDG_STATE_HOME=/home/noxark-ci/.local/state bash -euc '
   cd "$1"
   for t in check dispatch desktop shortcuts wallpaper greeter keyboard flow modules connectivity obsidian standalone maintenance auth creative-tools virtualization; do bash "tests/$t.sh"; done
+  PYTHONDONTWRITEBYTECODE=1 python tests/systemd-boot-identity.py
+  PYTHONDONTWRITEBYTECODE=1 python tests/wallpaper-manager.py
+  GDK_BACKEND=x11 PYTHONDONTWRITEBYTECODE=1 xvfb-run -s "-screen 0 1280x800x24 -nolisten tcp" python tests/wallpaper-gtk.py
+  PYTHONDONTWRITEBYTECODE=1 python tests/menu-live.py
+  PYTHONDONTWRITEBYTECODE=1 python tests/menu-gtk.py
   PYTHONDONTWRITEBYTECODE=1 python tests/network-status.py
   PYTHONDONTWRITEBYTECODE=1 python tests/maintenance-core.py
   bash tests/maintenance-transaction.sh

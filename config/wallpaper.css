@@ -1,0 +1,7 @@
+@import url("keyboard.css");
+button.card {padding:10px; border-radius:12px; min-width:0; background:#111827;}
+button.card:checked {background:#0d2633;border-color:#38e6fa;}
+button.card:hover {border-color:#ad83ff;}
+button.target {padding:10px 16px;}
+button.target:checked {background:#302349;border-color:#be98ff;}
+button.target:checked label {color:#e0c8ff;}

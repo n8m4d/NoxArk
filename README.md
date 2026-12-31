@@ -1,6 +1,6 @@
 # NoxArk
 
-**NoxArk · Arch-based Hyprland desktop · 0.9.9-preview.9 “App Identity”**
+**NoxArk · Arch-based Hyprland desktop · 0.9.9-preview.10 “Personalize”**
 
 NoxArk is a cyan and violet cybersecurity workstation built on Arch Linux. It includes a legible terminal, graphical maintenance, optional lab toolkits, recovery tools and a bilingual first-run guide. This preview is an additive desktop installation, not a standalone ISO or a certified security product.
 
@@ -13,17 +13,17 @@ Use an updated x86_64 Arch installation with systemd, an ordinary user with sudo
 ```bash
 git clone --depth 1 https://github.com/n8m4d/NoxArk.git ~/NoxArk-src
 cd ~/NoxArk-src
-grep -Fxq "0.9.9-preview.9" VERSION
+grep -Fxq "0.9.9-preview.10" VERSION
 sha256sum -c --quiet --strict SHA256SUMS
 bash install.sh
 ```
 
-For an existing NoxArk checkout at preview.7, update the source and verify it, then deploy the profile. No new system packages are required by preview.9:
+For an existing NoxArk checkout at preview.9, update the source and verify it, then deploy the profile. No new system packages are required by preview.10:
 
 ```bash
 cd ~/NoxArk
 git pull --ff-only
-grep -Fxq "0.9.9-preview.9" VERSION
+grep -Fxq "0.9.9-preview.10" VERSION
 sha256sum -c --quiet --strict SHA256SUMS
 bash noxark.sh desktop-update
 ```
@@ -57,9 +57,9 @@ Open **Super+A → NoxArk Welcome** for an offline English/Spanish guide with sh
 | Super+Shift+R | OBS Studio (manual recording) |
 | Super+Shift+Q | Emergency Kitty terminal |
 
-Wofi displays icons at 36 px. Native apps retain their own names and icon identifiers; only NoxArk utilities have custom cyan/violet icons. Duplicate legacy aliases are hidden without removing any installed app.
+Wofi displays graphical applications with 36 px icons, and refreshes the application list every time it opens. Terminal-only utilities are excluded from the list but remain available via Kitty or shortcuts. Yazi is the explicit exception and opens directly in Kitty. Native apps retain their own names and icon identifiers; only NoxArk utilities have custom cyan/violet icons. Duplicate legacy aliases are hidden without removing any installed app. See [application menu](docs/menu.md).
 
-Three-finger horizontal swipes switch workspaces; natural scrolling is enabled for the touchpad. Kitty uses CaskaydiaMono Nerd Font Mono SemiBold at 16 pt. Five interchangeable wallpapers, a consistent dark GTK/Qt theme, Code - OSS, Obsidian and CherryTree are included. Existing personal evidence, notes and screenshots are not renamed; fresh paths use English.
+Three-finger horizontal swipes switch workspaces; natural scrolling is enabled for the touchpad. Kitty uses CaskaydiaMono Nerd Font Mono SemiBold at 16 pt. Open **Super+A → NoxArk Wallpapers** to select any of the five included images independently for desktop, lock screen or optional SDDM sign-in (administrator confirmation only for sign-in). See [Wallpapers](docs/wallpapers.md). A consistent dark GTK/Qt theme, Code - OSS, Obsidian and CherryTree are included. Existing personal evidence, notes and screenshots are not renamed; fresh paths use English.
 
 ## Identity
 
@@ -78,6 +78,10 @@ NetworkManager, Blueman, Mullvad and Firewalld have dedicated launchers. Service
 This release was checked with simulated transactions and local regression tests. Hardware acceptance is still required; use a spare system or disk and test login, updates, snapshot recovery, audio, networking, lock/unlock, keyboard, VM startup and rollback. See [ISO readiness](docs/iso-readiness.md). Calamares and a bootable ISO are the next milestone, not included or validated here.
 
 Further historical implementation details are retained under [docs](docs/) (some reference guides are in Spanish).
+
+## Optional systemd-boot identity
+
+On a system currently booted with systemd-boot, inspect the real entries using `sudo python3 boot/systemd-boot-identity.py status`. Review `sudo python3 boot/systemd-boot-identity.py plan`; then, if the plan is correct and recovery media are ready, `sudo python3 boot/systemd-boot-identity.py apply` changes only the conventional current entry title. Restore with the same script and `restore`. See [systemd-boot identity](docs/systemd-boot.md). This is not a visual boot splash; no bootloader or boot options are changed.
 
 ## Optional GRUB appearance
 

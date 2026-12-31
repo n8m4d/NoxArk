@@ -27,4 +27,4 @@ with tempfile.TemporaryDirectory() as temp:
         text=path.read_text()
         if 'NoDisplay=true' in text: assert not info.should_show(),path
         else: assert info.should_show(),path
-print('OK · 11 SVG icons rendered by real GTK3, GIO visibility and native launcher metadata')
+print('OK · 12 SVG icons rendered by real GTK3, GIO visibility and native launcher metadata')

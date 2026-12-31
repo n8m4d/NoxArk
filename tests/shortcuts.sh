@@ -13,7 +13,10 @@ ui(){ bash config/nx-ui "$@"; }
 [[ $(ui term) == *"NX_FETCH=1"*"zsh -i" ]]
 [[ $(ui files "/tmp/a b") == *"yazi /tmp/a b" ]]
 [[ $(ui files) != *NX_FETCH* && $(ui edit) != *NX_FETCH* ]]
-[[ $(ui web) == firefox* && $(ui menu) == *"wofi "*"--show drun"* ]]
+[[ $(ui web) == firefox* ]]
+printf '#!/bin/bash\necho "$*"\n' > "$temp/python3"; chmod +x "$temp/python3"
+[[ $(ui menu) == *"app_menu.py"* ]]
+rm "$temp/python3"
 printf '#!/bin/bash\necho FETCHED\n' > "$temp/fastfetch"
 printf '#!/bin/bash\nexit 0\n' > "$temp/zoxide"
 chmod +x "$temp/fastfetch" "$temp/zoxide"

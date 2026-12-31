@@ -18,13 +18,14 @@ terminal() {
 }
 menu() { wofi --style "$c/wofi/style.css" --width 460 --height 330 "$@"; }
 case "$1" in
- wall|wallpaper-toggle) exec python3 "$c/wallpaper.py" "$1" ;;
+ wall|wallpaper-toggle|wallpaper-select) exec python3 "$c/wallpaper.py" "$@" ;;
  bar) exec waybar -c "$c/waybar/config.jsonc" -s "$c/waybar/style.css" ;;
  dock) exec python "$c/dock/dock.py" ;;
  notify) exec mako -c "$c/mako/config" ;;
  privacy) exec "$c/nx-net" privacy-toggle ;;
  evidencias) umask 077; path="$workspace/Evidence"; [[ ! -d "$workspace/Evidencias" ]] || path="$workspace/Evidencias"; mkdir -p "$path"; exec nx-ui files "$path" ;;
- lock) pgrep -xu "$UID" hyprlock >/dev/null || exec hyprlock --config "$c/hypr/hyprlock.conf" ;;
+ lock) pgrep -xu "$UID" hyprlock >/dev/null || exec python3 -B "$c/wallpaper_manager.py" lock ;;
+ wallpapers) exec python3 -B "$c/wallpaper_gui.py" ;;
  services)
   if ! bash "$c/nx-auth" ensure; then
     notify-send 'NoxArk · Authentication' 'Check the agent in Maintenance → Security.' >/dev/null 2>&1 || true
@@ -90,7 +91,7 @@ case "$1" in
     *":$c/share:"*) ;;
     *) export XDG_DATA_DIRS="$c/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" ;;
   esac
-  exec wofi --conf "$c/wofi/apps.conf" --style "$c/wofi/style.css" --width 540 --height 480 --show drun --allow-images --prompt "Applications" ;;
+  shift; exec python3 -B "$c/app_menu.py" "$@" ;;
  session)
   choice=$(printf 'Cancel\nLog out\nPower off\nRestart\n' | menu --dmenu --prompt Session)
   case "$choice" in

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=NoxArk Wallpapers
+Comment=Choose backgrounds for the desktop, locker and sign-in screen
+Exec=nx-ui wallpapers
+Icon=noxark-wallpapers
+Terminal=false
+Type=Application
+Categories=Settings;DesktopSettings;
+Keywords=wallpaper;background;lock;greeter;appearance;

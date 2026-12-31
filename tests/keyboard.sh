@@ -18,5 +18,6 @@ echo es > "$store/old/keyboard.override"
 grep -Fq 'latam|es|us|us-intl' greeter/noxark-session
 grep -Fxq 'Exec=nx-ui keyboard' config/share/applications/noxark-keyboard.desktop
 grep -Fq 'A="menu"' config/hypr/hyprland.lua
-grep -Fq -- '--show drun --allow-images --prompt "Applications"' config/nx-ui
+grep -Fq 'app_menu.py' config/nx-ui
+grep -Fq "'--show', 'dmenu', '--allow-images', '--prompt', 'Applications'" config/app_menu.py
 echo 'OK · US International predeterminado, cuatro opciones, rechazo y preservación de la preferencia anterior'

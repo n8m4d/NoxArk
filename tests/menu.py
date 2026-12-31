@@ -30,10 +30,10 @@ for path in d.glob('*.desktop'):
     tree=ET.parse(icon);assert tree.getroot().tag.endswith('svg')
     assert not re.search(r'\b(?:href|script|foreignObject)\b',icon.read_text())
     icons.append(e['Icon'])
-assert len(icons)==len(set(icons))==11
+assert len(icons)==len(set(icons))==12
 conf=(root/'config/wofi/apps.conf').read_text()
 assert 'allow_images=true' in conf and 'image_size=36' in conf and 'cache_file=/dev/null' in conf and 'no_custom_entry=true' in conf
 ui=(root/'config/nx-ui').read_text()
-assert 'exec wofi --conf "$c/wofi/apps.conf"' in ui and '--show drun --allow-images' in ui
+assert 'exec python3 -B "$c/app_menu.py"' in ui and 'dmenu-print_line_num=true' in conf
 assert 'code) shift; exec bash "$c/nx-code" "$@"' in ui
-print("OK · 5 native launchers, 6 retired aliases, 11 unique SVG icons and independent Wofi config")
+print("OK · 5 native launchers, 6 retired aliases, 12 unique SVG icons and independent Wofi config")

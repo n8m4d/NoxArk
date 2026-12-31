@@ -78,7 +78,9 @@ mv "$HOME/NoxArk" "$t/original-checkout"
 export NOXARK_HOME="$second"
 export PATH="$second/config:$PATH"
 unset XDG_DATA_DIRS
-[[ $(nx-ui menu) == menu ]]
+printf '#!/bin/bash\n[[ $XDG_DATA_DIRS == "$NOXARK_HOME/config/share:"* && -f $NOXARK_HOME/config/share/applications/noxark-firewall.desktop ]] && echo "$*"\n' > "$t/mock/python3"; chmod +x "$t/mock/python3"
+[[ $(nx-ui menu) == *"$second/config/app_menu.py"* ]]
+rm "$t/mock/python3"
 grep -Fxq 'Exec=nx-ui firewall' "$second/config/share/applications/noxark-firewall.desktop"
 if command -v desktop-file-validate >/dev/null; then desktop-file-validate "$second/config/share/applications/noxark-firewall.desktop"; fi
 [[ $(nx-ui firewall) == *"$second/config/nx-firewall-setup"* ]]
